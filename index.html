@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1c9cf0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Aku Ingin Banyak Buah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
@@ -366,33 +367,44 @@
   .mbtns .no { background: linear-gradient(#d9a262, #bd7c3a); }
   .mbtns .yes { background: linear-gradient(#b8f46c, #4cc02a 70%, #38a01c); border-color: #2d6b12; -webkit-text-stroke-color: #2d6b12; }
   .modal { position:absolute; inset:0; z-index:40; }
+
+  /* ===== v5: layar penuh (atas-bawah), HUD di atas, navbar di bawah ===== */
+  html,body { background:#14210f; }
+  .screen { --ex:max(0px, calc(100cqh - 1670 * var(--u))); --a:calc(var(--ex) * .5); --b:calc(var(--ex) - var(--a));
+    --st:env(safe-area-inset-top, 0px); --sb:env(safe-area-inset-bottom, 0px);
+    width:min(100vw, calc(100dvh * 941 / 1670)); height:100vh; height:100dvh; aspect-ratio:auto; background:#4fb4f5; }
+  /* background 3 bagian: langit & rumput meregang halus, pemandangan tengah tetap */
+  .bg { position:absolute; inset:0; z-index:0; pointer-events:none; border-style:solid; border-color:transparent;
+    border-width:calc(190 * var(--u) + var(--a)) 0 calc(150 * var(--u) + var(--b)) 0;
+    border-image:url("assets/v2/bg.jpg") 190 0 150 0 fill / calc(190 * var(--u) + var(--a)) 0 calc(150 * var(--u) + var(--b)) 0 stretch; }
+  .ly { position:absolute; left:0; top:0; width:100%; height:calc(1670 * var(--u)); pointer-events:none; }
+  .ly button, .ly #hit { pointer-events:auto; }
+  .ly-mid { z-index:1; transform:translateY(var(--a)); }
+  .ly-top { z-index:3; transform:translateY(var(--st)); }
+  .ly-bot { z-index:4; transform:translateY(calc(var(--ex) + 10 * var(--u) - var(--sb))); }
+  #shop { top:calc(336 * var(--u) + var(--st)); bottom:calc(252 * var(--u) + var(--sb)); }
+  .toast { top:calc(1010 * var(--u) + var(--a)); }
+  #sheet { top:calc(1030 * var(--u)); }
+
+  /* HUD uang: ukuran & garis tengah seragam */
+  .cur2 { top:calc(14 * var(--u)); width:calc(276 * var(--u)); height:calc(96 * var(--u)); }
+  #curGold { left:calc(352 * var(--u)); } #curGem { left:calc(648 * var(--u)); }
+  .cur2 .cpill { left:calc(44 * var(--u)); top:calc(14 * var(--u)); width:calc(188 * var(--u)); }
+  .cur2 .cico { left:0; top:calc(1 * var(--u)); width:calc(92 * var(--u)); }
+  .cur2 .cico.gem { top:calc(6 * var(--u)); }
+  .cur2 .cplus { left:calc(204 * var(--u)); top:calc(10 * var(--u)); width:calc(72 * var(--u)); transition:transform .12s; }
+  .cur2 .cplus:active { transform:scale(.88); }
+  .cur2 .cplus img { width:100%; }
+  .cur2 .cval { left:calc(86 * var(--u)); top:calc(14 * var(--u)); height:calc(68 * var(--u)); }
+  #gold,#gem { width:calc(116 * var(--u)) !important; font-size:calc(31 * var(--u)) !important; -webkit-text-stroke:calc(5.5 * var(--u)) var(--navy) !important; }
+
+  /* plat samping kiri: ikon satu tinggi */
+  .plate .ic { top:calc(18 * var(--u)) !important; height:calc(78 * var(--u)); width:auto !important; }
 </style></head><body>
 
 <main class="screen" id="screen">
-  <div class="a" id="hdpanel"><img src="assets/v2/hd_panel.png" alt=""></div>
-  <div class="a nm gb" id="nm">PetaniBuah</div>
-  <div class="a lvt gb">Lv. <span id="lv">25</span></div>
-  <div class="a" id="xpbox"><img class="tr fill" style="position:absolute" src="assets/v2/hd_xptrack.png" alt=""><div id="xpclip"><img src="assets/v2/hd_xpfill.png" alt=""></div><b class="center gb" id="xptxt">620/1000</b></div>
-  <div class="a" id="avatar"><img src="assets/v2/hd_avatar.png" alt=""></div>
-  <img class="a" id="ring" src="assets/v2/hd_ring.png" alt="">
-
-  <div class="cw" id="curGold" style="left:calc(338*var(--u));top:calc(18*var(--u));width:calc(304*var(--u));height:calc(100*var(--u))">
-    <img class="c" src="assets/v2/hd_pill1.png" style="left:calc(56*var(--u));top:calc(20*var(--u));width:calc(196*var(--u))" alt=""><div class="c gt center" id="gold" style="left:calc(98*var(--u));top:calc(20*var(--u));width:calc(124*var(--u));height:calc(71*var(--u));font-size:calc(36*var(--u));-webkit-text-stroke:calc(6*var(--u)) var(--navy)">12.450</div>
-    <img class="c" src="assets/v2/hd_coin.png" style="left:0;top:0;width:calc(100*var(--u))" alt=""><button class="c" data-toast="Tambah Gold" style="left:calc(228*var(--u));top:calc(12*var(--u));width:calc(74*var(--u))"><img src="assets/v2/hd_plus1.png" style="width:100%" alt=""></button></div>
-  <div class="cw" id="curGem" style="left:calc(652*var(--u));top:calc(20*var(--u));width:calc(280*var(--u));height:calc(100*var(--u))">
-    <img class="c" src="assets/v2/hd_pill2.png" style="left:calc(50*var(--u));top:calc(26*var(--u));width:calc(176*var(--u))" alt=""><div class="c gt center" id="gem" style="left:calc(90*var(--u));top:calc(26*var(--u));width:calc(104*var(--u));height:calc(64*var(--u));font-size:calc(36*var(--u));-webkit-text-stroke:calc(6*var(--u)) var(--navy)">320</div>
-    <img class="c" src="assets/v2/hd_gem.png" style="left:0;top:calc(6*var(--u));width:calc(92*var(--u))" alt=""><button class="c" data-toast="Tambah Gem" style="left:calc(206*var(--u));top:calc(14*var(--u));width:calc(72*var(--u))"><img src="assets/v2/hd_plus2.png" style="width:100%" alt=""></button></div>
-  <div class="a" id="tgpanel"><img class="fill" src="assets/v2/tg_panel.png" alt=""></div>
-  <img class="a" id="tgapple" src="assets/v2/tg_apple.png" alt="">
-  <div class="a" id="tgttl">Target Panen: Apel</div>
-  <div class="a" id="tgtrack"><img class="fill" style="position:absolute" src="assets/v2/tg_track.png" alt=""><div id="tgclip"><img src="assets/v2/tg_fill.png" alt=""></div><b class="center gb" id="tgnum">255/600</b></div>
-  <button class="a" id="tggift"><img src="assets/v2/tg_gift.png" alt=""></button>
-  <div class="a" id="timer"><img class="fill" style="position:absolute" src="assets/v2/tg_timer.png" alt=""><b class="center gb" id="timetxt">12m</b></div>
-
-  <button class="a plate" style="top:calc(300*var(--u))" data-toast="Quest"><img class="pl" src="assets/v2/sd_plate1.png" alt=""><img class="ic" src="assets/v2/sd_ic_quest.png" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="assets/v2/sd_lbl_quest.png" style="width:calc(82*var(--u))" alt=""><img class="badge" src="assets/v2/sd_badge.png" alt=""></button>
-  <button class="a plate" style="top:calc(460*var(--u))" id="daily"><img class="pl" src="assets/v2/sd_plate2.png" alt=""><img class="ic" src="assets/v2/sd_ic_reward.png" style="top:calc(28*var(--u));width:calc(86*var(--u))" alt=""><img class="lb" src="assets/v2/sd_lbl_reward.png" style="width:calc(101*var(--u))" alt=""><img class="badge" id="dailyBadge" src="assets/v2/sd_badge.png" alt=""></button>
-  <button class="a plate" style="top:calc(618*var(--u))" data-toast="Achievement"><img class="pl" src="assets/v2/sd_plate3.png" alt=""><img class="ic" src="assets/v2/sd_ic_crown.png" style="top:calc(22*var(--u));width:calc(100*var(--u))" alt=""><img class="lb" src="assets/v2/sd_lbl_ach.png" style="width:calc(140*var(--u))" alt=""></button>
-
+  <div class="bg" aria-hidden="true"></div>
+  <div class="ly ly-mid">
   <section class="a" id="plant">
     <img class="pot-back" src="assets/pot_clay.png" alt="">
     <img class="tree" id="tree" src="assets/stage_1.png" alt="">
@@ -416,8 +428,49 @@
   <div class="a krow" style="top:calc(992*var(--u))"><img src="assets/v2/kd_basket.png" alt=""><span class="lb">Siap Panen</span><b class="vl" id="kPanen">0</b></div>
   <div class="a krow" style="top:calc(1052*var(--u))"><img src="assets/v2/kd_drop.png" alt=""><span class="lb">Perlu Rawat</span><b class="vl" id="kRawat">0</b></div>
 
+  <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="assets/tool_can.png" alt=""><i></i><i></i><i></i><i></i><i></i></div>
+
+  </div>
+  <div class="ly ly-top">
+  <div class="a" id="hdpanel"><img src="assets/v2/hd_panel.png" alt=""></div>
+  <div class="a nm gb" id="nm">PetaniBuah</div>
+  <div class="a lvt gb">Lv. <span id="lv">25</span></div>
+  <div class="a" id="xpbox"><img class="tr fill" style="position:absolute" src="assets/v2/hd_xptrack.png" alt=""><div id="xpclip"><img src="assets/v2/hd_xpfill.png" alt=""></div><b class="center gb" id="xptxt">620/1000</b></div>
+  <div class="a" id="avatar"><img src="assets/v2/hd_avatar.png" alt=""></div>
+  <img class="a" id="ring" src="assets/v2/hd_ring.png" alt="">
+
+  <div class="cw cur2" id="curGold">
+    <img class="c cpill" src="assets/v2/hd_pill1.png" alt=""><div class="c gt center cval" id="gold">12.450</div>
+    <img class="c cico" src="assets/v2/hd_coin.png" alt=""><button class="c cplus" data-toast="Tambah Gold"><img src="assets/v2/hd_plus1.png" alt=""></button></div>
+  <div class="cw cur2" id="curGem">
+    <img class="c cpill" src="assets/v2/hd_pill2.png" alt=""><div class="c gt center cval" id="gem">320</div>
+    <img class="c cico gem" src="assets/v2/hd_gem.png" alt=""><button class="c cplus" data-toast="Tambah Gem"><img src="assets/v2/hd_plus2.png" alt=""></button></div>
+  <div class="a" id="tgpanel"><img class="fill" src="assets/v2/tg_panel.png" alt=""></div>
+  <img class="a" id="tgapple" src="assets/v2/tg_apple.png" alt="">
+  <div class="a" id="tgttl">Target Panen: Apel</div>
+  <div class="a" id="tgtrack"><img class="fill" style="position:absolute" src="assets/v2/tg_track.png" alt=""><div id="tgclip"><img src="assets/v2/tg_fill.png" alt=""></div><b class="center gb" id="tgnum">255/600</b></div>
+  <button class="a" id="tggift"><img src="assets/v2/tg_gift.png" alt=""></button>
+  <div class="a" id="timer"><img class="fill" style="position:absolute" src="assets/v2/tg_timer.png" alt=""><b class="center gb" id="timetxt">12m</b></div>
+
+  <button class="a plate" style="top:calc(300*var(--u))" data-toast="Quest"><img class="pl" src="assets/v2/sd_plate1.png" alt=""><img class="ic" src="assets/v2/sd_ic_quest.png" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="assets/v2/sd_lbl_quest.png" style="width:calc(82*var(--u))" alt=""><img class="badge" src="assets/v2/sd_badge.png" alt=""></button>
+  <button class="a plate" style="top:calc(460*var(--u))" id="daily"><img class="pl" src="assets/v2/sd_plate2.png" alt=""><img class="ic" src="assets/v2/sd_ic_reward.png" style="top:calc(28*var(--u));width:calc(86*var(--u))" alt=""><img class="lb" src="assets/v2/sd_lbl_reward.png" style="width:calc(101*var(--u))" alt=""><img class="badge" id="dailyBadge" src="assets/v2/sd_badge.png" alt=""></button>
+  <button class="a plate" style="top:calc(618*var(--u))" data-toast="Achievement"><img class="pl" src="assets/v2/sd_plate3.png" alt=""><img class="ic" src="assets/v2/sd_ic_crown.png" style="top:calc(22*var(--u));width:calc(100*var(--u))" alt=""><img class="lb" src="assets/v2/sd_lbl_ach.png" style="width:calc(140*var(--u))" alt=""></button>
+
+  </div>
   <span id="klaim" hidden></span><span id="cnum" hidden></span><span id="ckclip" hidden></span>
 
+  <section class="a" id="shop" hidden aria-label="Toko">
+    <div class="wood shop-panel">
+      <div class="shop-head"><b class="gt">Toko</b><button id="shopClose" aria-label="Tutup toko"><img src="assets/ui_btn_close.png" alt=""></button></div>
+      <div class="shop-tabs" id="shopTabs"><button data-st="pupuk" class="on">Pupuk</button><button data-st="pot">Pot</button><button data-st="bibit">Bibit</button></div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+  </section>
+  <div class="modal" id="modal" hidden><div class="mbox"><h3 id="mTitle">Beli?</h3><div class="mp" id="mPrice"></div>
+    <div class="mbtns"><button class="no" id="mNo">Batal</button><button class="yes" id="mYes">Beli</button></div></div></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="ly ly-bot">
   <div class="a" id="island"><img class="ip" src="assets/v2/nv_bar.png" style="width:100%;height:100%" alt=""><div class="isl"><i></i><img src="assets/v2/tree_big.png" alt=""></div><b class="t center gb">Pulau Apel</b>
     <button class="arr" id="aL" data-toast="Pulau lain masih terkunci"></button><button class="arr" id="aR" data-toast="Pulau lain masih terkunci"></button></div>
 
@@ -435,25 +488,13 @@
       </div>
     </div>
   </section>
-  <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="assets/tool_can.png" alt=""><i></i><i></i><i></i><i></i><i></i></div>
-
-  <section class="a" id="shop" hidden aria-label="Toko">
-    <div class="wood shop-panel">
-      <div class="shop-head"><b class="gt">Toko</b><button id="shopClose" aria-label="Tutup toko"><img src="assets/ui_btn_close.png" alt=""></button></div>
-      <div class="shop-tabs" id="shopTabs"><button data-st="pupuk" class="on">Pupuk</button><button data-st="pot">Pot</button><button data-st="bibit">Bibit</button></div>
-      <div class="shop-grid" id="shopGrid"></div>
-    </div>
-  </section>
-  <div class="modal" id="modal" hidden><div class="mbox"><h3 id="mTitle">Beli?</h3><div class="mp" id="mPrice"></div>
-    <div class="mbtns"><button class="no" id="mNo">Batal</button><button class="yes" id="mYes">Beli</button></div></div></div>
-  <div class="toast" id="toast"></div>
-
   <img class="a" id="navbar" src="assets/v2/nv_bar.png" alt="">
   <button class="a tab" data-tab="Peta" style="left:calc(0.0*var(--u));--dx:calc(19*var(--u))"><img class="tile" src="assets/v2/nv_yellow.png" alt=""><img class="ic" src="assets/v2/nv_ic_map.png" alt=""><span class="tl gb">Peta</span></button>
   <button class="a tab" data-tab="Rawat" style="left:calc(188.2*var(--u));--dx:calc(7*var(--u))"><img class="tile" src="assets/v2/nv_yellow.png" alt=""><img class="ic" src="assets/v2/nv_ic_sprout.png" alt=""><span class="tl gb">Rawat</span></button>
   <button class="a tab active" data-tab="Home" style="left:calc(376.4*var(--u));--dx:calc(0*var(--u))"><img class="tile" src="assets/v2/nv_yellow.png" alt=""><img class="ic" src="assets/v2/nv_ic_home.png" alt=""><span class="tl gb">Home</span></button>
   <button class="a tab" data-tab="Inventori" style="left:calc(564.6*var(--u));--dx:calc(-3*var(--u))"><img class="tile" src="assets/v2/nv_yellow.png" alt=""><img class="ic" src="assets/v2/nv_ic_bag.png" alt=""><span class="tl gb">Inventori</span></button>
   <button class="a tab" data-tab="Shop" style="left:calc(752.8*var(--u));--dx:calc(-16*var(--u))"><img class="tile" src="assets/v2/nv_yellow.png" alt=""><img class="ic" src="assets/v2/nv_ic_shop.png" alt=""><span class="tl gb">Shop</span></button>
+</div>
 </main>
 
 <script>
