@@ -761,8 +761,13 @@
 .deco[hidden] { display:none; }
 #shopTabs button { font-size:calc(25*var(--u)); }
 .shop-grid .shead { grid-column:1 / -1; font-size:3.6cqw; font-weight:800; color:#fff; -webkit-text-stroke:.8cqw #7a3d12; paint-order:stroke fill; padding:.6cqw 1cqw 0; line-height:1.1; }
-.sbuy.rp { background:linear-gradient(#ffe27a, #ffb12e 70%, #f09a10); border-color:#c4781a; -webkit-text-stroke-color:#a85a00; box-shadow:0 .6cqw 0 rgba(120,70,10,.5); }
-.scard .tagon.hot { background:#ff5a3c; }
+.sbuy.rp { --pill:url("../assets/images/btn/pill_o.png"); background:none; box-shadow:none; -webkit-text-stroke-color:#8a4a00; }
+.sban { position:relative; grid-column:span 1; padding-bottom:7cqw; }
+.sban.hero { grid-column:1 / -1; }
+.sban img { display:block; width:100%; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.35)); }
+.sban p { margin:.8cqw 0 0; font-size:2.3cqw; font-weight:800; line-height:1.15; color:#fff; -webkit-text-stroke:.5cqw #7a3d12; paint-order:stroke fill; text-align:center; padding:0 1cqw; }
+.sban .sbp { position:absolute; right:3cqw; bottom:0; width:auto; min-width:24cqw; padding:0 0 calc(6*var(--u)); }
+.sban.done img { filter:grayscale(.7) brightness(.9); }
 
 /* ===== Latar belakang modal/panel: blur + gelap tipis ===== */
 #dim { position:absolute; inset:0; z-index:3; background:rgba(15,10,4,.38); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); opacity:0; pointer-events:none; transition:opacity .2s; }
