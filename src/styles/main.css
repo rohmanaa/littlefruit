@@ -635,3 +635,19 @@
 .scard:has(.sbuy.used), .scard:has(.tagon) { border-image-source:url("../assets/images/v2/rw_slot_wood.png") !important; }
 .scard.locked { border-image-source:url("../assets/images/v2/rw_slot_dash.png") !important; }
 .scard .tagon { top:calc(-34*var(--u)); left:calc(-30*var(--u)); }
+
+/* Jumlah beli (stepper) di modal */
+.mqty { display:flex; align-items:center; justify-content:center; gap:calc(22*var(--u)); margin:calc(18*var(--u)) auto 0; }
+.mqty[hidden] { display:none; }
+.mqty button { width:calc(96*var(--u)); transition:transform .1s, filter .2s; }
+.mqty button:active { transform:scale(.9); }
+.mqty button img { width:100%; display:block; }
+.mqty button.dim { filter:grayscale(.9) brightness(.9); }
+.mqty .qn { position:relative; width:calc(200*var(--u)); }
+.mqty .qn img { width:100%; display:block; }
+.mqty .qn b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(54*var(--u)); color:#5a2e0e; padding-bottom:calc(4*var(--u)); }
+.mqty + .mp { margin-top:calc(22*var(--u)); }
+.scard .own-n { font-size:2.5cqw; font-weight:800; color:#2b8a17; line-height:1; }
+.scard .im img.pt { max-height:17cqw; }
+#potpick { left:3cqw; right:3cqw; top:calc(300*var(--u)); bottom:25cqw; z-index:12; }
+.shop-tabs button { font-size:calc(34*var(--u)); }

@@ -185,19 +185,32 @@
     { name: 'Bibit Stroberi',   img: 'src/assets/images/fruits/strawberry.png' },
     { name: 'Bibit Mangga',     img: 'src/assets/images/fruits/mango.png' }
   ];
+  const POTIONS = [
+    { id: 'pGrow',   key: 'grow',   name: 'Ramuan Tumbuh', img: 'pt_grow',   price: 300, perk: 'Tumbuh +15% di petak terpilih' },
+    { id: 'pWater',  key: 'water',  name: 'Ramuan Air',    img: 'pt_water',  price: 150, perk: 'Air petak terisi penuh' },
+    { id: 'pFlower', key: 'flower', name: 'Ramuan Subur',  img: 'pt_flower', price: 400, perk: 'Pupuk aktif 3 menit tanpa pupuk' },
+    { id: 'pApple',  key: 'apple',  name: 'Ramuan Panen',  img: 'pt_apple',  gem: 8,     perk: 'Hasil panen petak +3 apel' },
+    { id: 'pGrape',  key: 'grape',  name: 'Ramuan Ilmu',   img: 'pt_grape',  gem: 5,     perk: '+150 XP langsung' }
+  ];
+  S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 };
+  const potTotal = () => Object.values(S.potions).reduce((a, b) => a + b, 0);
   S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'pupuk';
   const potImg = potEls;
   function applyPot() { POT = POTS.find(p => p.id === S.potUse); potImg.forEach(i => i.src = 'src/assets/images/pot_' + POT.id + '.png'); }
-  const priceHtml = it => it.gem ? '<i class="gemi"></i>' + it.gem : '<i class="coin"></i>' + fmt(it.price);
-  const canPay = it => it.gem ? S.gem >= it.gem : S.gold >= it.price;
-  const pay = it => { if (it.gem) S.gem -= it.gem; else S.gold -= it.price; };
+  const priceHtml = (it, q = 1) => it.gem ? '<i class="gemi"></i>' + fmt(it.gem * q) : '<i class="coin"></i>' + fmt(it.price * q);
+  const canPay = (it, q = 1) => it.gem ? S.gem >= it.gem * q : S.gold >= it.price * q;
+  const pay = (it, q = 1) => { if (it.gem) S.gem -= it.gem * q; else S.gold -= it.price * q; };
 
   function renderShop() {
     document.querySelectorAll('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === shopTab));
     const g = $('shopGrid'); let h = '';
     if (shopTab === 'pupuk') FERTS.forEach(it => {
       h += `<div class="scard"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>
-        <button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
+        <span class="own-n">Punya: ${S.fertStock}</span><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
+    });
+    if (shopTab === 'ramuan') POTIONS.forEach(it => {
+      h += `<div class="scard"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>
+        <span class="own-n">Punya: ${S.potions[it.key]}</span><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
     });
     if (shopTab === 'pot') POTS.forEach(it => {
       const own = S.potsOwned[it.id], used = S.potUse === it.id;
@@ -220,21 +233,37 @@
   let pending = null;
   function ask(it, kind, idx) {
     if (!canPay(it)) { toast((it.gem ? 'Gem' : 'Gold') + ' kurang'); return; }      // tidak ada yang berkurang
-    pending = { it, kind, idx };
-    $('mTitle').textContent = it.title || 'Beli ' + it.name + '?'; $('mYes').textContent = it.yes || 'Beli'; $('mPrice').innerHTML = priceHtml(it);
+    pending = { it, kind, idx, qty: 1, stack: kind === 'fert' || kind === 'potion' };
+    $('mTitle').textContent = it.title || 'Beli ' + it.name + '?'; $('mYes').textContent = it.yes || 'Beli';
+    $('mQty').hidden = !pending.stack; refreshQty();
     $('modal').hidden = false;
   }
+  function refreshQty() {
+    if (!pending) return;
+    $('qNum').textContent = pending.qty; $('mPrice').innerHTML = priceHtml(pending.it, pending.qty);
+    $('qMinus').classList.toggle('dim', pending.qty <= 1);
+    $('qPlus').classList.toggle('dim', pending.qty >= 99 || !canPay(pending.it, pending.qty + 1));
+  }
+  $('qMinus').addEventListener('click', () => { if (pending && pending.qty > 1) { pending.qty--; refreshQty(); } });
+  $('qPlus').addEventListener('click', () => {
+    if (!pending) return;
+    if (pending.qty >= 99) { toast('Maksimal 99'); return; }
+    if (!canPay(pending.it, pending.qty + 1)) { toast((pending.it.gem ? 'Gem' : 'Gold') + ' tidak cukup untuk jumlah lebih'); return; }
+    pending.qty++; refreshQty();
+  });
   $('mNo').addEventListener('click', () => { pending = null; $('modal').hidden = true; });
   $('mYes').addEventListener('click', () => {
     const p = pending; pending = null; $('modal').hidden = true;
     if (!p) return;
-    if (!canPay(p.it)) { toast('Saldo tidak cukup'); return; }
-    pay(p.it);
-    if (p.kind === 'fert') { S.fertStock += p.it.give; toast('+' + p.it.give + ' pupuk dibeli'); }
+    const q = p.stack ? p.qty : 1;
+    if (!canPay(p.it, q)) { toast('Saldo tidak cukup'); return; }
+    pay(p.it, q);
+    if (p.kind === 'fert') { S.fertStock += p.it.give * q; toast('+' + p.it.give * q + ' pupuk masuk tas (total ' + S.fertStock + ')'); }
+    if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
     if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0 }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
     if (p.kind === 'pot') { S.potsOwned[p.it.id] = true; S.potUse = p.it.id; applyPot(); toast(p.it.name + ' dipasang!'); }
-    bump($('curGold')); render(); renderShop();
+    bump($(p.it.gem ? 'curGem' : 'curGold')); render(); renderShop();
   });
   $('shopGrid').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -242,13 +271,14 @@
     if (b.dataset.buy) {
       const f = FERTS.find(x => x.id === b.dataset.buy); if (f) return ask(f, 'fert');
       const p = POTS.find(x => x.id === b.dataset.buy); if (p) return ask(p, 'pot');
+      const q = POTIONS.find(x => x.id === b.dataset.buy); if (q) return ask(q, 'potion');
     }
   });
 
   // navigasi bawah: Shop membuka toko, tab lain menutupnya
   function showTab(name) {
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
-    screenEl.classList.toggle('rawat', name === 'Rawat'); $('seedpick').hidden = true; if (name === 'Rawat') renderPlots();
+    screenEl.classList.toggle('rawat', name === 'Rawat'); $('seedpick').hidden = true; $('potpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Shop') { openShop(); return; }
     closeShop();
     if (name === 'Peta' || name === 'Inventori') toast('Menu: ' + name + ' (segera hadir)');
@@ -323,7 +353,7 @@
     $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || p.moist >= 95));
     $('bPupuk').classList.toggle('off', pr ? p.prep !== 5 : (!on || S.fertStock <= 0 || now() < p.fertEnd));
     $('bPangkas').classList.toggle('off', !on || p.grow < 30 || !!p.pruned);
-    $('bPercepat').classList.toggle('off', !on || p.grow >= 100);
+    $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
     ['bSekop', 'bPupuk', 'bSiram'].forEach(id => $(id).classList.toggle('hint', id === hb));
     $('bdgP').textContent = S.fertStock; $('bdgP').hidden = S.fertStock <= 0;
   }
@@ -466,10 +496,40 @@
     p.pruned = 1; p.grow = Math.min(100, p.grow + 2); S.exp += 5; if (p === S) checkStage(true);
     floatText('Hasil +' + PRUNE, 'gold', ...pc(sel)); popPlot(sel); toast('Dipangkas! Panen berikutnya +' + PRUNE + ' apel'); levelCheck(); render();
   });
-  $('bPercepat').addEventListener('click', () => {
-    const p = target(); if (!p) return;
-    if (p.grow >= 100) { toast('Sudah matang. Tap petak untuk panen'); return; }
-    ask({ title: 'Percepat tumbuh +25%?', name: 'Percepat', gem: 5, yes: 'Percepat' }, 'boost', sel);
+  // ---- ramuan: dipakai ke petak terpilih ----
+  function renderPots() {
+    let h = `<div class="scard"><div class="im"><img src="${V2}rw_i_potion.png" alt=""></div><h4>Percepat</h4><p>Tumbuh +25% di petak terpilih</p>
+      <button class="sbuy ${S.gem >= 5 ? '' : 'poor'}" data-fast="1"><i class="gemi"></i>5</button></div>`;
+    POTIONS.forEach(it => {
+      const n = S.potions[it.key];
+      h += `<div class="scard ${n ? '' : 'locked'}"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>
+        <span class="own-n">Punya: ${n}</span><button class="sbuy ${n ? 'own' : 'poor'}" data-use-pt="${it.key}" ${n ? '' : 'disabled'}>${n ? 'Pakai' : 'Habis'}</button></div>`;
+    });
+    $('ptGrid').innerHTML = h;
+    $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
+  }
+  $('bPercepat').addEventListener('click', () => { renderPots(); $('potpick').hidden = false; });
+  $('ptClose').addEventListener('click', () => { $('potpick').hidden = true; });
+  function usePotion(key) {
+    if (S.potions[key] <= 0) return;
+    const p = PL[sel], i = sel;
+    if (key !== 'grape') { if (prepping(p) || !p.planted || p.dead) { toast('Pilih petak berisi pohon hidup dulu'); return; } }
+    if (key === 'grow') { if (p.grow >= 100) { toast('Pohon sudah matang'); return; } p.grow = Math.min(100, p.grow + 15); if (p === S) checkStage(true); floatText('+15%', 'xp', ...pc(i)); popPlot(i); }
+    if (key === 'water') { if (p.moist >= 95) { toast('Tanah sudah basah'); return; } p.moist = 100; if (p === S) lastWater = waterLv(); wetFx(i); floatText('Air penuh', 'water', ...pc(i)); }
+    if (key === 'flower') { if (now() < p.fertEnd) { toast('Pupuk masih aktif'); return; } p.fertEnd = now() + 180000; p.nextFert = p.fertEnd + 120000; fertFx(i); floatText('Subur x' + FERT_MULT, 'fert', ...pc(i)); }
+    if (key === 'apple') { if (p.grow >= 100) { toast('Sudah matang. Panen dulu'); return; } if (p.pruned >= 3) { toast('Bonus panen sudah maksimal'); return; } p.pruned++; floatText('Hasil +' + PRUNE, 'gold', ...pc(i)); }
+    if (key === 'grape') { S.exp += 150; floatText('+150 XP', 'xp', ...pc(i)); }
+    S.potions[key]--; levelCheck(); render(); renderPots();
+  }
+  $('ptGrid').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.usePt) { usePotion(b.dataset.usePt); return; }
+    if (b.dataset.fast) {
+      const p = target(); if (!p) return;
+      if (p.grow >= 100) { toast('Sudah matang. Tap petak untuk panen'); return; }
+      $('potpick').hidden = true;
+      ask({ title: 'Percepat tumbuh +25%?', name: 'Percepat', gem: 5, yes: 'Percepat' }, 'boost', sel);
+    }
   });
   $('ihasil').addEventListener('click', e => {
     const p = PL[sel]; if (p.planted && !p.dead && p.grow >= 100) harvestAt(sel, e.clientX, e.clientY);
