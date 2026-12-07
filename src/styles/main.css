@@ -463,7 +463,7 @@
   #tapchip { position:absolute; }
   .screen.rawat #timer { display:none; }
   .screen.rawat .bg { border-width:calc(100 * var(--u) + var(--a)) 0 calc(660 * var(--u) + var(--b)) 0;
-    border-image:url("../assets/images/v2/bg_rawat.jpg") 100 0 660 0 fill / calc(100 * var(--u) + var(--a)) 0 calc(660 * var(--u) + var(--b)) 0 stretch; }
+    border-image:url("../assets/images/v2/bg_rawat.jpg") 153 0 1009 0 fill / calc(100 * var(--u) + var(--a)) 0 calc(660 * var(--u) + var(--b)) 0 stretch; }
   .pour { position:absolute; z-index:13; }
 
   /* Panel Rawat: tombol aksi tetap di dalam area coklat bingkai */
