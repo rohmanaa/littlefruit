@@ -772,3 +772,8 @@
 .scard .tagon { position:absolute; top:-1.5cqw; left:-1.5cqw; width:17cqw; height:5.4cqw; padding:0; border:0; border-radius:0; background:url("../assets/images/v2/rw_pill_g.png") center / 100% 100% no-repeat; display:flex; align-items:center; pointer-events:none; filter:drop-shadow(0 .4cqw 0 rgba(0,0,0,.25)); z-index:2; }
 .scard .tagon img { position:absolute; left:.6cqw; top:50%; transform:translateY(-50%); height:6.6cqw; width:auto; max-width:none; max-height:none; filter:none; }
 .scard .tagon b { position:absolute; left:34%; right:8%; top:0; bottom:.3cqw; display:grid; place-items:center; font-size:2.7cqw; line-height:1; font-weight:800; color:#fff; -webkit-text-stroke:.5cqw #1d5c0a; paint-order:stroke fill; }
+
+/* badge jumlah (Punya) di kiri atas kartu, posisi sama seperti chip Aktif */
+.scard .im:has(.seed-bdg) { position:static; }
+.scard .im .seed-bdg { right:auto; left:-1.5cqw; top:-1.5cqw; z-index:2; }
+.scard .seed-bdg { top:calc(-34*var(--u)); left:calc(-30*var(--u)); }
