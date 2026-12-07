@@ -85,6 +85,12 @@
   const HOME_W = { 1: 221, 2: 214, 3: 345, 4: 363, 5: 414, 6: 508 };  // lebar (satuan --u)
   function setSprite() {
     if (S.planted === false) { $('bigw').style.display = 'none'; return; }
+    if (stage <= 1) {   // masih bibit: tampil di dalam pot yang dipakai
+      $('bigw').style.display = 'none';
+      treeImg.style.display = potEls[0].style.display = potEls[1].style.display = '';
+      treeImg.src = 'src/assets/images/stage_' + (stage + 1) + '.png';
+      return;
+    }
     const n = HOME_MAP[stage];
     treeImg.style.display = potEls[0].style.display = potEls[1].style.display = 'none';
     $('bigw').style.display = '';
@@ -432,7 +438,7 @@
   PL.forEach((p, i) => {
     const el = document.createElement('div');
     el.className = 'plot ' + (i < 3 ? 'r1' : 'r2'); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
-    el.innerHTML = '<div class="glow"></div><img class="pimg" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="' + V2 + 'rw_i_seed.png" alt=""><div class="ptime"></div>' +
+    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="' + V2 + 'rw_i_seed.png" alt=""><div class="ptime"></div>' +
       '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.png" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.png" alt=""></div></div>' +
       '<img class="pplus" src="' + V2 + 'rw_plus.png" alt="Tanam">';
     plotsEl.appendChild(el); plotEls.push(el);
@@ -456,7 +462,10 @@
     PL.forEach((p, i) => {
       const el = plotEls[i], s = spr(p), img = el.querySelector('.pimg'), bub = el.querySelector('.bub');
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted); el.classList.toggle('prepping', prepping(p)); el.dataset.prep = prepping(p) ? p.prep : 0;
-      if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + SP[s][1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
+      const inPot = s === 'seed' || s === 'sprout';
+      el.classList.toggle('inpot', inPot);
+      if (inPot) el.querySelectorAll('.ppot').forEach(q => setSrc(q, 'src/assets/images/pot_' + S.potUse + '.png'));
+      if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + (inPot ? SP[s][1] * .72 : SP[s][1]) + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
       let b = null;
       if (prepping(p)) b = PREP[p.prep].b;
       else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : tier(p.moist) !== 'ok' ? 'water' : (p.grow < 90 && now() >= p.nextFert && now() >= p.fertEnd && S.fertStock > 0) ? 'bag' : null;

@@ -777,3 +777,11 @@
 .scard .im:has(.seed-bdg) { position:static; }
 .scard .im .seed-bdg { right:auto; left:-1.5cqw; top:-1.5cqw; z-index:2; }
 .scard .seed-bdg { top:calc(-34*var(--u)); left:calc(-30*var(--u)); }
+
+/* ---------- bibit tampil di dalam pot (Home & Rawat) ---------- */
+#plant .tree { width:26cqw; bottom:25.5cqw; }
+.plot .ppot { display:none; position:absolute; left:0; right:0; margin:0 auto; width:calc(92*var(--u)); bottom:calc(100% - var(--base) - 2*var(--u)); pointer-events:none; }
+.plot .ppot.b { filter:drop-shadow(0 calc(4*var(--u)) 0 rgba(60,35,8,.28)); }
+.plot .ppot.f { clip-path:polygon(0 23%,12% 23%,14% 25.5%,18% 28%,24% 30.4%,31% 32%,40% 33%,50% 33.4%,60% 33%,69% 32%,76% 30.4%,82% 28%,86% 25.5%,88% 23%,100% 23%,100% 100%,0 100%); }
+.plot.inpot .ppot { display:block; }
+.plot.inpot .pimg { bottom:calc(100% - var(--base) + 74*var(--u)); }
