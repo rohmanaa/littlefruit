@@ -254,12 +254,12 @@
     document.querySelectorAll('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === shopTab));
     const g = $('shopGrid'); let h = '';
     if (shopTab === 'pupuk') FERTS.forEach(it => {
-      h += `<div class="scard"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>
-        <span class="own-n">Punya: ${S.ferts[it.type]}</span><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
+      h += `<div class="scard"><div class="im"><img src="${it.img}" alt="">${seedBdg(S.ferts[it.type])}</div><h4>${it.name}</h4><p>${it.perk}</p>
+        <button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
     });
     if (shopTab === 'ramuan') POTIONS.forEach(it => {
-      h += `<div class="scard"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>
-        <span class="own-n">Punya: ${S.potions[it.key]}</span><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
+      h += `<div class="scard"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt="">${seedBdg(S.potions[it.key])}</div><h4>${it.name}</h4><p>${it.perk}</p>
+        <button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
     });
     if (shopTab === 'pot') POTS.forEach(it => {
       const own = S.potsOwned[it.id], used = S.potUse === it.id;
@@ -270,7 +270,7 @@
     });
     if (shopTab === 'bibit') SEEDS.forEach(it => {
       if (it.active) h += `<div class="scard"><div class="im"><img src="${it.img}" alt="">${seedBdg(S.seeds[it.key])}</div><h4>${it.name}</h4><p>${it.perk}</p>
-        <span class="own-n">Punya: ${S.seeds[it.key]}</span><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
+        <button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
       else h += `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p>
         <button class="sbuy poor" disabled>Terkunci</button></div>`;
     });
@@ -604,8 +604,8 @@
     return p;
   }
   function renderFertPick() {
-    $('fpGrid').innerHTML = FERTS.filter((f, k, arr) => S.ferts[f.type] > 0 && arr.findIndex(x => x.type === f.type) === k).map(f => `<div class="scard"><div class="im"><img src="${f.img}" alt=""></div><h4>${f.name}</h4><p>${f.perk}</p>
-      <span class="own-n">Punya: ${S.ferts[f.type]}</span><button class="sbuy own" data-fert="${f.type}">Pakai</button></div>`).join('');
+    $('fpGrid').innerHTML = FERTS.filter((f, k, arr) => S.ferts[f.type] > 0 && arr.findIndex(x => x.type === f.type) === k).map(f => `<div class="scard"><div class="im"><img src="${f.img}" alt="">${seedBdg(S.ferts[f.type])}</div><h4>${f.name}</h4><p>${f.perk}</p>
+      <button class="sbuy own" data-fert="${f.type}">Pakai</button></div>`).join('');
   }
   function doFert(type) {
     const p = checkFert(); if (!p) return;
@@ -647,8 +647,8 @@
       <button class="sbuy ${S.gem >= 5 ? '' : 'poor'}" data-fast="1"><i class="gemi"></i>5</button></div>`;
     POTIONS.forEach(it => {
       const n = S.potions[it.key];
-      h += `<div class="scard ${n ? '' : 'locked'}"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>
-        <span class="own-n">Punya: ${n}</span><button class="sbuy ${n ? 'own' : 'poor'}" data-use-pt="${it.key}" ${n ? '' : 'disabled'}>${n ? 'Pakai' : 'Habis'}</button></div>`;
+      h += `<div class="scard ${n ? '' : 'locked'}"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt="">${seedBdg(n)}</div><h4>${it.name}</h4><p>${it.perk}</p>
+        <button class="sbuy ${n ? 'own' : 'poor'}" data-use-pt="${it.key}" ${n ? '' : 'disabled'}>${n ? 'Pakai' : 'Habis'}</button></div>`;
     });
     $('ptGrid').innerHTML = h;
     $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
