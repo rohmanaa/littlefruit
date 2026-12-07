@@ -43,13 +43,14 @@
   // Sprite Home: 6 gambar pohon apel (home_1..6) dipetakan ke 8 tahap
   const HOME_AS = 'src/assets/images/apple_stages/';
   const HOME_MAP = [1, 1, 2, 2, 3, 4, 5, 6];                 // indeks tahap -> home_N
-  const HOME_W = { 1: 219, 2: 212, 3: 326, 4: 356, 5: 402, 6: 493 };  // lebar (satuan --u)
+  const HOME_W = { 1: 221, 2: 214, 3: 345, 4: 363, 5: 414, 6: 508 };  // lebar (satuan --u)
   function setSprite() {
     const n = HOME_MAP[stage];
     treeImg.style.display = potEls[0].style.display = potEls[1].style.display = 'none';
     $('bigw').style.display = '';
     bigImg.src = HOME_AS + 'home_' + n + '.png';
     bigImg.style.width = 'calc(' + HOME_W[n] + ' * var(--u))';
+    bigImg.style.position = 'relative'; bigImg.style.left = 'calc(-16 * var(--u))';   // pusatkan dasar pohon ke tengah lingkaran batu
   }
   setSprite();
 
