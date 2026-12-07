@@ -649,7 +649,7 @@
 .mqty + .mp { margin-top:calc(22*var(--u)); }
 .scard .own-n { font-size:2.5cqw; font-weight:800; color:#2b8a17; line-height:1; }
 .scard .im img.pt { max-height:17cqw; }
-#potpick { left:3cqw; right:3cqw; top:calc(300*var(--u)); bottom:25cqw; z-index:12; }
+#potpick, #fertpick { left:3cqw; right:3cqw; top:calc(300*var(--u)); bottom:25cqw; z-index:12; }
 .shop-tabs button { font-size:calc(34*var(--u)); }
 
 /* Panel info pohon: konten dipusatkan vertikal di area krem, kolom kiri sejajar, Hasil rata bawah dengan bar */

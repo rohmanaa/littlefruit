@@ -18,10 +18,12 @@
 
   const now = () => Date.now();
   const S = { gold: 12450, gem: 320, exp: 620, max: 1000, lv: 25, grow: 88, collected: 255, goal: 600, plants: 1, slots: 4,
-              moist: 62, soil: 70, fertStock: 3, fertEnd: 0, soilCd: 0,
+              moist: 62, soil: 70, fertEnd: 0, soilCd: 0,
               tapE: TAP_MAX, tapNext: 0, claimed: false, busy: false };
 
   // tingkat 3 kondisi untuk air & tanah
+  S.ferts = { soil: 3, coal: 0, gold: 0, crystal: 0, magic: 0, fast: 0, time: 0 };
+  Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + b, 0); } });
   const tier = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
   const WATER_M = { ok: 1, dry: 0.5, wilt: 0.15 };
   const SOIL_M  = { ok: 1, dry: 0.8, wilt: 0.5 };
@@ -29,7 +31,7 @@
   const fertOn = () => now() < S.fertEnd;
   const waterLv = () => tier(S.moist), soilLv = () => tier(S.soil);
   const careMult = () => WATER_M[waterLv()] * SOIL_M[soilLv()];            // pengaruh tap
-  const growMult = () => careMult() * (fertOn() ? FERT_MULT : 1);          // pengaruh tumbuh sendiri
+  const growMult = () => careMult() * (fertOn() ? (S.fertMult || FERT_MULT) : 1);          // pengaruh tumbuh sendiri
 
   const stageOf = g => Math.min(7, Math.floor(g / 12.5));
   let stage = stageOf(S.grow), lastWater = waterLv();
@@ -159,7 +161,7 @@
   // ================= DAILY =================
   $('daily').addEventListener('click', () => {
     if (S.claimed) { toast('Sudah diklaim hari ini'); return; }
-    S.claimed = true; S.gem += 10; S.fertStock += 1; $('dailyBadge').remove();
+    S.claimed = true; S.gem += 10; S.ferts.soil += 1; $('dailyBadge').remove();
     bump($('curGem')); render(); toast('Daily Reward: +10 Gem, +1 Pupuk!');
   });
 
@@ -174,8 +176,14 @@
     { id: 'magic', name: 'Pot Ajaib',      gem: 25,     perk: 'Pupuk 1,5x lebih lama',    water: 1,  soil: 1,   fert: 1.5 }
   ];
   const FERTS = [
-    { id: 'fertG', name: 'Pupuk Hijau',  img: 'src/assets/images/tools/fert_green.png',  price: 120, give: 1, perk: 'Tumbuh 1,8x selama 1 menit' },
-    { id: 'fertY', name: 'Paket Pupuk',  img: 'src/assets/images/tools/fert_yellow.png', gem: 10,    give: 5, perk: '5 pupuk sekaligus, hemat' }
+    { id: 'fSoil',    type: 'soil',    name: 'Pupuk Tanah',   img: 'src/assets/images/v2/ft_soil.png',    price: 120, give: 1, mult: 1.8, ms: 60000,  perk: 'Tumbuh 1,8x selama 1 menit' },
+    { id: 'fCoal',    type: 'coal',    name: 'Pupuk Arang',   img: 'src/assets/images/v2/ft_coal.png',    price: 250, give: 1, mult: 2,   ms: 90000,  perk: 'Tumbuh 2x selama 1,5 menit' },
+    { id: 'fGold',    type: 'gold',    name: 'Pupuk Emas',    img: 'src/assets/images/v2/ft_gold.png',    price: 450, give: 1, mult: 2.5, ms: 60000,  perk: 'Tumbuh 2,5x selama 1 menit' },
+    { id: 'fCrystal', type: 'crystal', name: 'Pupuk Kristal', img: 'src/assets/images/v2/ft_crystal.png', price: 600, give: 1, mult: 2,   ms: 180000, perk: 'Tumbuh 2x selama 3 menit' },
+    { id: 'fFast',    type: 'fast',    name: 'Pupuk Cepat',   img: 'src/assets/images/v2/ft_fast.png',    price: 900, give: 1, mult: 3,   ms: 60000,  perk: 'Tumbuh 3x selama 1 menit' },
+    { id: 'fTime',    type: 'time',    name: 'Pupuk Waktu',   img: 'src/assets/images/v2/ft_time.png',    price: 700, give: 1, mult: 1.5, ms: 600000, perk: 'Tumbuh 1,5x selama 10 menit' },
+    { id: 'fMagic',   type: 'magic',   name: 'Pupuk Ajaib',   img: 'src/assets/images/v2/ft_magic.png',   gem: 6,     give: 1, mult: 4,   ms: 120000, perk: 'Tumbuh 4x selama 2 menit' },
+    { id: 'fPack',    type: 'soil',    name: 'Paket Pupuk',   img: 'src/assets/images/v2/ft_pack.png',    gem: 10,    give: 5, mult: 1.8, ms: 60000,  perk: '5 Pupuk Tanah sekaligus, hemat' }
   ];
   const SEEDS = [
     { name: 'Bibit Apel', img: 'src/assets/images/fruits/apple.png', perk: 'Sedang ditanam', active: true },
@@ -206,7 +214,7 @@
     const g = $('shopGrid'); let h = '';
     if (shopTab === 'pupuk') FERTS.forEach(it => {
       h += `<div class="scard"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>
-        <span class="own-n">Punya: ${S.fertStock}</span><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
+        <span class="own-n">Punya: ${S.ferts[it.type]}</span><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
     });
     if (shopTab === 'ramuan') POTIONS.forEach(it => {
       h += `<div class="scard"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>
@@ -258,7 +266,7 @@
     const q = p.stack ? p.qty : 1;
     if (!canPay(p.it, q)) { toast('Saldo tidak cukup'); return; }
     pay(p.it, q);
-    if (p.kind === 'fert') { S.fertStock += p.it.give * q; toast('+' + p.it.give * q + ' pupuk masuk tas (total ' + S.fertStock + ')'); }
+    if (p.kind === 'fert') { S.ferts[p.it.type] += p.it.give * q; toast('+' + p.it.give * q + ' ' + (p.it.give > 1 ? 'Pupuk Tanah' : p.it.name) + ' masuk tas (total ' + S.ferts[p.it.type] + ')'); }
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
     if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0 }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
@@ -278,7 +286,7 @@
   // navigasi bawah: Shop membuka toko, tab lain menutupnya
   function showTab(name) {
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
-    screenEl.classList.toggle('rawat', name === 'Rawat'); $('seedpick').hidden = true; $('potpick').hidden = true; if (name === 'Rawat') renderPlots();
+    screenEl.classList.toggle('rawat', name === 'Rawat'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Shop') { openShop(); return; }
     closeShop();
     if (name === 'Peta' || name === 'Inventori') toast('Menu: ' + name + ' (segera hadir)');
@@ -301,7 +309,7 @@
   const YIELD = 8, PRUNE = 3;
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
-  const pRate = p => AUTO * pCare(p) * (now() < p.fertEnd ? FERT_MULT : 1);          // % tumbuh per detik
+  const pRate = p => AUTO * pCare(p) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
   const hms = s => { s = Math.max(0, Math.ceil(s)); const f = n => String(n).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s % 3600 / 60)) + ':' + f(s % 60); };
   const V2 = 'src/assets/images/v2/';
 
@@ -465,23 +473,43 @@
     playTool('water', () => { wetFx(i); p.moist = Math.min(100, p.moist + WATER); S.exp += 3; if (p === S) lastWater = waterLv();
       floatText('+' + WATER + ' air', 'water', ...pc(i)); levelCheck(); render(); });
   });
-  $('bPupuk').addEventListener('click', () => {
-    if (S.busy) return; const p = PL[sel], i = sel;
+  // ---- pupuk: pilih jenis bila punya lebih dari satu ----
+  function checkFert() {
+    const p = PL[sel];
     if (!p.planted) {
-      if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return; }
-      if (p.prep !== 5) { stepMsg(p); return; }
-      if (S.fertStock <= 0) { toast('Pupuk habis. Beli di Shop'); return; }
-      pourAt(i, 'fert');
-      playTool('fert', () => { S.fertStock--; fertFx(i); p.prep = 6; S.exp += 3; floatText('Pupuk meresap', 'fert', ...pc(i)); levelCheck(); render(); });
-      return;
+      if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return null; }
+      if (p.prep !== 5) { stepMsg(p); return null; }
+    } else {
+      if (p.dead) { toast('Pohon sudah layu'); return null; }
+      if (now() < p.fertEnd) { toast('Pupuk masih aktif ' + mmss(p.fertEnd - now())); return null; }
     }
-    if (p.dead) { toast('Pohon sudah layu'); return; }
-    if (now() < p.fertEnd) { toast('Pupuk masih aktif ' + mmss(p.fertEnd - now())); return; }
-    if (S.fertStock <= 0) { toast('Pupuk habis. Beli di Shop'); return; }
-    pourAt(i, 'fert');
-    playTool('fert', () => { S.fertStock--; fertFx(i); p.fertEnd = now() + FERT_MS * (p === S ? POT.fert : 1); p.nextFert = p.fertEnd + 120000; S.exp += 3;
-      floatText('Subur x' + FERT_MULT, 'fert', ...pc(i)); levelCheck(); render(); });
+    if (S.fertStock <= 0) { toast('Pupuk habis. Beli di Shop'); return null; }
+    return p;
+  }
+  function renderFertPick() {
+    $('fpGrid').innerHTML = FERTS.filter((f, k, arr) => S.ferts[f.type] > 0 && arr.findIndex(x => x.type === f.type) === k).map(f => `<div class="scard"><div class="im"><img src="${f.img}" alt=""></div><h4>${f.name}</h4><p>${f.perk}</p>
+      <span class="own-n">Punya: ${S.ferts[f.type]}</span><button class="sbuy own" data-fert="${f.type}">Pakai</button></div>`).join('');
+  }
+  function doFert(type) {
+    const p = checkFert(); if (!p) return;
+    const f = FERTS.find(x => x.type === type), i = sel;
+    $('fertpick').hidden = true; if (S.ferts[type] <= 0) return;
+    FX.fert = f.img; pourAt(i, 'fert');
+    playTool('fert', () => {
+      S.ferts[type]--; fertFx(i); S.exp += 3;
+      if (!p.planted) { p.prep = 6; floatText('Pupuk meresap', 'fert', ...pc(i)); }
+      else { p.fertEnd = now() + f.ms * (p === S ? POT.fert : 1); p.fertMult = f.mult; p.nextFert = p.fertEnd + 120000; floatText('Subur x' + f.mult.toLocaleString('id-ID'), 'fert', ...pc(i)); }
+      levelCheck(); render();
+    });
+  }
+  $('bPupuk').addEventListener('click', () => {
+    if (S.busy) return; if (!checkFert()) return;
+    const owned = Object.keys(S.ferts).filter(k => S.ferts[k] > 0);
+    if (owned.length === 1) { doFert(owned[0]); return; }
+    renderFertPick(); $('fertpick').hidden = false;
   });
+  $('fpClose').addEventListener('click', () => { $('fertpick').hidden = true; });
+  $('fpGrid').addEventListener('click', e => { const b = e.target.closest('[data-fert]'); if (b) doFert(b.dataset.fert); });
   function target() {
     const p = PL[sel];
     if (prepping(p)) { toast('Selesaikan menanam dulu'); return null; }
@@ -516,7 +544,7 @@
     if (key !== 'grape') { if (prepping(p) || !p.planted || p.dead) { toast('Pilih petak berisi pohon hidup dulu'); return; } }
     if (key === 'grow') { if (p.grow >= 100) { toast('Pohon sudah matang'); return; } p.grow = Math.min(100, p.grow + 15); if (p === S) checkStage(true); floatText('+15%', 'xp', ...pc(i)); popPlot(i); }
     if (key === 'water') { if (p.moist >= 95) { toast('Tanah sudah basah'); return; } p.moist = 100; if (p === S) lastWater = waterLv(); wetFx(i); floatText('Air penuh', 'water', ...pc(i)); }
-    if (key === 'flower') { if (now() < p.fertEnd) { toast('Pupuk masih aktif'); return; } p.fertEnd = now() + 180000; p.nextFert = p.fertEnd + 120000; fertFx(i); floatText('Subur x' + FERT_MULT, 'fert', ...pc(i)); }
+    if (key === 'flower') { if (now() < p.fertEnd) { toast('Pupuk masih aktif'); return; } p.fertEnd = now() + 180000; p.fertMult = FERT_MULT; p.nextFert = p.fertEnd + 120000; fertFx(i); floatText('Subur x' + FERT_MULT, 'fert', ...pc(i)); }
     if (key === 'apple') { if (p.grow >= 100) { toast('Sudah matang. Panen dulu'); return; } if (p.pruned >= 3) { toast('Bonus panen sudah maksimal'); return; } p.pruned++; floatText('Hasil +' + PRUNE, 'gold', ...pc(i)); }
     if (key === 'grape') { S.exp += 150; floatText('+150 XP', 'xp', ...pc(i)); }
     S.potions[key]--; levelCheck(); render(); renderPots();
