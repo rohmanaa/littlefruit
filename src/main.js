@@ -45,6 +45,7 @@
   const HOME_MAP = [1, 1, 2, 2, 3, 4, 5, 6];                 // indeks tahap -> home_N
   const HOME_W = { 1: 221, 2: 214, 3: 345, 4: 363, 5: 414, 6: 508 };  // lebar (satuan --u)
   function setSprite() {
+    if (S.planted === false) { $('bigw').style.display = 'none'; return; }
     const n = HOME_MAP[stage];
     treeImg.style.display = potEls[0].style.display = potEls[1].style.display = 'none';
     $('bigw').style.display = '';
@@ -120,12 +121,13 @@
     const n = FRUITS[stage] + S.pruned * 3, earn = n * 35; S.pruned = 0;
     S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += n * 5;
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
-    S.grow = 0; stage = 0; setSprite(); pop();
-    toast('Panen ' + n + ' apel! Masuk koleksi'); bump($('curGold'));
+    S.grow = 0; stage = 0; S.planted = false; S.prep = 0; setSprite();
+    toast('Panen ' + n + ' apel! Beli bibit lagi di tab Rawat untuk menanam'); bump($('curGold'));
   }
 
   // ================= TAP-TAP (dibatasi, isi ulang oleh timer) =================
   $('hit').addEventListener('click', e => {
+    if (!S.planted) { toast('Petak Home kosong. Tanam bibit di tab Rawat'); return; }
     if (S.grow >= 100) { harvest(e.clientX, e.clientY); levelCheck(); render(); return; }
     if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
     if (S.tapE === TAP_MAX) S.tapNext = now() + TAP_REGEN;
@@ -150,7 +152,7 @@
     }
     while (S.tapE < TAP_MAX && t >= S.tapNext) { S.tapE++; S.tapNext += TAP_REGEN; }
     if (S.tapE >= TAP_MAX) S.tapNext = 0;
-    if (S.grow < 100) { S.grow = Math.min(100, S.grow + AUTO * growMult()); checkStage(true); }
+    if (S.planted && S.grow < 100) { S.grow = Math.min(100, S.grow + AUTO * growMult()); checkStage(true); }
     render();
   }, 1000);
 
@@ -334,8 +336,8 @@
     else {
       const n = YIELD + p.pruned * PRUNE, earn = n * 35;
       S.gold += earn; S.exp += n * 5; S.collected = Math.min(S.goal, S.collected + n);
-      floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.moist = Math.max(p.moist, 40);
-      toast('Panen ' + n + ' apel! Masuk koleksi'); bump($('curGold'));
+      floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0;
+      toast('Panen ' + n + ' apel! Petak kosong, beli bibit lagi'); bump($('curGold'));
     }
     levelCheck(); render();
   }
@@ -423,7 +425,7 @@
       if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return; }
       if (p.prep !== 6) { stepMsg(p); return; }
       pourAt(i, 'water');
-      playTool('water', () => { wetFx(i); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, nextFert: now() + 90000 }); S.exp += 5;
+      playTool('water', () => { wetFx(i); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
         floatText('Bibit tumbuh!', 'water', ...pc(i)); levelCheck(); render(); });
       return;
     }
