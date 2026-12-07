@@ -222,14 +222,17 @@
     { id: 'fMagic',   type: 'magic',   name: 'Pupuk Ajaib',   img: 'src/assets/images/v2/ft_magic.png',   gem: 6,     give: 1, mult: 4,   ms: 120000, perk: 'Tumbuh 4x selama 2 menit' },
     { id: 'fPack',    type: 'soil',    name: 'Paket Pupuk',   img: 'src/assets/images/v2/ft_pack.png',    gem: 10,    give: 5, mult: 1.8, ms: 60000,  perk: '5 Pupuk Tanah sekaligus, hemat' }
   ];
+  const PK = 'src/assets/images/pack/';
+  S.seeds = { apel: 3 };   // stok bibit (angka contoh)
   const SEEDS = [
-    { name: 'Bibit Apel', img: 'src/assets/images/fruits/apple.png', perk: 'Sedang ditanam', active: true },
-    { name: 'Bibit Pisang',     img: 'src/assets/images/fruits/banana.png' },
-    { name: 'Bibit Anggur',     img: 'src/assets/images/fruits/grape.png' },
-    { name: 'Bibit Jeruk',      img: 'src/assets/images/fruits/orange.png' },
-    { name: 'Bibit Stroberi',   img: 'src/assets/images/fruits/strawberry.png' },
-    { name: 'Bibit Mangga',     img: 'src/assets/images/fruits/mango.png' }
+    { id: 'sApel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.png', price: 50, perk: 'Panen 8 apel', active: true },
+    { name: 'Bibit Pisang',     img: PK + 'bag_banana.png' },
+    { name: 'Bibit Anggur',     img: PK + 'bag_grape.png' },
+    { name: 'Bibit Jeruk',      img: PK + 'ic_soil_bag.png' },
+    { name: 'Bibit Stroberi',   img: PK + 'bag_strawberry.png' },
+    { name: 'Bibit Mangga',     img: PK + 'ic_soil_bag.png' }
   ];
+  const seedBdg = n => n > 0 ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.png" alt=""><b>${n}</b></span>` : '';
   const POTIONS = [
     { id: 'pGrow',   key: 'grow',   name: 'Ramuan Tumbuh', img: 'pt_grow',   price: 300, perk: 'Tumbuh +15% di petak terpilih' },
     { id: 'pWater',  key: 'water',  name: 'Ramuan Air',    img: 'pt_water',  price: 150, perk: 'Air petak terisi penuh' },
@@ -265,8 +268,10 @@
       h += `<div class="scard">${used ? '<span class="tagon">Aktif</span>' : ''}<div class="im"><img src="src/assets/images/pot_${it.id}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
     });
     if (shopTab === 'bibit') SEEDS.forEach(it => {
-      h += `<div class="scard ${it.active ? '' : 'locked'}"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk || 'Segera hadir'}</p>
-        <button class="sbuy ${it.active ? 'used' : 'poor'}" disabled>${it.active ? 'Dimiliki' : 'Terkunci'}</button></div>`;
+      if (it.active) h += `<div class="scard"><div class="im"><img src="${it.img}" alt="">${seedBdg(S.seeds[it.key])}</div><h4>${it.name}</h4><p>${it.perk}</p>
+        <span class="own-n">Punya: ${S.seeds[it.key]}</span><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
+      else h += `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p>
+        <button class="sbuy poor" disabled>Terkunci</button></div>`;
     });
     if (shopTab === 'alat' || shopTab === 'hias') TOOLS.filter(t => (t.tab || 'alat') === shopTab).forEach(it => {
       const own = S.toolsOwned[it.id];
@@ -284,7 +289,7 @@
   let pending = null;
   function ask(it, kind, idx) {
     if (!canPay(it)) { toast((it.gem ? 'Gem' : 'Gold') + ' kurang'); return; }      // tidak ada yang berkurang
-    pending = { it, kind, idx, qty: 1, stack: kind === 'fert' || kind === 'potion' };
+    pending = { it, kind, idx, qty: 1, stack: kind === 'fert' || kind === 'potion' || kind === 'seed' };
     $('mTitle').textContent = it.title || 'Beli ' + it.name + '?'; $('mYes').textContent = it.yes || 'Beli';
     $('mQty').hidden = !pending.stack; refreshQty();
     $('modal').hidden = false;
@@ -310,6 +315,7 @@
     if (!canPay(p.it, q)) { toast('Saldo tidak cukup'); return; }
     pay(p.it, q);
     if (p.kind === 'fert') { S.ferts[p.it.type] += p.it.give * q; toast('+' + p.it.give * q + ' ' + (p.it.give > 1 ? 'Pupuk Tanah' : p.it.name) + ' masuk tas (total ' + S.ferts[p.it.type] + ')'); }
+    if (p.kind === 'seed') { S.seeds[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.seeds[p.it.key] + ')'); }
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
     if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0 }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
@@ -324,6 +330,7 @@
       const f = FERTS.find(x => x.id === b.dataset.buy); if (f) return ask(f, 'fert');
       const p = POTS.find(x => x.id === b.dataset.buy); if (p) return ask(p, 'pot');
       const q = POTIONS.find(x => x.id === b.dataset.buy); if (q) return ask(q, 'potion');
+      const sd = SEEDS.find(x => x.id === b.dataset.buy); if (sd) return ask(sd, 'seed');
       const t = TOOLS.find(x => x.id === b.dataset.buy); if (t) return ask(t, 'tool');
     }
   });
@@ -516,22 +523,24 @@
   }
 
   // ---- pilih bibit ----
-  const SEEDS2 = [{ id: 'apel', name: 'Bibit Apel', img: 'rw_f_apple', price: 50, perk: 'Panen 8 apel' },
-    { name: 'Bibit Anggur', img: 'rw_f_grape' }, { name: 'Bibit Stroberi', img: 'rw_f_straw' }, { name: 'Bibit Nanas', img: 'rw_f_pine' },
-    { name: 'Bibit Semangka', img: 'rw_f_melon' }, { name: 'Bibit Wortel', img: 'rw_f_carrot' }];
+  const SEEDS2 = [{ id: 'apel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.png', price: 50, perk: 'Panen 8 apel' },
+    { name: 'Bibit Anggur', img: PK + 'bag_grape.png' }, { name: 'Bibit Stroberi', img: PK + 'bag_strawberry.png' }, { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.png' },
+    { name: 'Bibit Semangka', img: PK + 'ic_soil_bag.png' }, { name: 'Bibit Wortel', img: PK + 'ic_soil_bag.png' }];
   let pickIdx = -1;
   function renderPick() {
-    $('spGrid').innerHTML = SEEDS2.map(it => it.id
-      ? `<div class="scard"><div class="im"><img src="${V2}${it.img}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p><button class="sbuy ${S.gold >= it.price ? '' : 'poor'}" data-pick="${it.id}"><i class="coin"></i>${it.price}</button></div>`
-      : `<div class="scard locked"><div class="im"><img src="${V2}${it.img}.png" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p><button class="sbuy poor" disabled>Terkunci</button></div>`).join('');
+    $('spGrid').innerHTML = SEEDS2.map(it => {
+      if (!it.id) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p><button class="sbuy poor" disabled>Terkunci</button></div>`;
+      const n = S.seeds[it.key];
+      return `<div class="scard"><div class="im"><img src="${it.img}" alt="">${seedBdg(n)}</div><h4>${it.name}</h4><p>${it.perk}</p><button class="sbuy ${n > 0 ? 'own' : S.gold >= it.price ? '' : 'poor'}" data-pick="${it.id}">${n > 0 ? 'Pakai' : '<i class="coin"></i>' + it.price}</button></div>`;
+    }).join('');
   }
   function openPick(i) { pickIdx = i; renderPick(); $('seedpick').hidden = false; }
   $('spClose').addEventListener('click', () => { $('seedpick').hidden = true; });
   $('spGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-pick]'); if (!b) return;
     const it = SEEDS2[0];
-    if (S.gold < it.price) { toast('Gold kurang'); return; }
-    S.gold -= it.price; bump($('curGold'));
+    if (S.seeds[it.key] > 0) S.seeds[it.key]--;
+    else { if (S.gold < it.price) { toast('Gold kurang'); return; } S.gold -= it.price; bump($('curGold')); }
     Object.assign(PL[pickIdx], { prep: 1, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
     $('seedpick').hidden = true; sel = pickIdx; toast('Bibit apel dipilih. Gali tanah dengan Sekop'); render();
   });
