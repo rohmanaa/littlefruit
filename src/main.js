@@ -261,7 +261,7 @@
   Object.assign(S, { planted: true, pruned: 0, dead: false, dry: 0 });
   const PL = [mk(14, 34), mk(52, 30), S, mk(70, 28), mk(0, 0, false), mk(0, 0, false)];
   let sel = 3;
-  const CX = [240, 487, 738, 230, 487, 748];
+  const CX = [230, 470, 712, 217, 477, 731];
   const SP = { seed: ['rw_t_seed', 96], sprout: ['rw_t_sprout', 124], bush: ['rw_t_bush', 150], flower: ['rw_t_flower', 190],
                fruit: ['rw_t_fruit', 205], ready: ['rw_t_ready', 222], dead: ['rw_t_dead', 130] };
   const YIELD = 8, PRUNE = 3;
@@ -274,7 +274,7 @@
   const plotsEl = $('plots'), plotEls = [];
   PL.forEach((p, i) => {
     const el = document.createElement('div');
-    el.className = 'plot ' + (i < 3 ? 'r1' : 'r2'); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 130) + ' * var(--u))';
+    el.className = 'plot ' + (i < 3 ? 'r1' : 'r2'); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
     el.innerHTML = '<div class="glow"></div><img class="pimg" alt=""><img class="bub" alt=""><div class="ptime"></div>' +
       '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.png" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.png" alt=""></div></div>' +
       '<img class="pplus" src="' + V2 + 'rw_plus.png" alt="Tanam">';

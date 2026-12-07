@@ -462,8 +462,8 @@
   .ly .plot, .ly .plot * { pointer-events:auto; }
   #tapchip { position:absolute; }
   .screen.rawat #timer { display:none; }
-  .screen.rawat .bg { border-width:calc(600 * var(--u)) 0 calc(560 * var(--u)) 0;
-    border-image:url("../assets/images/v2/bg_rawat.jpg") 600 0 560 0 fill / calc(600 * var(--u)) 0 calc(560 * var(--u)) 0 stretch; }
+  .screen.rawat .bg { border-width:calc(100 * var(--u) + var(--a)) 0 calc(660 * var(--u) + var(--b)) 0;
+    border-image:url("../assets/images/v2/bg_rawat.jpg") 100 0 660 0 fill / calc(100 * var(--u) + var(--a)) 0 calc(660 * var(--u) + var(--b)) 0 stretch; }
   .pour { position:absolute; z-index:13; }
 
   /* Panel Rawat: tombol aksi tetap di dalam area coklat bingkai */
@@ -474,3 +474,15 @@
   #bPangkas { left:calc(468 * var(--u)) !important; }
   #bPercepat { left:calc(668 * var(--u)) !important; }
   .ab .bdg { right:calc(2 * var(--u)); top:calc(2 * var(--u)); }
+
+  /* Rawat: petak sudah ada di background, plot disejajarkan dengan 6 lahan */
+  #rbed { display:none; }
+  .plot { width:calc(236 * var(--u)); }
+  .plot .pbar { left:calc(16 * var(--u)); }
+  .plot .bub { left:calc(68 * var(--u)); }
+  .plot .pplus { left:calc(70 * var(--u)); }
+  .plot .glow { left:0; right:0; border-radius:calc(30 * var(--u)); }
+  .plot.r1 { top:calc(450 * var(--u)); height:calc(320 * var(--u)); --base:calc(240 * var(--u)); --bt:calc(247 * var(--u)); --bar:calc(266 * var(--u)); --bub:calc(45 * var(--u)); --gt:calc(160 * var(--u)); --gh:calc(155 * var(--u)); }
+  .plot.r2 { top:calc(725 * var(--u)); height:calc(260 * var(--u)); --base:calc(162 * var(--u)); --bt:calc(172 * var(--u)); --bar:calc(190 * var(--u)); --bub:calc(11 * var(--u)); --gt:calc(65 * var(--u)); --gh:calc(165 * var(--u)); }
+  .plot.r1 .pplus { top:calc(182 * var(--u)); }
+  .plot.r2 .pplus { top:calc(97 * var(--u)); }
