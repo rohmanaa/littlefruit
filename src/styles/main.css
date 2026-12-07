@@ -76,6 +76,10 @@
   .wilt { filter:sepia(.6) saturate(.75) hue-rotate(-14deg) brightness(.9) !important; animation:droop 3s ease-in-out infinite !important; }
   @keyframes droop { 0%,100% { transform:rotate(-2.4deg);} 50% { transform:rotate(-1.4deg);} }
   .fert { filter:drop-shadow(0 0 2.4cqw rgba(190,255,120,.95)) !important; }
+  .ripe { filter:drop-shadow(0 0 2.6cqw rgba(255,226,90,.95)) !important; }
+  .pot-back[data-pot=gold] { filter:drop-shadow(0 1.2cqw 0 rgba(60,35,8,.28)) drop-shadow(0 0 2cqw rgba(255,214,90,.85)); }
+  .pot-back[data-pot=magic] { animation:potMagic 2.4s ease-in-out infinite; }
+  @keyframes potMagic { 0%,100% { filter:drop-shadow(0 1.2cqw 0 rgba(60,35,8,.28)) drop-shadow(0 0 1.4cqw rgba(190,120,255,.7)); } 50% { filter:drop-shadow(0 1.2cqw 0 rgba(60,35,8,.28)) drop-shadow(0 0 3.4cqw rgba(255,170,255,.95)); } }
   #hit { left:calc(calc(571*var(--u)) - calc(200*var(--u))); top:calc(620*var(--u)); width:calc(400*var(--u)); height:calc(440*var(--u)); z-index:4; cursor:pointer; }
   .daisy { width:calc(56*var(--u)); z-index:5; pointer-events:none; }
   .float { position:absolute; z-index:14; pointer-events:none; font-size:5cqw; -webkit-text-stroke:.9cqw var(--stroke); animation:rise 1s ease-out forwards; white-space:nowrap; }

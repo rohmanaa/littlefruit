@@ -56,9 +56,11 @@
   const toolFx = k => TOOLS.reduce((a, t) => a + (S.toolsOwned[t.id] && t.fx[k] || 0), 0);
   const pruneBonus = () => 3 + toolFx('prune');
   const yieldOf = () => 8 + toolFx('yield');
-  const earnOf = n => Math.round(n * 35 * (1 + toolFx('earn')));
-  const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp')));
-  const tapRegen = () => TAP_REGEN - toolFx('tap');
+  const potFx = k => (POT.fx && POT.fx[k]) || 0;   // efek pot yang dipakai (lihat POTS)
+  const tapMax = () => TAP_MAX + potFx('tap');
+  const earnOf = n => Math.round(n * 35 * (1 + toolFx('earn') + potFx('earn')));
+  const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
+  const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
   const drainMult = () => Math.max(.2, 1 - toolFx('drain'));
   Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + b, 0); } });
   const tier = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
@@ -68,10 +70,13 @@
   const fertOn = () => now() < S.fertEnd;
   const waterLv = () => tier(S.moist), soilLv = () => tier(S.soil);
   const careMult = () => WATER_M[waterLv()] * SOIL_M[soilLv()];            // pengaruh tap
-  const growMult = () => careMult() * (1 + toolFx('grow')) * (fertOn() ? (S.fertMult || FERT_MULT) : 1);          // pengaruh tumbuh sendiri
+  const growMult = () => careMult() * (1 + toolFx('grow') + potFx('grow')) * (fertOn() ? (S.fertMult || FERT_MULT) : 1);          // pengaruh tumbuh sendiri
 
   const stageOf = g => Math.min(7, Math.floor(g / 12.5));
   let stage = stageOf(S.grow), lastWater = waterLv();
+  // Ukuran pohon di Home = progres target panen (collected/goal), bukan tahap tumbuh pohon yang sedang ditanam
+  const viewIdx = () => Math.max(0, Math.min(7, Math.floor(S.collected / S.goal * 8)));
+  let vStage = viewIdx();
   const fmt = n => n.toLocaleString('id-ID');
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const timeLabel = m => m <= 0 ? 'Siap panen!' : '± ' + (m >= 60 ? Math.floor(m / 60) + 'j ' : '') + (m % 60) + 'm';
@@ -84,14 +89,13 @@
   const HOME_MAP = [1, 1, 2, 2, 3, 4, 5, 6];                 // indeks tahap -> home_N
   const HOME_W = { 1: 221, 2: 214, 3: 345, 4: 363, 5: 414, 6: 508 };  // lebar (satuan --u)
   function setSprite() {
-    if (S.planted === false) { $('bigw').style.display = 'none'; return; }
-    if (stage <= 1) {   // masih bibit: tampil di dalam pot yang dipakai
+    if (vStage <= 1) {   // masih bibit: tampil di dalam pot yang dipakai
       $('bigw').style.display = 'none';
       treeImg.style.display = potEls[0].style.display = potEls[1].style.display = '';
-      treeImg.src = 'src/assets/images/stage_' + (stage + 1) + '.png';
+      treeImg.src = 'src/assets/images/stage_' + (vStage + 1) + '.png';
       return;
     }
-    const n = HOME_MAP[stage];
+    const n = HOME_MAP[vStage];
     treeImg.style.display = potEls[0].style.display = potEls[1].style.display = 'none';
     $('bigw').style.display = '';
     bigImg.src = HOME_AS + 'home_' + n + '.png';
@@ -99,23 +103,29 @@
     bigImg.style.position = 'relative'; bigImg.style.left = 'calc(-16 * var(--u))';   // pusatkan dasar pohon ke tengah lingkaran batu
   }
   setSprite();
+  function checkView() {
+    const v = viewIdx(); if (v === vStage) return;
+    const up = v > vStage; vStage = v; setSprite(); pop();
+    if (up) toast('Pohon target makin besar!');
+  }
 
   // ================= RENDER =================
   function render() {
     const t = now(), wl = waterLv(), sl = soilLv();
+    checkView();
     $('gold').textContent = fmt(S.gold); $('gem').textContent = fmt(S.gem); $('lv').textContent = S.lv;
     $('xpclip').style.width = 'calc(' + Math.max(4, Math.min(100, S.exp / S.max * 100)) + ' * (178 * var(--u)) / 100)';
     $('xptxt').textContent = S.exp + '/' + S.max;
     
 
     // tap energi
-    $('tapfill').style.width = S.tapE / TAP_MAX * 100 + '%';
-    $('taptxt').textContent = S.tapE + '/' + TAP_MAX;
-    $('tapnext').textContent = S.tapE < TAP_MAX ? '+1 dalam ' + Math.ceil(Math.max(0, S.tapNext - t) / 1000) + 'd' : 'Penuh';
+    $('tapfill').style.width = S.tapE / tapMax() * 100 + '%';
+    $('taptxt').textContent = S.tapE + '/' + tapMax();
+    $('tapnext').textContent = S.tapE < tapMax() ? '+1 dalam ' + Math.ceil(Math.max(0, S.tapNext - t) / 1000) + 'd' : 'Penuh';
     $('tapchip').classList.toggle('zero', S.tapE === 0);
 
     // pohon & papan
-    treeEls.forEach(e => { e.classList.toggle('dry', wl === 'dry'); e.classList.toggle('wilt', wl === 'wilt'); e.classList.toggle('fert', fertOn()); });
+    treeEls.forEach(e => { e.classList.toggle('dry', wl === 'dry'); e.classList.toggle('wilt', wl === 'wilt'); e.classList.toggle('fert', fertOn()); e.classList.toggle('ripe', !!S.planted && S.grow >= 100); });
     const mins = Math.ceil((100 - S.grow) / (AUTO * growMult() * 60));
     $('timetxt').textContent = S.grow >= 100 ? 'Panen!' : (mins >= 60 ? Math.floor(mins / 60) + 'j ' : '') + (mins % 60) + 'm';
     $('tgnum').textContent = $('cnum').textContent = S.collected + '/' + S.goal;
@@ -148,7 +158,7 @@
 
   function checkStage(announce) {
     const s = stageOf(S.grow);
-    if (s !== stage) { stage = s; setSprite(); pop(); if (announce) toast('Tahap baru: ' + STAGES[stage] + '!'); }
+    if (s !== stage) { stage = s; pop(); if (announce) toast('Tanaman kini: ' + STAGES[stage] + '!'); }
   }
 
   // ================= EFEK ALAT (siram / pupuk / skop) =================
@@ -166,7 +176,7 @@
     const n = FRUITS[stage] + (FRUITS[stage] ? toolFx('yield') : 0) + S.pruned * pruneBonus(), earn = earnOf(n); S.pruned = 0;
     S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1;
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
-    S.grow = 0; stage = 0; S.planted = false; S.prep = 0; setSprite();
+    S.grow = 0; stage = 0; S.planted = false; S.prep = 0;
     toast('Panen ' + n + ' apel! Beli bibit lagi di tab Rawat untuk menanam'); bump($('curGold'));
   }
 
@@ -175,7 +185,7 @@
     if (!S.planted) { toast('Petak Home kosong. Tanam bibit di tab Rawat'); return; }
     if (S.grow >= 100) { harvest(e.clientX, e.clientY); levelCheck(); render(); return; }
     if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
-    if (S.tapE === TAP_MAX) S.tapNext = now() + tapRegen();
+    if (S.tapE === tapMax()) S.tapNext = now() + tapRegen();
     S.tapE--;
     const m = careMult(), gain = TAP * m;
     S.grow = Math.min(100, S.grow + gain); S.exp += 2;
@@ -195,8 +205,8 @@
       if (wl === 'wilt') toast('Tanaman layu! Pertumbuhan melambat');
       lastWater = wl;
     }
-    while (S.tapE < TAP_MAX && t >= S.tapNext) { S.tapE++; S.tapNext += tapRegen(); }
-    if (S.tapE >= TAP_MAX) S.tapNext = 0;
+    while (S.tapE < tapMax() && t >= S.tapNext) { S.tapE++; S.tapNext += tapRegen(); }
+    if (S.tapE >= tapMax()) S.tapNext = 0;
     if (S.planted && S.grow < 100) { S.grow = Math.min(100, S.grow + AUTO * growMult()); checkStage(true); }
     render();
   }, 1000);
@@ -209,14 +219,16 @@
   });
 
   // ================= TOKO =================
+  // Perk pot fokus ke Home (fx). care = efek air/tanah/pupuk untuk layar Rawat, disimpan dulu dan belum aktif (CARE_ON).
+  const CARE_ON = false;
   const POTS = [
-    { id: 'clay',  name: 'Pot Tanah Liat', price: 0,    perk: 'Pot awal',                 water: 1,  soil: 1,   fert: 1 },
-    { id: 'wood',  name: 'Pot Kayu',       price: 400,  perk: 'Air awet +10%',            water: .9, soil: 1,   fert: 1 },
-    { id: 'stone', name: 'Pot Batu',       price: 900,  perk: 'Air awet +20%',            water: .8, soil: 1,   fert: 1 },
-    { id: 'cream', name: 'Pot Bibit',      price: 1500, perk: 'Tanah awet +25%',          water: 1,  soil: .75, fert: 1 },
-    { id: 'blue',  name: 'Pot Awan',       price: 2800, perk: 'Air awet +30%',            water: .7, soil: 1,   fert: 1 },
-    { id: 'gold',  name: 'Pot Emas',       price: 6000, perk: 'Air & tanah awet +30%',    water: .7, soil: .7,  fert: 1 },
-    { id: 'magic', name: 'Pot Ajaib',      gem: 25,     perk: 'Pupuk 1,5x lebih lama',    water: 1,  soil: 1,   fert: 1.5 }
+    { id: 'clay',  name: 'Pot Tanah Liat', price: 0,    perk: 'Pot awal',                    fx: {},                         care: { water: 1,  soil: 1,   fert: 1 } },
+    { id: 'wood',  name: 'Pot Kayu',       price: 400,  perk: 'Tap maks +5',                 fx: { tap: 5 },                 care: { water: .9, soil: 1,   fert: 1 } },
+    { id: 'stone', name: 'Pot Batu',       price: 900,  perk: 'Tap pulih 15% lebih cepat',   fx: { regen: .15 },             care: { water: .8, soil: 1,   fert: 1 } },
+    { id: 'cream', name: 'Pot Bibit',      price: 1500, perk: 'XP panen +10%',               fx: { xp: .1 },                 care: { water: 1,  soil: .75, fert: 1 } },
+    { id: 'blue',  name: 'Pot Awan',       price: 2800, perk: 'Koin panen +10%',             fx: { earn: .1 },               care: { water: .7, soil: 1,   fert: 1 } },
+    { id: 'gold',  name: 'Pot Emas',       price: 6000, perk: 'Koin +15% & XP +10%',         fx: { earn: .15, xp: .1 },      care: { water: .7, soil: .7,  fert: 1 } },
+    { id: 'magic', name: 'Pot Ajaib',      gem: 25,     perk: 'Tumbuh +10% & pot berkilau',  fx: { grow: .1 },               care: { water: 1,  soil: 1,   fert: 1.5 } }
   ];
   const FERTS = [
     { id: 'fSoil',    type: 'soil',    name: 'Pupuk Tanah',   img: 'src/assets/images/v2/ft_soil.png',    price: 120, give: 1, mult: 1.8, ms: 60000,  perk: 'Tumbuh 1,8x selama 1 menit' },
@@ -251,7 +263,13 @@
   const potTotal = () => Object.values(S.potions).reduce((a, b) => a + b, 0);
   S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'pupuk';
   const potImg = potEls;
-  function applyPot() { POT = POTS.find(p => p.id === S.potUse); potImg.forEach(i => i.src = 'src/assets/images/pot_' + POT.id + '.png'); }
+  function applyPot() {
+    const p = POTS.find(x => x.id === S.potUse), c = CARE_ON ? p.care : { water: 1, soil: 1, fert: 1 };
+    POT = Object.assign({}, p, c);
+    potImg.forEach(i => { i.src = 'src/assets/images/pot_' + POT.id + '.png'; i.dataset.pot = POT.id; });
+    if (S.tapE > tapMax()) S.tapE = tapMax();                                   // pot lebih kecil: potong tap berlebih
+    if (S.tapE < tapMax() && !S.tapNext) S.tapNext = now() + tapRegen();        // pot lebih besar: mulai isi ulang
+  }
   const priceHtml = (it, q = 1) => it.gem ? '<i class="gemi"></i>' + fmt(it.gem * q) : '<i class="coin"></i>' + fmt(it.price * q);
   const canPay = (it, q = 1) => it.gem ? S.gem >= it.gem * q : S.gold >= it.price * q;
   const pay = (it, q = 1) => { if (it.gem) S.gem -= it.gem * q; else S.gold -= it.price * q; };
@@ -430,7 +448,7 @@
   
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
-  const pRate = p => AUTO * pCare(p) * (1 + toolFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
+  const pRate = p => AUTO * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
   const hms = s => { s = Math.max(0, Math.ceil(s)); const f = n => String(n).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s % 3600 / 60)) + ':' + f(s % 60); };
   const V2 = 'src/assets/images/v2/';
 
@@ -506,7 +524,7 @@
   function tapPlot(i, e) {
     const p = PL[i];
     if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
-    if (S.tapE === TAP_MAX) S.tapNext = now() + tapRegen();
+    if (S.tapE === tapMax()) S.tapNext = now() + tapRegen();
     S.tapE--;
     const m = pCare(p), gain = TAP * m;
     p.grow = Math.min(100, p.grow + gain); S.exp += 2;
