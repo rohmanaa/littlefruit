@@ -40,17 +40,16 @@
 
   const bigImg = $('big'), potEls = ['.pot-back', '.pot-front'].map(q => document.querySelector(q));
   const treeEls = [treeImg, bigImg];
+  // Sprite Home: 6 gambar pohon apel (home_1..6) dipetakan ke 8 tahap
+  const HOME_AS = 'src/assets/images/apple_stages/';
+  const HOME_MAP = [1, 1, 2, 2, 3, 4, 5, 6];                 // indeks tahap -> home_N
+  const HOME_W = { 1: 219, 2: 212, 3: 326, 4: 356, 5: 402, 6: 493 };  // lebar (satuan --u)
   function setSprite() {
-    const big = stage >= 6;
-    treeImg.style.display = potEls[0].style.display = potEls[1].style.display = big ? 'none' : '';
-    $('bigw').style.display = big ? '' : 'none';
-    if (big) { bigImg.style.width = 'calc(' + (stage === 7 ? 590 : 500) + ' * var(--u))'; return; }
-    treeImg.onload = () => {
-      const k = stage + 1, nw = treeImg.naturalWidth;
-      treeImg.style.width = (nw / 335 * 54 * (k <= 3 ? 0.62 : 1)) + 'cqw';
-      treeImg.style.bottom = (k <= 3 ? 28 : 23.3) + 'cqw';
-    };
-    treeImg.src = 'src/assets/images/stage_' + (stage + 1) + '.png';
+    const n = HOME_MAP[stage];
+    treeImg.style.display = potEls[0].style.display = potEls[1].style.display = 'none';
+    $('bigw').style.display = '';
+    bigImg.src = HOME_AS + 'home_' + n + '.png';
+    bigImg.style.width = 'calc(' + HOME_W[n] + ' * var(--u))';
   }
   setSprite();
 
@@ -262,8 +261,10 @@
   const PL = [mk(14, 34), mk(52, 30), S, mk(70, 28), mk(0, 0, false), mk(0, 0, false)];
   let sel = 3;
   const CX = [230, 470, 712, 217, 477, 731];
-  const SP = { seed: ['rw_t_seed', 96], sprout: ['rw_t_sprout', 124], bush: ['rw_t_bush', 150], flower: ['rw_t_flower', 190],
-               fruit: ['rw_t_fruit', 205], ready: ['rw_t_ready', 222], dead: ['rw_t_dead', 130] };
+  const AS = 'src/assets/images/apple_stages/';   // sprite baru: '@nama' = folder apple_stages
+  const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
+               fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
+  const spSrc = n => n[0] === '@' ? AS + n.slice(1) + '.png' : V2 + n + '.png';
   const YIELD = 8, PRUNE = 3;
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
@@ -290,7 +291,7 @@
     PL.forEach((p, i) => {
       const el = plotEls[i], s = spr(p), img = el.querySelector('.pimg'), bub = el.querySelector('.bub');
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted);
-      if (s) { setSrc(img, V2 + SP[s][0] + '.png'); img.style.width = 'calc(' + SP[s][1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
+      if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + SP[s][1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
       const b = p.planted && !p.dead ? (p.grow >= 100 ? 'rw_b_cherry' : tier(p.moist) !== 'ok' ? 'rw_b_water' : null) : null;
       bub.hidden = !b; if (b) setSrc(bub, V2 + b + '.png');
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
