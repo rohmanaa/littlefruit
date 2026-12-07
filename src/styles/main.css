@@ -673,9 +673,9 @@
 .tab .tile { left:calc(2*var(--u) + var(--dx,0px)); }
 
 /* ===== Tombol baru (sprite dari sheet tombol): menggantikan tombol yang digambar CSS ===== */
-/* koin & permata kecil di tombol harga pakai gambar HUD */
-.coin { background:url("../assets/images/v2/hd_coin.png") center/contain no-repeat; border:0; border-radius:0; }
-.gemi { background:url("../assets/images/v2/hd_gem.png") center/contain no-repeat; clip-path:none; }
+/* koin & permata kecil di tombol harga / judul kartu Shop pakai ikon shop (ic_coin, ic_gem) */
+.coin { background:url("../assets/images/shop/ic_coin.png") center/contain no-repeat; border:0; border-radius:0; }
+.gemi { background:url("../assets/images/shop/ic_gem.png") center/contain no-repeat; clip-path:none; }
 
 /* tombol pill (Beli / Pakai / Dimiliki / saldo kurang) */
 .sbuy { --pill:url("../assets/images/btn/pill_g.png"); height:calc(78*var(--u)); padding:0 0 calc(6*var(--u)); border:0 solid transparent; border-width:0 calc(40*var(--u)); border-image:var(--pill) 0 54 0 54 fill / 0 calc(40*var(--u)) 0 calc(40*var(--u)) stretch; border-radius:0; background:none; box-shadow:none; font-size:calc(32*var(--u)); gap:calc(10*var(--u)); -webkit-text-stroke:calc(6*var(--u)) #1f5a10; }
