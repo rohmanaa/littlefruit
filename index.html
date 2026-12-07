@@ -32,11 +32,17 @@
   <div class="a krow" style="top:calc(992*var(--u))"><img src="src/assets/images/v2/kd_basket.png" alt=""><span class="lb">Siap Panen</span><b class="vl" id="kPanen">0</b></div>
   <div class="a krow" style="top:calc(1052*var(--u))"><img src="src/assets/images/v2/kd_drop.png" alt=""><span class="lb">Perlu Rawat</span><b class="vl" id="kRawat">0</b></div>
 
-  <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="src/assets/images/tool_can.png" alt=""><i></i><i></i><i></i><i></i><i></i></div>
-
+  <img class="a rw" id="rbed" src="src/assets/images/v2/rw_bed.png" alt="">
+    <div id="plots" class="rw"></div>
+    
   </div>
   <div class="ly ly-top">
-  <div class="a" id="hdpanel"><img src="src/assets/images/v2/hd_panel.png" alt=""></div>
+  <div class="a rw" id="rsign"><img src="src/assets/images/v2/rw_plank.png" alt=""><img class="ric" src="src/assets/images/v2/nv_ic_sprout.png" alt=""><b class="gt">Rawat</b></div>
+    <div class="a tapchip rw" id="tapchip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7a3d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.6 1.6 0 0 1 3.2 0V11m0-1.2a1.6 1.6 0 0 1 3.2 0v1.4m0-.4a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4 15.6a1.6 1.6 0 0 1 2.6-1.8L9 16.2" fill="#fff1cf"/></svg>
+      <span>Tap</span><div class="tb"><i id="tapfill"></i></div><b id="taptxt">20/20</b><em id="tapnext">Penuh</em>
+    </div>
+    <div class="a" id="hdpanel"><img src="src/assets/images/v2/hd_panel.png" alt=""></div>
   <div class="a nm gb" id="nm">PetaniBuah</div>
   <div class="a lvt gb">Lv. <span id="lv">25</span></div>
   <div class="a" id="xpbox"><img class="tr fill" style="position:absolute" src="src/assets/images/v2/hd_xptrack.png" alt=""><div id="xpclip"><img src="src/assets/images/v2/hd_xpfill.png" alt=""></div><b class="center gb" id="xptxt">620/1000</b></div>
@@ -70,6 +76,7 @@
       <div class="shop-grid" id="shopGrid"></div>
     </div>
   </section>
+  <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="src/assets/images/tool_can.png" alt=""><i></i><i></i><i></i><i></i><i></i></div>
   <div class="modal" id="modal" hidden><div class="mbox"><h3 id="mTitle">Beli?</h3><div class="mp" id="mPrice"></div>
     <div class="mbtns"><button class="no" id="mNo">Batal</button><button class="yes" id="mYes">Beli</button></div></div></div>
   <div class="toast" id="toast"></div>
@@ -78,20 +85,21 @@
   <div class="a" id="island"><img class="ip" src="src/assets/images/v2/nv_bar.png" style="width:100%;height:100%" alt=""><div class="isl"><i></i><img src="src/assets/images/v2/tree_big.png" alt=""></div><b class="t center gb">Pulau Apel</b>
     <button class="arr" id="aL" data-toast="Pulau lain masih terkunci"></button><button class="arr" id="aR" data-toast="Pulau lain masih terkunci"></button></div>
 
-  <section class="a" id="sheet" hidden aria-label="Rawat">
-    <div class="wood shop-panel">
-      <div class="shop-head"><b class="gt">Rawat Kebun</b><button id="sheetClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.png" alt=""></button></div>
-      <div class="care" id="care">
-        <button class="wood cbtn" id="soilBtn" data-lv="ok"><img src="src/assets/images/tools/trowel.png" alt=""><span class="tl gt">Tanah</span><div class="cbar"><i id="soilfill"></i><b id="soiltxt">70%</b></div></button>
-        <button class="wood cbtn" id="waterBtn" data-lv="ok"><img src="src/assets/images/tool_can.png" alt=""><span class="tl gt">Siram</span><div class="cbar"><i id="moistfill"></i><b id="moisttxt">62%</b></div></button>
-        <button class="wood cbtn" id="fertBtn"><img src="src/assets/images/tools/fert_green.png" alt=""><span class="tl gt">Pupuk</span><div class="cbar"><i id="fertfill"></i><b id="ferttxt">x3</b></div><span class="cbadge" id="fertBadge">3</span></button>
-      </div>
-      <div class="tapchip" id="tapchip">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#7a3d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.6 1.6 0 0 1 3.2 0V11m0-1.2a1.6 1.6 0 0 1 3.2 0v1.4m0-.4a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4 15.6a1.6 1.6 0 0 1 2.6-1.8L9 16.2" fill="#fff1cf"/></svg>
-        <span>Tap</span><div class="tb"><i id="tapfill"></i></div><b id="taptxt">20/20</b><em id="tapnext">Penuh</em>
-      </div>
+  <div class="a rw" id="ipanel">
+      <img class="fill" src="src/assets/images/v2/rw_frame.png" alt="">
+      <img class="a" id="iapple" src="src/assets/images/v2/rw_apple.png" alt="">
+      <b class="a iname" id="iname">Pohon Apel</b>
+      <div class="a istat"><img src="src/assets/images/v2/nv_ic_sprout.png" alt=""><i id="istxt">Proses Pertumbuhan</i></div>
+      <div class="a" id="itrack"><img class="fill" src="src/assets/images/v2/rw_track.png" alt=""><div id="ifclip"><img src="src/assets/images/v2/rw_fill.png" alt=""></div><b id="itime">00:31:55</b></div>
+      <span class="a" id="ihl">Hasil</span>
+      <button class="a" id="ihasil"><img src="src/assets/images/v2/rw_apple.png" alt=""><b id="ihx">x8</b></button>
+      <button class="a" id="iinfo" aria-label="Info"><img src="src/assets/images/v2/rw_info.png" alt=""></button>
+      <button class="a ab" id="bSiram" style="left:calc(36*var(--u))"><img src="src/assets/images/v2/rw_btn1.png" alt="Siram"></button>
+      <button class="a ab" id="bPupuk" style="left:calc(248*var(--u))"><img src="src/assets/images/v2/rw_btn2.png" alt="Pupuk"><em class="bdg" id="bdgP">3</em></button>
+      <button class="a ab" id="bPangkas" style="left:calc(458*var(--u))"><img src="src/assets/images/v2/rw_btn3.png" alt="Pangkas"></button>
+      <button class="a ab" id="bPercepat" style="left:calc(670*var(--u))"><img src="src/assets/images/v2/rw_btn4.png" alt="Percepat"><em class="bdg gm"><img src="src/assets/images/v2/hd_gem.png" alt="">5</em></button>
     </div>
-  </section>
+  
   <img class="a" id="navbar" src="src/assets/images/v2/nv_bar.png" alt="">
   <button class="a tab" data-tab="Peta" style="left:calc(0.0*var(--u));--dx:calc(19*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.png" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_map.png" alt=""><span class="tl gb">Peta</span></button>
   <button class="a tab" data-tab="Rawat" style="left:calc(188.2*var(--u));--dx:calc(7*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.png" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_sprout.png" alt=""><span class="tl gb">Rawat</span></button>

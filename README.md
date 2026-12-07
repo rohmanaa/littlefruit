@@ -54,6 +54,13 @@ Layar dibagi 3 lapis (`.ly-top`, `.ly-mid`, `.ly-bot`) di `src/styles/main.css`:
 HUD menempel di atas, navbar di bawah, pemandangan di tengah. Sisa tinggi layar
 dibagi lewat variabel `--a` (di atas pemandangan) dan `--b` (di bawah).
 
+## Halaman Rawat
+
+Tab **Rawat** menampilkan 6 petak kebun (`#plots`), panel info pohon (`#ipanel`) dan aksi
+Siram / Pupuk / Pangkas / Percepat. Background-nya berganti ke `bg_rawat.jpg` lewat class `.rawat`
+pada `.screen`; elemen Rawat memakai class `rw` dan hanya tampil saat tab Rawat aktif.
+Calon komponen Vue: `components/care/PlotGrid`, `PlotInfoPanel`, `ActionButtons`.
+
 ## Rencana migrasi ke Vue
 
 1. `npm create vite@latest` (Vue) dan pasang Pinia + Vue Router.

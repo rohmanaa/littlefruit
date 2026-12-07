@@ -393,3 +393,75 @@
 
   /* plat samping kiri: ikon satu tinggi */
   .plate .ic { top:calc(18 * var(--u)) !important; height:calc(78 * var(--u)); width:auto !important; }
+
+/* ================= RAWAT ================= */
+  [hidden] { display:none !important; }
+  .screen.rawat .plate, .screen.rawat #plant, .screen.rawat #bigw, .screen.rawat .daisy, .screen.rawat .grass, .screen.rawat #hit,
+  .screen.rawat #bdttl, .screen.rawat .krow, .screen.rawat #island { display:none; }
+    #rsign { left:calc(18*var(--u)); top:calc(292*var(--u)); width:calc(384*var(--u)); height:calc(122*var(--u)); }
+  #rsign > img:first-child { width:100%; height:100%; }
+  #rsign .ric { position:absolute; left:calc(62*var(--u)); top:calc(44*var(--u)); width:calc(66*var(--u)); }
+  #rsign b { position:absolute; left:calc(140*var(--u)); right:calc(38*var(--u)); top:calc(30*var(--u)); text-align:center; font-size:calc(68*var(--u)); line-height:1.1; -webkit-text-stroke:calc(9*var(--u)) var(--stroke); }
+  #tapchip { left:calc(420*var(--u)); top:calc(326*var(--u)); z-index:7; }
+  #rbed { left:calc(50*var(--u)); top:calc(556*var(--u)); width:calc(880*var(--u)); height:calc(452*var(--u)); }
+  .plot { position:absolute; width:calc(260*var(--u)); cursor:pointer; }
+  .plot.r1 { top:calc(450*var(--u)); height:calc(275*var(--u)); --base:calc(215*var(--u)); --bar:calc(240*var(--u)); --bt:calc(222*var(--u)); --bub:calc(20*var(--u)); --gt:calc(118*var(--u)); --gh:calc(178*var(--u)); }
+  .plot.r2 { top:calc(725*var(--u)); height:calc(250*var(--u)); --base:calc(155*var(--u)); --bar:calc(183*var(--u)); --bt:calc(166*var(--u)); --bub:calc(6*var(--u)); --gt:calc(10*var(--u)); --gh:calc(232*var(--u)); }
+  .plot .glow { position:absolute; left:calc(2*var(--u)); right:calc(2*var(--u)); top:var(--gt); height:var(--gh); border-radius:calc(40*var(--u)); border:calc(6*var(--u)) solid #ffe600; background:rgba(255,226,0,.14);
+    box-shadow:0 0 calc(26*var(--u)) calc(10*var(--u)) rgba(255,230,0,.8), inset 0 0 calc(26*var(--u)) calc(6*var(--u)) rgba(255,230,0,.6); opacity:0; transition:opacity .2s; pointer-events:none; }
+  .plot.sel .glow { opacity:1; }
+  .plot .pimg { position:absolute; left:0; right:0; margin:0 auto; bottom:calc(100% - var(--base)); transform-origin:50% 96%; animation:sway 4.5s ease-in-out infinite; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(40,60,10,.22)); }
+  .plot .pimg.dry { filter:saturate(.8) brightness(.97); }
+  .plot .bub { position:absolute; left:calc(80*var(--u)); top:var(--bub); width:calc(100*var(--u)); z-index:3; animation:bobb 1.8s ease-in-out infinite; }
+  @keyframes bobb { 0%,100% { transform:translateY(0);} 50% { transform:translateY(calc(-6*var(--u)));} }
+  .plot .ptime { position:absolute; left:0; right:0; top:var(--bt); text-align:center; font-family:inherit; font-weight:800; font-size:calc(29*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(7*var(--u)) #3a1a0a; paint-order:stroke fill; z-index:2; }
+  .plot .pbar { position:absolute; left:calc(28*var(--u)); width:calc(204*var(--u)); height:calc(32*var(--u)); top:var(--bar); z-index:1; }
+  .plot .pbar .tr { position:absolute; inset:0; width:100%; height:100%; }
+  .plot .pfc { position:absolute; left:calc(4*var(--u)); top:calc(4*var(--u)); height:calc(24*var(--u)); width:20%; overflow:hidden; border-radius:calc(12*var(--u)); transition:width .4s; }
+  .plot .pfc img { width:calc(196*var(--u)); height:calc(24*var(--u)); max-width:none; }
+  .plot .pplus { position:absolute; left:calc(82*var(--u)); top:calc(62*var(--u)); width:calc(96*var(--u)); animation:ping 1.8s infinite; }
+  .plot.r2 .pplus { top:calc(72*var(--u)); }
+  .plot.empty .ptime, .plot.empty .pbar, .plot.empty .pimg, .plot.empty .bub { display:none; }
+  .plot:not(.empty) .pplus { display:none; }
+  .plot.hit .pimg { animation:squish .38s; }
+  /* panel info */
+  #ipanel { left:calc(22*var(--u)); top:calc(1008*var(--u)); width:calc(900*var(--u)); height:418px; height:calc(418*var(--u)); }
+  #ipanel .fill { position:absolute; inset:0; width:100%; height:100%; }
+  #iapple { left:calc(46*var(--u)); top:calc(28*var(--u)); width:calc(150*var(--u)); }
+  .iname { left:calc(214*var(--u)); top:calc(18*var(--u)); font-size:calc(48*var(--u)); line-height:1.1; color:#4a2208; -webkit-text-stroke:calc(7*var(--u)) #f6e2bc; paint-order:stroke fill; font-weight:800; white-space:nowrap; }
+  .istat { left:calc(212*var(--u)); top:calc(78*var(--u)); display:flex; align-items:center; gap:calc(8*var(--u)); }
+  .istat img { width:calc(46*var(--u)); }
+  .istat i { font-style:normal; font-weight:800; font-size:calc(29*var(--u)); line-height:1; color:#4a2208; -webkit-text-stroke:calc(5*var(--u)) #f6e2bc; paint-order:stroke fill; white-space:nowrap; }
+  #itrack { left:calc(210*var(--u)); top:calc(116*var(--u)); width:calc(440*var(--u)); height:calc(58*var(--u)); }
+  #ifclip { position:absolute; left:calc(7*var(--u)); top:calc(7*var(--u)); height:calc(44*var(--u)); width:50%; overflow:hidden; border-radius:calc(22*var(--u)); transition:width .4s; }
+  #ifclip img { width:calc(426*var(--u)); height:calc(44*var(--u)); max-width:none; }
+  #itime { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(38*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(7*var(--u)) #3a1a0a; paint-order:stroke fill; font-weight:800; padding-bottom:calc(3*var(--u)); }
+  #ihl { left:calc(704*var(--u)); top:calc(56*var(--u)); font-size:calc(27*var(--u)); font-weight:800; color:#4a2208; -webkit-text-stroke:calc(5*var(--u)) #f6e2bc; paint-order:stroke fill; line-height:1; }
+  #ihasil { left:calc(668*var(--u)); top:calc(84*var(--u)); width:calc(190*var(--u)); height:calc(90*var(--u)); border-radius:calc(24*var(--u)); background:linear-gradient(#f9e6c4,#f1d19c); border:calc(3*var(--u)) solid #e0b072; box-shadow:inset 0 calc(3*var(--u)) 0 rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; gap:calc(12*var(--u)); }
+  #ihasil img { width:calc(66*var(--u)); }
+  #ihasil b { font-size:calc(56*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(8*var(--u)) #7a3d12; paint-order:stroke fill; font-weight:800; }
+  #iinfo { left:calc(800*var(--u)); top:calc(4*var(--u)); width:calc(76*var(--u)); }
+  #iinfo img { width:100%; }
+  .ab { top:calc(214*var(--u)); width:calc(204*var(--u)); height:calc(186*var(--u)); transition:transform .12s, filter .2s; }
+  .ab > img:first-child { width:100%; height:100%; }
+  .ab:active { transform:scale(.94); }
+  .ab.off { filter:grayscale(.85) brightness(.92); }
+  .bdg { position:absolute; right:calc(-8*var(--u)); top:calc(-10*var(--u)); min-width:calc(48*var(--u)); height:calc(48*var(--u)); padding:0 calc(8*var(--u)); border-radius:calc(24*var(--u)); background:#e23b2e; border:calc(4*var(--u)) solid #fff; color:#fff; font-style:normal; font-weight:800; font-size:calc(28*var(--u)); line-height:calc(40*var(--u)); text-align:center; box-shadow:0 calc(3*var(--u)) 0 rgba(0,0,0,.3); }
+  .bdg.gm { background:#7a2fd0; display:flex; align-items:center; gap:calc(3*var(--u)); padding:0 calc(10*var(--u)) 0 calc(6*var(--u)); }
+  .bdg.gm img { width:calc(30*var(--u)); }
+  /* Rawat tweak v2 */
+  #rsign b { left:calc(118*var(--u)); right:calc(56*var(--u)); font-size:calc(62*var(--u)); top:calc(34*var(--u)); }
+  #rsign .ric { left:calc(58*var(--u)); top:calc(46*var(--u)); width:calc(62*var(--u)); }
+  .iname { font-size:calc(42*var(--u)); top:calc(22*var(--u)); }
+  .ab { height:calc(178*var(--u)); top:calc(216*var(--u)); }
+  #tapchip { left:calc(418*var(--u)); top:calc(340*var(--u)); padding:.6cqw 2.4cqw .6cqw 1.6cqw; gap:1.2cqw; }
+  #tapchip em { display:none; }
+  #tapchip .tb { width:11cqw; }
+  /* Rawat di dalam 3 lapis layar penuh */
+  .screen:not(.rawat) .rw { display:none !important; }
+  .ly .plot, .ly .plot * { pointer-events:auto; }
+  #tapchip { position:absolute; }
+  .screen.rawat #timer { display:none; }
+  .screen.rawat .bg { border-width:calc(600 * var(--u)) 0 calc(560 * var(--u)) 0;
+    border-image:url("../assets/images/v2/bg_rawat.jpg") 600 0 560 0 fill / calc(600 * var(--u)) 0 calc(560 * var(--u)) 0 stretch; }
+  .pour { position:absolute; z-index:13; }
