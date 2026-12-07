@@ -761,7 +761,6 @@
 .deco[hidden] { display:none; }
 #shopTabs button { font-size:calc(25*var(--u)); }
 .shop-grid .shead { grid-column:1 / -1; font-size:3.6cqw; font-weight:800; color:#fff; -webkit-text-stroke:.8cqw #7a3d12; paint-order:stroke fill; padding:.6cqw 1cqw 0; line-height:1.1; }
-.sbuy.rp { --pill:url("../assets/images/btn/pill_o.png"); background:none; box-shadow:none; -webkit-text-stroke-color:#8a4a00; }
 .sban { position:relative; grid-column:span 1; padding-bottom:7cqw; }
 .sban.hero { grid-column:1 / -1; }
 .sban img { display:block; width:100%; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.35)); }
@@ -797,3 +796,16 @@
 .plot .ppot.f { clip-path:polygon(0 23%,12% 23%,14% 25.5%,18% 28%,24% 30.4%,31% 32%,40% 33%,50% 33.4%,60% 33%,69% 32%,76% 30.4%,82% 28%,86% 25.5%,88% 23%,100% 23%,100% 100%,0 100%); }
 .plot.inpot .ppot { display:block; }
 .plot.inpot .pimg { bottom:calc(100% - var(--base) + 74*var(--u)); }
+
+/* Tab Paket: kartu 3 kolom + pita tag, semua tombol harga seragam (hijau) */
+.pgrid { grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, 1fr); gap:2cqw; }
+.pcard { position:relative; display:flex; flex-direction:column; align-items:center; gap:.6cqw; padding:3cqw 1.2cqw 1.6cqw; border-radius:3cqw; background:linear-gradient(#fff4d6, #f6dba3); border:.6cqw solid #c98a3c; box-shadow:0 .7cqw 0 rgba(70,35,8,.35); text-align:center; color:var(--ink); min-width:0; }
+.pcard .im { height:15cqw; display:grid; place-items:center; }
+.pcard .im img { max-height:15cqw; max-width:22cqw; width:auto; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.3)); }
+.pcard h4 { display:flex; align-items:center; gap:1cqw; font-size:4cqw; font-weight:800; line-height:1; margin-top:.6cqw; }
+.pcard h4 .coin, .pcard h4 .gemi { width:3.4cqw; height:3.4cqw; }
+.pcard p { font-size:2.3cqw; font-weight:800; color:#2b8a17; line-height:1.1; min-height:2.6cqw; }
+.pcard .sbuy { width:100%; font-size:calc(26*var(--u)); gap:calc(6*var(--u)); border-width:0 calc(24*var(--u)); border-image-width:0 calc(24*var(--u)) 0 calc(24*var(--u)); }
+.pcard .sbuy .gemi, .pcard .sbuy .coin { width:calc(30*var(--u)); height:calc(30*var(--u)); }
+.ptag { position:absolute; top:-1.4cqw; left:-1.6cqw; padding:.7cqw 2cqw .9cqw; border-radius:1.6cqw; background:linear-gradient(#ff9a3c, #f0561c); border:.4cqw solid #fff; color:#fff; font-size:2.1cqw; font-weight:800; line-height:1; transform:rotate(-8deg); box-shadow:0 .5cqw 0 rgba(70,35,8,.35); z-index:1; }
+.ptag.best { background:linear-gradient(#c56bff, #8a2be2); }

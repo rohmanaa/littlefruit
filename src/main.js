@@ -275,16 +275,16 @@
   const PACKS = [
     { head: 'Penawaran' },
     { id: 'bP1', ban: SH + 'ban_pemula.png', hero: true, name: 'Paket Pemula', rp: 29000, once: true, give: { gold: 3000, gem: 50, ferts: { soil: 5 } }, perk: '3.000 Gold, 50 Gem, 5 Pupuk Tanah (1x beli)' },
-    { id: 'bP2', ban: SH + 'ban_spesial.png', name: 'Penawaran Spesial', gem: 80, give: { gold: 8000, ferts: { soil: 5 }, potions: { grow: 3, water: 3 } }, perk: '8.000 Gold, 5 Pupuk, 3 Ramuan Tumbuh & Air' },
+    { id: 'bP2', ban: SH + 'ban_spesial.png', name: 'Penawaran Spesial', gem: 80, give: { gold: 8000, ferts: { soil: 5 }, potions: { grow: 3, water: 3 } }, perk: '8.000 Gold, 5 Pupuk, 6 Ramuan' },
     { id: 'bP3', ban: SH + 'ban_diskon.png', name: 'Diskon Terbatas', gem: 99, once: true, give: { gold: 20000 }, perk: '20.000 Gold, hemat (1x beli)' },
     { head: 'Beli Gold' },
-    { id: 'gP1', name: 'Kantong Koin', img: SH + 'gold_1.png', gem: 10,  give: { gold: 1000 },  perk: '1.000 Gold' },
-    { id: 'gP2', name: 'Tumpukan Koin', img: SH + 'gold_2.png', gem: 50,  give: { gold: 6000 },  perk: '6.000 Gold, lebih hemat' },
-    { id: 'gP3', name: 'Gunung Koin', img: SH + 'gold_3.png', gem: 100, give: { gold: 15000 }, perk: '15.000 Gold, paling hemat' },
+    { id: 'gP1', amt: '1.000', tag: '', bonus: '', name: 'Kantong Koin', img: SH + 'gold_1.png', gem: 10,  give: { gold: 1000 },  perk: '1.000 Gold' },
+    { id: 'gP2', amt: '6.000', tag: 'Populer', bonus: '+20% lebih banyak', name: 'Tumpukan Koin', img: SH + 'gold_2.png', gem: 50,  give: { gold: 6000 },  perk: '6.000 Gold, lebih hemat' },
+    { id: 'gP3', amt: '15.000', tag: 'Terbaik', bonus: '+50% lebih banyak', name: 'Gunung Koin', img: SH + 'gold_3.png', gem: 100, give: { gold: 15000 }, perk: '15.000 Gold, paling hemat' },
     { head: 'Beli Gem' },
-    { id: 'mP1', name: 'Segenggam Gem', img: SH + 'gem_1.png', rp: 15000,  give: { gem: 60 },  perk: '60 Gem' },
-    { id: 'mP2', name: 'Kantong Gem',   img: SH + 'gem_2.png', rp: 79000,  give: { gem: 330 }, perk: '330 Gem, bonus 10%' },
-    { id: 'mP3', name: 'Peti Gem',      img: SH + 'gem_3.png', rp: 159000, give: { gem: 700 }, perk: '700 Gem, bonus 17%' }
+    { id: 'mP1', amt: '60', tag: '', bonus: '', name: 'Segenggam Gem', img: SH + 'gem_1.png', rp: 15000,  give: { gem: 60 },  perk: '60 Gem' },
+    { id: 'mP2', amt: '330', tag: 'Populer', bonus: 'Bonus 10%', name: 'Kantong Gem',   img: SH + 'gem_2.png', rp: 79000,  give: { gem: 330 }, perk: '330 Gem, bonus 10%' },
+    { id: 'mP3', amt: '700', tag: 'Terbaik', bonus: 'Bonus 17%', name: 'Peti Gem',      img: SH + 'gem_3.png', rp: 159000, give: { gem: 700 }, perk: '700 Gem, bonus 17%' }
   ];
   S.packBought = {};
   const rpFmt = n => 'Rp ' + n.toLocaleString('id-ID');
@@ -322,14 +322,20 @@
         : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
       h += `<div class="scard">${own ? aktifChip : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
     });
-    if (shopTab === 'paket') PACKS.forEach(it => {
-      if (it.head) { h += `<div class="shead">${it.head}</div>`; return; }
-      const done = it.once && S.packBought[it.id];
-      const btn = done ? '<button class="sbuy used" disabled>Dimiliki</button>'
-        : `<button class="sbuy ${it.rp ? 'rp' : canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
-      if (it.ban) { h += `<div class="sban${it.hero ? ' hero' : ''}${done ? ' done' : ''}"><img src="${it.ban}" alt="${it.name}"><p>${it.perk}</p>${btn.replace('class="sbuy', 'class="sbuy sbp')}</div>`; return; }
-      h += `<div class="scard"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
-    });
+    if (shopTab === 'paket') {
+      let open = false;
+      const shut = () => { if (open) { h += '</div>'; open = false; } };
+      PACKS.forEach(it => {
+        if (it.head) { shut(); h += `<div class="shead">${it.head}</div>`; if (it.head !== 'Penawaran') { h += '<div class="pgrid">'; open = true; } return; }
+        const done = it.once && S.packBought[it.id];
+        const btn = done ? '<button class="sbuy used" disabled>Dimiliki</button>'
+          : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
+        if (it.ban) { h += `<div class="sban${it.hero ? ' hero' : ''}${done ? ' done' : ''}"><img src="${it.ban}" alt="${it.name}"><p>${it.perk}</p>${btn.replace('class="sbuy', 'class="sbuy sbp')}</div>`; return; }
+        const ic = it.give.gem ? '<i class="gemi"></i>' : '<i class="coin"></i>';
+        h += `<div class="pcard">${it.tag ? `<span class="ptag ${it.tag === 'Terbaik' ? 'best' : ''}">${it.tag}</span>` : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${ic}${it.amt}</h4><p>${it.bonus || '&nbsp;'}</p>${btn}</div>`;
+      });
+      shut();
+    }
     g.innerHTML = h; g.scrollTop = 0;
   }
   function openShop() { $('shop').hidden = false; renderShop(); }
