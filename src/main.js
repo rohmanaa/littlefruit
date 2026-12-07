@@ -33,10 +33,29 @@
     { id: 'hat',     name: 'Topi Jerami',    img: 'src/assets/images/tools/straw_hat.png',          price: 450, fx: { tap: 1000 }, perk: 'Tap pulih 1 detik lebih cepat' },
     { id: 'boots',   name: 'Sepatu Boots',   img: 'src/assets/images/tools/boots.png',              price: 900, fx: { drain: .1 }, perk: 'Air awet +10%' },
     { id: 'well',    name: 'Sumur Batu',     img: 'src/assets/images/tools/well.png',               gem: 12,    fx: { drain: .25 }, perk: 'Air awet +25%' },
-    { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.png',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' }
+    { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.png',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' },
+    { id: 'pest',    name: 'Anti Serangga',  img: 'src/assets/images/tools/pesticide_red.png',      price: 650, fx: { tough: 1 },  perk: 'Pohon tahan kering 5 menit (biasa 3)' },
+    { id: 'scare',   name: 'Orang-orangan',  img: 'src/assets/images/tools/scarecrow.png',          price: 1000, fx: { yield: 1 }, perk: 'Hasil panen +1 apel', pos: [800, 1325, 120] },
+    // hiasan: tampil di Home setelah dibeli (pos = kiri, atas, lebar dalam satuan --u)
+    { id: 'fence',   name: 'Pagar Kayu',     img: 'src/assets/images/tools/fence.png',              price: 500, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [225, 1190, 130] },
+    { id: 'barrow',  name: 'Gerobak Merah',  img: 'src/assets/images/tools/wheelbarrow.png',        price: 700, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [575, 1160, 150] },
+    { id: 'sign',    name: 'Papan Petunjuk', img: 'src/assets/images/tools/sign_leaf.png',          price: 300, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [115, 1145, 100] },
+    { id: 'tbox',    name: 'Kotak Alat',     img: 'src/assets/images/tools/toolbox.png',            price: 600, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [770, 1215, 125] },
+    { id: 'barrel',  name: 'Tong Kayu',      img: 'src/assets/images/tools/barrel.png',             price: 400, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [825, 985, 85] }
   ];
+  function updateDeco() {
+    TOOLS.forEach(t => {
+      if (!t.pos) return;
+      let el = document.getElementById('dc_' + t.id);
+      if (!el) { el = document.createElement('img'); el.id = 'dc_' + t.id; el.className = 'a deco'; el.src = t.img; el.alt = t.name;
+        el.style.cssText = 'left:calc(' + t.pos[0] + '*var(--u));top:calc(' + t.pos[1] + '*var(--u));width:calc(' + t.pos[2] + '*var(--u))';
+        document.getElementById('hit').before(el); }
+      el.hidden = !S.toolsOwned[t.id];
+    });
+  }
   const toolFx = k => TOOLS.reduce((a, t) => a + (S.toolsOwned[t.id] && t.fx[k] || 0), 0);
   const pruneBonus = () => 3 + toolFx('prune');
+  const yieldOf = () => 8 + toolFx('yield');
   const earnOf = n => Math.round(n * 35 * (1 + toolFx('earn')));
   const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp')));
   const tapRegen = () => TAP_REGEN - toolFx('tap');
@@ -138,7 +157,7 @@
 
   // ================= PANEN =================
   function harvest(x, y) {
-    const n = FRUITS[stage] + S.pruned * pruneBonus(), earn = earnOf(n); S.pruned = 0;
+    const n = FRUITS[stage] + (FRUITS[stage] ? toolFx('yield') : 0) + S.pruned * pruneBonus(), earn = earnOf(n); S.pruned = 0;
     S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1;
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
     S.grow = 0; stage = 0; S.planted = false; S.prep = 0; setSprite();
@@ -249,7 +268,7 @@
       h += `<div class="scard ${it.active ? '' : 'locked'}"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk || 'Segera hadir'}</p>
         <button class="sbuy ${it.active ? 'used' : 'poor'}" disabled>${it.active ? 'Dimiliki' : 'Terkunci'}</button></div>`;
     });
-    if (shopTab === 'alat') TOOLS.forEach(it => {
+    if (shopTab === 'alat' || shopTab === 'hias') TOOLS.filter(t => (t.tab || 'alat') === shopTab).forEach(it => {
       const own = S.toolsOwned[it.id];
       const btn = own ? '<button class="sbuy used" disabled>Dimiliki</button>'
         : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
@@ -294,7 +313,7 @@
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
     if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0 }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
-    if (p.kind === 'tool') { S.toolsOwned[p.it.id] = true; toast(p.it.name + ' dipasang! ' + p.it.perk); }
+    if (p.kind === 'tool') { S.toolsOwned[p.it.id] = true; updateDeco(); toast(p.it.name + (p.it.tab === 'hias' ? ' dipasang di Home!' : ' dipasang! ' + p.it.perk)); }
     if (p.kind === 'pot') { S.potsOwned[p.it.id] = true; S.potUse = p.it.id; applyPot(); toast(p.it.name + ' dipasang!'); }
     bump($(p.it.gem ? 'curGem' : 'curGold')); render(); renderShop();
   });
@@ -394,7 +413,7 @@
   const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
                fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
   const spSrc = n => n[0] === '@' ? AS + n.slice(1) + '.png' : V2 + n + '.png';
-  const YIELD = 8;
+  
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
   const pRate = p => AUTO * pCare(p) * (1 + toolFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
@@ -443,7 +462,7 @@
     $('istxt').textContent = statusOf(p);
     $('itime').textContent = pr ? st.t + ' · ' + p.prep + '/6' : !p.planted ? '--:--:--' : p.dead ? 'Layu' : p.grow >= 100 ? 'Siap Panen!' : hms((100 - p.grow) / pRate(p));
     $('ifclip').style.width = 'calc(' + (pr ? p.prep / 6 * 100 : p.planted ? Math.max(4, Math.min(100, p.grow)) : 0) + ' * 426 * var(--u) / 100)';
-    $('ihx').textContent = 'x' + (p.planted || pr ? YIELD + p.pruned * pruneBonus() : 0);
+    $('ihx').textContent = 'x' + (p.planted || pr ? yieldOf() + p.pruned * pruneBonus() : 0);
     const hb = pr ? st.btn : null;
     $('bSekop').classList.toggle('off', !(pr && [1, 3, 4].includes(p.prep)));
     $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || p.moist >= 95));
@@ -460,7 +479,7 @@
     const p = PL[i];
     if (p === S) harvest(x, y);
     else {
-      const n = YIELD + p.pruned * pruneBonus(), earn = earnOf(n);
+      const n = yieldOf() + p.pruned * pruneBonus(), earn = earnOf(n);
       S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; S.collected = Math.min(S.goal, S.collected + n);
       floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0;
       toast('Panen ' + n + ' apel! Petak kosong, beli bibit lagi'); bump($('curGold'));
@@ -649,7 +668,7 @@
   });
   $('ihasil').addEventListener('click', e => {
     const p = PL[sel]; if (p.planted && !p.dead && p.grow >= 100) harvestAt(sel, e.clientX, e.clientY);
-    else toast(p.planted ? 'Hasil panen: ' + (YIELD + p.pruned * pruneBonus()) + ' apel' : 'Petak kosong');
+    else toast(p.planted ? 'Hasil panen: ' + (yieldOf() + p.pruned * pruneBonus()) + ' apel' : 'Petak kosong');
   });
   $('iinfo').addEventListener('click', () => {
     const p = PL[sel]; toast(p.planted ? 'Air ' + Math.round(p.moist) + '% · ' + statusOf(p) + ' · Pangkas = hasil +' + pruneBonus() : 'Menanam: pilih bibit, gali, taruh bibit, timbun, ratakan, pupuk, siram');
@@ -661,11 +680,12 @@
       if (p === S || !p.planted || p.dead) return;
       p.moist = Math.max(0, p.moist - DRAIN * drainMult());
       p.dry = p.moist <= 0 ? p.dry + 1 : 0;
-      if (p.dry >= 180) { p.dead = true; toast('Sebuah pohon layu karena kehausan!'); }
+      if (p.dry >= 180 + toolFx('tough') * 120) { p.dead = true; toast('Sebuah pohon layu karena kehausan!'); }
       if (p.grow < 100) p.grow = Math.min(100, p.grow + pRate(p));
     });
     renderPlots();
   }, 1000);
 
+  updateDeco();
   applyPot();
   render();
