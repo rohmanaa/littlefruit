@@ -664,3 +664,6 @@
 #ihasil { left:calc(668*var(--u)); top:calc(110*var(--u)); height:calc(90*var(--u)); }
 #iinfo { left:calc(808*var(--u)); top:calc(8*var(--u)); width:calc(70*var(--u)); }
 .ab.sk b { font-size:calc(34*var(--u)); bottom:calc(16*var(--u)); -webkit-text-stroke:calc(7*var(--u)) #123a7a; }
+
+/* Tile tab aktif ikut bergeser sama seperti ikon & label (--dx) supaya ikon tepat di tengah tile */
+.tab .tile { left:calc(2*var(--u) + var(--dx,0px)); }
