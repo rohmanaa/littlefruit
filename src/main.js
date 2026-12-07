@@ -23,6 +23,24 @@
 
   // tingkat 3 kondisi untuk air & tanah
   S.ferts = { soil: 3, coal: 0, gold: 0, crystal: 0, magic: 0, fast: 0, time: 0 };
+  // peralatan permanen (dibeli sekali di Toko > Alat); efek dijumlah lewat toolFx()
+  S.toolsOwned = {};
+  const TOOLS = [
+    { id: 'can',     name: 'Penyiram Bunga', img: 'src/assets/images/tools/watering_can_flower.png', price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
+    { id: 'pruners', name: 'Gunting Pangkas', img: 'src/assets/images/tools/pruners.png',           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
+    { id: 'basket',  name: 'Keranjang Panen', img: 'src/assets/images/tools/basket.png',            price: 800, fx: { earn: .15 }, perk: 'Koin panen +15%' },
+    { id: 'gloves',  name: 'Sarung Tangan',  img: 'src/assets/images/tools/gloves.png',             price: 700, fx: { xp: .2 },    perk: 'XP panen +20%' },
+    { id: 'hat',     name: 'Topi Jerami',    img: 'src/assets/images/tools/straw_hat.png',          price: 450, fx: { tap: 1000 }, perk: 'Tap pulih 1 detik lebih cepat' },
+    { id: 'boots',   name: 'Sepatu Boots',   img: 'src/assets/images/tools/boots.png',              price: 900, fx: { drain: .1 }, perk: 'Air awet +10%' },
+    { id: 'well',    name: 'Sumur Batu',     img: 'src/assets/images/tools/well.png',               gem: 12,    fx: { drain: .25 }, perk: 'Air awet +25%' },
+    { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.png',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' }
+  ];
+  const toolFx = k => TOOLS.reduce((a, t) => a + (S.toolsOwned[t.id] && t.fx[k] || 0), 0);
+  const pruneBonus = () => 3 + toolFx('prune');
+  const earnOf = n => Math.round(n * 35 * (1 + toolFx('earn')));
+  const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp')));
+  const tapRegen = () => TAP_REGEN - toolFx('tap');
+  const drainMult = () => Math.max(.2, 1 - toolFx('drain'));
   Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + b, 0); } });
   const tier = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
   const WATER_M = { ok: 1, dry: 0.5, wilt: 0.15 };
@@ -31,7 +49,7 @@
   const fertOn = () => now() < S.fertEnd;
   const waterLv = () => tier(S.moist), soilLv = () => tier(S.soil);
   const careMult = () => WATER_M[waterLv()] * SOIL_M[soilLv()];            // pengaruh tap
-  const growMult = () => careMult() * (fertOn() ? (S.fertMult || FERT_MULT) : 1);          // pengaruh tumbuh sendiri
+  const growMult = () => careMult() * (1 + toolFx('grow')) * (fertOn() ? (S.fertMult || FERT_MULT) : 1);          // pengaruh tumbuh sendiri
 
   const stageOf = g => Math.min(7, Math.floor(g / 12.5));
   let stage = stageOf(S.grow), lastWater = waterLv();
@@ -120,8 +138,8 @@
 
   // ================= PANEN =================
   function harvest(x, y) {
-    const n = FRUITS[stage] + S.pruned * 3, earn = n * 35; S.pruned = 0;
-    S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += n * 5;
+    const n = FRUITS[stage] + S.pruned * pruneBonus(), earn = earnOf(n); S.pruned = 0;
+    S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1;
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
     S.grow = 0; stage = 0; S.planted = false; S.prep = 0; setSprite();
     toast('Panen ' + n + ' apel! Beli bibit lagi di tab Rawat untuk menanam'); bump($('curGold'));
@@ -132,7 +150,7 @@
     if (!S.planted) { toast('Petak Home kosong. Tanam bibit di tab Rawat'); return; }
     if (S.grow >= 100) { harvest(e.clientX, e.clientY); levelCheck(); render(); return; }
     if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
-    if (S.tapE === TAP_MAX) S.tapNext = now() + TAP_REGEN;
+    if (S.tapE === TAP_MAX) S.tapNext = now() + tapRegen();
     S.tapE--;
     const m = careMult(), gain = TAP * m;
     S.grow = Math.min(100, S.grow + gain); S.exp += 2;
@@ -145,14 +163,14 @@
   // ================= TICK 1 DETIK =================
   setInterval(() => {
     const t = now();
-    S.moist = Math.max(0, S.moist - DRAIN * POT.water); S.soil = Math.max(0, S.soil - SOIL_DRAIN * POT.soil);
+    S.moist = Math.max(0, S.moist - DRAIN * POT.water * drainMult()); S.soil = Math.max(0, S.soil - SOIL_DRAIN * POT.soil);
     const wl = waterLv();
     if (wl !== lastWater) {
       if (wl === 'dry' && lastWater === 'ok') toast('Tanaman mulai haus. Siram yuk!');
       if (wl === 'wilt') toast('Tanaman layu! Pertumbuhan melambat');
       lastWater = wl;
     }
-    while (S.tapE < TAP_MAX && t >= S.tapNext) { S.tapE++; S.tapNext += TAP_REGEN; }
+    while (S.tapE < TAP_MAX && t >= S.tapNext) { S.tapE++; S.tapNext += tapRegen(); }
     if (S.tapE >= TAP_MAX) S.tapNext = 0;
     if (S.planted && S.grow < 100) { S.grow = Math.min(100, S.grow + AUTO * growMult()); checkStage(true); }
     render();
@@ -231,6 +249,12 @@
       h += `<div class="scard ${it.active ? '' : 'locked'}"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk || 'Segera hadir'}</p>
         <button class="sbuy ${it.active ? 'used' : 'poor'}" disabled>${it.active ? 'Dimiliki' : 'Terkunci'}</button></div>`;
     });
+    if (shopTab === 'alat') TOOLS.forEach(it => {
+      const own = S.toolsOwned[it.id];
+      const btn = own ? '<button class="sbuy used" disabled>Dimiliki</button>'
+        : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
+      h += `<div class="scard">${own ? '<span class="tagon">Aktif</span>' : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
+    });
     g.innerHTML = h; g.scrollTop = 0;
   }
   function openShop() { $('shop').hidden = false; renderShop(); }
@@ -270,6 +294,7 @@
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
     if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0 }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
+    if (p.kind === 'tool') { S.toolsOwned[p.it.id] = true; toast(p.it.name + ' dipasang! ' + p.it.perk); }
     if (p.kind === 'pot') { S.potsOwned[p.it.id] = true; S.potUse = p.it.id; applyPot(); toast(p.it.name + ' dipasang!'); }
     bump($(p.it.gem ? 'curGem' : 'curGold')); render(); renderShop();
   });
@@ -280,11 +305,74 @@
       const f = FERTS.find(x => x.id === b.dataset.buy); if (f) return ask(f, 'fert');
       const p = POTS.find(x => x.id === b.dataset.buy); if (p) return ask(p, 'pot');
       const q = POTIONS.find(x => x.id === b.dataset.buy); if (q) return ask(q, 'potion');
+      const t = TOOLS.find(x => x.id === b.dataset.buy); if (t) return ask(t, 'tool');
     }
+  });
+
+
+  // ================= KOLEKSI =================
+  // angka contoh (belum final): hanya Apel yang sudah bisa ditanam; sisanya sampel progres koleksi
+  const FR = 'src/assets/images/fruits/', BTN = 'src/assets/images/btn/';
+  const RAR = { common: { n: 'Common', ic: 'ic_clover' }, uncommon: { n: 'Uncommon', ic: 'ic_crystal' }, rare: { n: 'Rare', ic: 'ic_gem' }, epic: { n: 'Epic', ic: 'ic_crown' } };
+  const DEX = [
+    { id: 'apple',       name: 'Apel',        tree: 'Apel',        rar: 'common',   grow: 83,  sell: 35,  desc: 'Buah favorit yang manis dan menyegarkan.' },
+    { id: 'banana',      name: 'Pisang',      tree: 'Pisang',      rar: 'common',   grow: 90,  sell: 30,  desc: 'Manis, lembut, dan penuh energi.' },
+    { id: 'orange',      name: 'Jeruk',       tree: 'Jeruk',       rar: 'common',   grow: 100, sell: 40,  desc: 'Segar dengan vitamin C yang melimpah.' },
+    { id: 'lemon',       name: 'Lemon',       tree: 'Lemon',       rar: 'common',   grow: 105, sell: 45,  desc: 'Asam menyegarkan, cocok untuk minuman.' },
+    { id: 'lime',        name: 'Jeruk Nipis', tree: 'Jeruk Nipis', rar: 'common',   grow: 110, sell: 45,  desc: 'Kecil, hijau, dan sangat segar.' },
+    { id: 'strawberry',  name: 'Stroberi',    tree: 'Stroberi',    rar: 'uncommon', grow: 150, sell: 70,  desc: 'Merah mungil dengan rasa manis asam.' },
+    { id: 'grape',       name: 'Anggur',      tree: 'Anggur',      rar: 'uncommon', grow: 160, sell: 75,  desc: 'Bergerombol manis, enak dimakan langsung.' },
+    { id: 'peach',       name: 'Persik',      tree: 'Persik',      rar: 'uncommon', grow: 165, sell: 80,  desc: 'Lembut, harum, dan berair.' },
+    { id: 'cherry',      name: 'Ceri',        tree: 'Ceri',        rar: 'uncommon', grow: 170, sell: 85,  desc: 'Mungil merah mengilap, selalu berpasangan.' },
+    { id: 'blueberry',   name: 'Blueberry',   tree: 'Blueberry',   rar: 'uncommon', grow: 180, sell: 90,  desc: 'Bulat biru kecil yang kaya antioksidan.' },
+    { id: 'mango',       name: 'Mangga',      tree: 'Mangga',      rar: 'rare',     grow: 240, sell: 140, desc: 'Raja buah tropis yang manis dan harum.' },
+    { id: 'watermelon',  name: 'Semangka',    tree: 'Semangka',    rar: 'rare',     grow: 250, sell: 150, desc: 'Besar, merah, dan penuh air.' },
+    { id: 'pineapple',   name: 'Nanas',       tree: 'Nanas',       rar: 'rare',     grow: 260, sell: 160, desc: 'Bermahkota daun, manis asam tropis.' },
+    { id: 'kiwi',        name: 'Kiwi',        tree: 'Kiwi',        rar: 'rare',     grow: 270, sell: 170, desc: 'Kulit cokelat berbulu, isi hijau segar.' },
+    { id: 'pomegranate', name: 'Delima',      tree: 'Delima',      rar: 'rare',     grow: 280, sell: 180, desc: 'Berisi butiran merah yang berkilau.' },
+    { id: 'durian',      name: 'Durian',      tree: 'Durian',      rar: 'epic',     grow: 360, sell: 300, desc: 'Berduri, beraroma kuat, dijuluki raja buah.' },
+    { id: 'mangosteen',  name: 'Manggis',     tree: 'Manggis',     rar: 'epic',     grow: 380, sell: 340, desc: 'Ratu buah dengan isi putih yang lembut.' },
+    { id: 'dragonfruit', name: 'Buah Naga',   tree: 'Buah Naga',   rar: 'epic',     grow: 400, sell: 400, desc: 'Merah muda mencolok dengan biji hitam kecil.' }
+  ];
+  S.dex = { apple: 1, banana: 1, orange: 1, strawberry: 1, grape: 1, mango: 1 };
+  let kTab = 'all', kSel = 'apple', kGifted = false;
+  const dexOwned = () => DEX.filter(f => S.dex[f.id]).length;
+  function renderKoleksi() {
+    const own = dexOwned(), tot = DEX.length, pct = Math.round(own / tot * 100);
+    $('kCount').textContent = own + ' / ' + tot; $('kPct').textContent = pct + '%';
+    $('kFill').style.setProperty('--r', (100 - Math.max(4, pct)) + '%');
+    $('kGift').classList.toggle('off', own < tot || kGifted);
+    document.querySelectorAll('#kTabs button').forEach(b => b.classList.toggle('on', b.dataset.kt === kTab));
+    const list = DEX.filter(f => kTab === 'all' || f.rar === kTab);
+    $('kGrid').innerHTML = list.map(f => {
+      const got = !!S.dex[f.id];
+      return `<button class="kcard ${got ? 'own' : 'lock'} ${f.id === kSel ? 'sel' : ''}" data-k="${f.id}"><b class="kn">${f.name}</b><span class="kim"><img src="${FR}${f.id}.png" alt=""></span>` +
+        (got ? '<span class="kst g">Didapat!</span>' : '<span class="kst"><img src="src/assets/images/ui_btn_lock.png" alt="">Terkunci</span>') + '</button>';
+    }).join('');
+    const f = DEX.find(x => x.id === kSel) || DEX[0], got = !!S.dex[f.id], r = RAR[f.rar];
+    $('kDetail').innerHTML = `<div class="kd-im ${got ? '' : 'lock'}"><img src="${FR}${f.id}.png" alt=""></div>
+      <div class="kd-tx"><b class="gt">${got ? f.name : '???'}</b><p>${got ? f.desc : 'Tanam dan panen buah ini untuk membukanya.'}</p>
+        <span class="kd-rar"><img src="${BTN}${r.ic}.png" alt="">${r.n}</span></div>
+      <div class="kd-info"><span>Info:</span>
+        <i><img src="src/assets/images/v2/kd_sprout.png" alt="">Pohon: ${got ? f.tree : '???'}</i>
+        <i><img src="src/assets/images/v2/ic_clock.png" alt="">Waktu Tumbuh: ${got ? timeLabel(f.grow) : '???'}</i>
+        <i><img src="src/assets/images/v2/hd_coin.png" alt="">Harga Jual: ${got ? fmt(f.sell) : '???'}</i></div>`;
+  }
+  function openKoleksi() { closeShop(); $('koleksi').hidden = false; renderKoleksi(); $('kGrid').scrollTop = 0; }
+  $('koleksiBtn').addEventListener('click', openKoleksi);
+  $('kClose').addEventListener('click', () => showTab('Home'));
+  $('kTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kTab = b.dataset.kt; renderKoleksi(); $('kGrid').scrollTop = 0; } });
+  $('kGrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { kSel = b.dataset.k; renderKoleksi(); } });
+  $('kGift').addEventListener('click', () => {
+    const own = dexOwned(), tot = DEX.length;
+    if (kGifted) { toast('Hadiah koleksi sudah diklaim'); return; }
+    if (own < tot) { toast('Kumpulkan ' + (tot - own) + ' buah lagi untuk hadiah!'); return; }
+    kGifted = true; S.gem += 100; bump($('curGem')); render(); renderKoleksi(); toast('Koleksi lengkap! +100 Gem');
   });
 
   // navigasi bawah: Shop membuka toko, tab lain menutupnya
   function showTab(name) {
+    $('koleksi').hidden = true;
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Shop') { openShop(); return; }
@@ -306,10 +394,10 @@
   const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
                fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
   const spSrc = n => n[0] === '@' ? AS + n.slice(1) + '.png' : V2 + n + '.png';
-  const YIELD = 8, PRUNE = 3;
+  const YIELD = 8;
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
-  const pRate = p => AUTO * pCare(p) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
+  const pRate = p => AUTO * pCare(p) * (1 + toolFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
   const hms = s => { s = Math.max(0, Math.ceil(s)); const f = n => String(n).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s % 3600 / 60)) + ':' + f(s % 60); };
   const V2 = 'src/assets/images/v2/';
 
@@ -355,7 +443,7 @@
     $('istxt').textContent = statusOf(p);
     $('itime').textContent = pr ? st.t + ' · ' + p.prep + '/6' : !p.planted ? '--:--:--' : p.dead ? 'Layu' : p.grow >= 100 ? 'Siap Panen!' : hms((100 - p.grow) / pRate(p));
     $('ifclip').style.width = 'calc(' + (pr ? p.prep / 6 * 100 : p.planted ? Math.max(4, Math.min(100, p.grow)) : 0) + ' * 426 * var(--u) / 100)';
-    $('ihx').textContent = 'x' + (p.planted || pr ? YIELD + p.pruned * PRUNE : 0);
+    $('ihx').textContent = 'x' + (p.planted || pr ? YIELD + p.pruned * pruneBonus() : 0);
     const hb = pr ? st.btn : null;
     $('bSekop').classList.toggle('off', !(pr && [1, 3, 4].includes(p.prep)));
     $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || p.moist >= 95));
@@ -372,8 +460,8 @@
     const p = PL[i];
     if (p === S) harvest(x, y);
     else {
-      const n = YIELD + p.pruned * PRUNE, earn = n * 35;
-      S.gold += earn; S.exp += n * 5; S.collected = Math.min(S.goal, S.collected + n);
+      const n = YIELD + p.pruned * pruneBonus(), earn = earnOf(n);
+      S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; S.collected = Math.min(S.goal, S.collected + n);
       floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0;
       toast('Panen ' + n + ' apel! Petak kosong, beli bibit lagi'); bump($('curGold'));
     }
@@ -382,7 +470,7 @@
   function tapPlot(i, e) {
     const p = PL[i];
     if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
-    if (S.tapE === TAP_MAX) S.tapNext = now() + TAP_REGEN;
+    if (S.tapE === TAP_MAX) S.tapNext = now() + tapRegen();
     S.tapE--;
     const m = pCare(p), gain = TAP * m;
     p.grow = Math.min(100, p.grow + gain); S.exp += 2;
@@ -470,8 +558,8 @@
     if (p.dead) { toast('Pohon sudah layu'); return; }
     if (p.moist >= 95) { toast('Tanah sudah basah. Tidak perlu disiram'); return; }
     pourAt(i, 'water');
-    playTool('water', () => { wetFx(i); p.moist = Math.min(100, p.moist + WATER); S.exp += 3; if (p === S) lastWater = waterLv();
-      floatText('+' + WATER + ' air', 'water', ...pc(i)); levelCheck(); render(); });
+    playTool('water', () => { wetFx(i); p.moist = Math.min(100, p.moist + WATER + toolFx('water')); S.exp += 3; if (p === S) lastWater = waterLv();
+      floatText('+' + (WATER + toolFx('water')) + ' air', 'water', ...pc(i)); levelCheck(); render(); });
   });
   // ---- pupuk: pilih jenis bila punya lebih dari satu ----
   function checkFert() {
@@ -520,9 +608,9 @@
   $('bPangkas').addEventListener('click', () => {
     const p = target(); if (!p) return;
     if (p.grow < 30) { toast('Pohon masih terlalu kecil untuk dipangkas'); return; }
-    if (p.pruned) { toast('Sudah dipangkas. Hasil panen +' + PRUNE); return; }
+    if (p.pruned) { toast('Sudah dipangkas. Hasil panen +' + pruneBonus()); return; }
     p.pruned = 1; p.grow = Math.min(100, p.grow + 2); S.exp += 5; if (p === S) checkStage(true);
-    floatText('Hasil +' + PRUNE, 'gold', ...pc(sel)); popPlot(sel); toast('Dipangkas! Panen berikutnya +' + PRUNE + ' apel'); levelCheck(); render();
+    floatText('Hasil +' + pruneBonus(), 'gold', ...pc(sel)); popPlot(sel); toast('Dipangkas! Panen berikutnya +' + pruneBonus() + ' apel'); levelCheck(); render();
   });
   // ---- ramuan: dipakai ke petak terpilih ----
   function renderPots() {
@@ -545,7 +633,7 @@
     if (key === 'grow') { if (p.grow >= 100) { toast('Pohon sudah matang'); return; } p.grow = Math.min(100, p.grow + 15); if (p === S) checkStage(true); floatText('+15%', 'xp', ...pc(i)); popPlot(i); }
     if (key === 'water') { if (p.moist >= 95) { toast('Tanah sudah basah'); return; } p.moist = 100; if (p === S) lastWater = waterLv(); wetFx(i); floatText('Air penuh', 'water', ...pc(i)); }
     if (key === 'flower') { if (now() < p.fertEnd) { toast('Pupuk masih aktif'); return; } p.fertEnd = now() + 180000; p.fertMult = FERT_MULT; p.nextFert = p.fertEnd + 120000; fertFx(i); floatText('Subur x' + FERT_MULT, 'fert', ...pc(i)); }
-    if (key === 'apple') { if (p.grow >= 100) { toast('Sudah matang. Panen dulu'); return; } if (p.pruned >= 3) { toast('Bonus panen sudah maksimal'); return; } p.pruned++; floatText('Hasil +' + PRUNE, 'gold', ...pc(i)); }
+    if (key === 'apple') { if (p.grow >= 100) { toast('Sudah matang. Panen dulu'); return; } if (p.pruned >= 3) { toast('Bonus panen sudah maksimal'); return; } p.pruned++; floatText('Hasil +' + pruneBonus(), 'gold', ...pc(i)); }
     if (key === 'grape') { S.exp += 150; floatText('+150 XP', 'xp', ...pc(i)); }
     S.potions[key]--; levelCheck(); render(); renderPots();
   }
@@ -561,17 +649,17 @@
   });
   $('ihasil').addEventListener('click', e => {
     const p = PL[sel]; if (p.planted && !p.dead && p.grow >= 100) harvestAt(sel, e.clientX, e.clientY);
-    else toast(p.planted ? 'Hasil panen: ' + (YIELD + p.pruned * PRUNE) + ' apel' : 'Petak kosong');
+    else toast(p.planted ? 'Hasil panen: ' + (YIELD + p.pruned * pruneBonus()) + ' apel' : 'Petak kosong');
   });
   $('iinfo').addEventListener('click', () => {
-    const p = PL[sel]; toast(p.planted ? 'Air ' + Math.round(p.moist) + '% · ' + statusOf(p) + ' · Pangkas = hasil +' + PRUNE : 'Menanam: pilih bibit, gali, taruh bibit, timbun, ratakan, pupuk, siram');
+    const p = PL[sel]; toast(p.planted ? 'Air ' + Math.round(p.moist) + '% · ' + statusOf(p) + ' · Pangkas = hasil +' + pruneBonus() : 'Menanam: pilih bibit, gali, taruh bibit, timbun, ratakan, pupuk, siram');
   });
 
   // ---- tumbuh petak lain (petak Home sudah diurus tick utama) ----
   setInterval(() => {
     PL.forEach(p => {
       if (p === S || !p.planted || p.dead) return;
-      p.moist = Math.max(0, p.moist - DRAIN);
+      p.moist = Math.max(0, p.moist - DRAIN * drainMult());
       p.dry = p.moist <= 0 ? p.dry + 1 : 0;
       if (p.dry >= 180) { p.dead = true; toast('Sebuah pohon layu karena kehausan!'); }
       if (p.grow < 100) p.grow = Math.min(100, p.grow + pRate(p));

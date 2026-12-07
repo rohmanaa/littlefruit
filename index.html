@@ -62,6 +62,7 @@
   <button class="a plate" style="top:calc(300*var(--u))" data-toast="Quest"><img class="pl" src="src/assets/images/v2/sd_plate1.png" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_quest.png" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_quest.png" style="width:calc(82*var(--u))" alt=""><img class="badge" src="src/assets/images/v2/sd_badge.png" alt=""></button>
   <button class="a plate" style="top:calc(460*var(--u))" id="daily"><img class="pl" src="src/assets/images/v2/sd_plate2.png" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_reward.png" style="top:calc(28*var(--u));width:calc(86*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_reward.png" style="width:calc(101*var(--u))" alt=""><img class="badge" id="dailyBadge" src="src/assets/images/v2/sd_badge.png" alt=""></button>
   <button class="a plate" style="top:calc(618*var(--u))" data-toast="Achievement"><img class="pl" src="src/assets/images/v2/sd_plate3.png" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_crown.png" style="top:calc(22*var(--u));width:calc(100*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_ach.png" style="width:calc(140*var(--u))" alt=""></button>
+  <button class="a plate plate-r" id="koleksiBtn" style="top:calc(300*var(--u))"><img class="pl" src="src/assets/images/v2/sd_plate3.png" alt=""><img class="ic" src="src/assets/images/icons/journal.png" alt=""><span class="lb tl-k gb">Koleksi</span></button>
 
   </div>
   <span id="klaim" hidden></span><span id="cnum" hidden></span><span id="ckclip" hidden></span>
@@ -69,8 +70,22 @@
   <section class="a" id="shop" hidden aria-label="Toko">
     <div class="wood shop-panel">
       <div class="shop-head"><b class="gt">Toko</b><button id="shopClose" aria-label="Tutup toko"><img src="src/assets/images/ui_btn_close.png" alt=""></button></div>
-      <div class="shop-tabs" id="shopTabs"><button data-st="pupuk" class="on">Pupuk</button><button data-st="ramuan">Ramuan</button><button data-st="pot">Pot</button><button data-st="bibit">Bibit</button></div>
+      <div class="shop-tabs" id="shopTabs"><button data-st="pupuk" class="on">Pupuk</button><button data-st="ramuan">Ramuan</button><button data-st="pot">Pot</button><button data-st="bibit">Bibit</button><button data-st="alat">Alat</button></div>
       <div class="shop-grid" id="shopGrid"></div>
+    </div>
+  </section>
+  <section class="a" id="koleksi" hidden aria-label="Koleksi">
+    <div class="wood shop-panel">
+      <div class="shop-head"><b class="gt">Koleksi</b><button id="kClose" aria-label="Tutup koleksi"><img src="src/assets/images/ui_btn_close.png" alt=""></button></div>
+      <div class="shop-tabs" id="kTabs"><button data-kt="all" class="on">Semua</button><button data-kt="common">Common</button><button data-kt="uncommon">Uncommon</button><button data-kt="rare">Rare</button><button data-kt="epic">Epic</button></div>
+      <div class="kprog">
+        <img class="kb" src="src/assets/images/v2/kd_basket.png" alt="">
+        <div class="kc"><span>Koleksi Kamu:</span><b id="kCount">6/18</b></div>
+        <div class="ktrack"><img class="kt" src="src/assets/images/v2/rw_track.png" alt=""><div class="kfill" id="kFill"><img src="src/assets/images/v2/rw_fill.png" alt=""></div><b id="kPct">33%</b></div>
+        <button class="kgift" id="kGift" aria-label="Hadiah koleksi"><img src="src/assets/images/v2/tg_gift.png" alt=""></button>
+      </div>
+      <div class="kgrid" id="kGrid"></div>
+      <div class="kdetail" id="kDetail"></div>
     </div>
   </section>
   <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="src/assets/images/tool_can.png" alt=""><i></i><i></i><i></i><i></i><i></i></div>
