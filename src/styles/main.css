@@ -772,10 +772,3 @@
 .scard .tagon { position:absolute; top:-1.5cqw; left:-1.5cqw; width:17cqw; height:5.4cqw; padding:0; border:0; border-radius:0; background:url("../assets/images/v2/rw_pill_g.png") center / 100% 100% no-repeat; display:flex; align-items:center; pointer-events:none; filter:drop-shadow(0 .4cqw 0 rgba(0,0,0,.25)); z-index:2; }
 .scard .tagon img { position:absolute; left:.6cqw; top:50%; transform:translateY(-50%); height:6.6cqw; width:auto; max-width:none; max-height:none; filter:none; }
 .scard .tagon b { position:absolute; left:34%; right:8%; top:0; bottom:.3cqw; display:grid; place-items:center; font-size:2.7cqw; line-height:1; font-weight:800; color:#fff; -webkit-text-stroke:.5cqw #1d5c0a; paint-order:stroke fill; }
-
-/* ===== Papan judul di atas panel Toko & Koleksi (dari sheet UI baru) ===== */
-.shop-sign { position:absolute; left:50%; top:-21cqw; width:27cqw; transform:translateX(-50%); z-index:3; pointer-events:none; filter:drop-shadow(0 .8cqw 0 rgba(70,35,8,.35)); }
-.shop-sign img { display:block; width:100%; height:auto; }
-.shop-sign.ks { width:28cqw; top:-22cqw; }
-.shop-sign span { position:absolute; left:0; right:0; top:50%; height:28%; display:grid; place-items:center; font-size:4.6cqw; line-height:1; white-space:nowrap; }
-#shop .shop-head, #koleksi .shop-head { justify-content:flex-end; }
