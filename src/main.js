@@ -232,6 +232,7 @@
     { name: 'Bibit Stroberi',   img: PK + 'bag_strawberry.png' },
     { name: 'Bibit Mangga',     img: PK + 'ic_soil_bag.png' }
   ];
+  const aktifChip = `<span class="tagon"><img src="src/assets/images/v2/kd_sprout.png" alt=""><b>Aktif</b></span>`;
   const seedBdg = n => n > 0 ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.png" alt=""><b>${n}</b></span>` : '';
   const POTIONS = [
     { id: 'pGrow',   key: 'grow',   name: 'Ramuan Tumbuh', img: 'pt_grow',   price: 300, perk: 'Tumbuh +15% di petak terpilih' },
@@ -265,7 +266,7 @@
       const btn = used ? '<button class="sbuy used" disabled>Dipakai</button>'
         : own ? `<button class="sbuy own" data-use="${it.id}">Pakai</button>`
         : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
-      h += `<div class="scard">${used ? '<span class="tagon">Aktif</span>' : ''}<div class="im"><img src="src/assets/images/pot_${it.id}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
+      h += `<div class="scard">${used ? aktifChip : ''}<div class="im"><img src="src/assets/images/pot_${it.id}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
     });
     if (shopTab === 'bibit') SEEDS.forEach(it => {
       if (it.active) h += `<div class="scard"><div class="im"><img src="${it.img}" alt="">${seedBdg(S.seeds[it.key])}</div><h4>${it.name}</h4><p>${it.perk}</p>
@@ -277,7 +278,7 @@
       const own = S.toolsOwned[it.id];
       const btn = own ? '<button class="sbuy used" disabled>Dimiliki</button>'
         : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
-      h += `<div class="scard">${own ? '<span class="tagon">Aktif</span>' : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
+      h += `<div class="scard">${own ? aktifChip : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
     });
     g.innerHTML = h; g.scrollTop = 0;
   }
