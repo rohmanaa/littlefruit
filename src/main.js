@@ -221,7 +221,7 @@
   function ask(it, kind, idx) {
     if (!canPay(it)) { toast((it.gem ? 'Gem' : 'Gold') + ' kurang'); return; }      // tidak ada yang berkurang
     pending = { it, kind, idx };
-    $('mTitle').textContent = it.title || 'Beli ' + it.name + '?'; $('mPrice').innerHTML = priceHtml(it);
+    $('mTitle').textContent = it.title || 'Beli ' + it.name + '?'; $('mYes').textContent = it.yes || 'Beli'; $('mPrice').innerHTML = priceHtml(it);
     $('modal').hidden = false;
   }
   $('mNo').addEventListener('click', () => { pending = null; $('modal').hidden = true; });
@@ -469,7 +469,7 @@
   $('bPercepat').addEventListener('click', () => {
     const p = target(); if (!p) return;
     if (p.grow >= 100) { toast('Sudah matang. Tap petak untuk panen'); return; }
-    ask({ title: 'Percepat tumbuh +25%?', name: 'Percepat', gem: 5 }, 'boost', sel);
+    ask({ title: 'Percepat tumbuh +25%?', name: 'Percepat', gem: 5, yes: 'Percepat' }, 'boost', sel);
   });
   $('ihasil').addEventListener('click', e => {
     const p = PL[sel]; if (p.planted && !p.dead && p.grow >= 100) harvestAt(sel, e.clientX, e.clientY);
