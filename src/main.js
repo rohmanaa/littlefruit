@@ -263,7 +263,7 @@
   Object.assign(S, { planted: true, pruned: 0, dead: false, dry: 0, prep: 0, nextFert: now() + 45000 });
   const PL = [mk(14, 34, true, 20000), mk(52, 30, true, 40000), S, mk(70, 28, true, 60000), mk(0, 0, false), mk(0, 0, false)];
   let sel = 3;
-  const CX = [230, 470, 712, 217, 477, 731];
+  const CX = [229, 474, 712, 225, 480, 733];   // tengah tiap sel tanah di background
   const AS = 'src/assets/images/apple_stages/';   // sprite baru: '@nama' = folder apple_stages
   const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
                fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };

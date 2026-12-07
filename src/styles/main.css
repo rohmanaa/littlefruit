@@ -380,15 +380,12 @@
   #sheet { top:calc(1030 * var(--u)); }
 
   /* HUD uang: ukuran & garis tengah seragam */
-  .cur2 { top:calc(14 * var(--u)); width:calc(276 * var(--u)); height:calc(96 * var(--u)); }
-  #curGold { left:calc(352 * var(--u)); } #curGem { left:calc(648 * var(--u)); }
+  .cur2 { top:calc(14 * var(--u)); width:calc(232 * var(--u)); height:calc(96 * var(--u)); }
+  #curGold { left:calc(393 * var(--u)); } #curGem { left:calc(676 * var(--u)); }
   .cur2 .cpill { left:calc(44 * var(--u)); top:calc(14 * var(--u)); width:calc(188 * var(--u)); }
   .cur2 .cico { left:0; top:calc(1 * var(--u)); width:calc(92 * var(--u)); }
   .cur2 .cico.gem { top:calc(6 * var(--u)); }
-  .cur2 .cplus { left:calc(204 * var(--u)); top:calc(10 * var(--u)); width:calc(72 * var(--u)); transition:transform .12s; }
-  .cur2 .cplus:active { transform:scale(.88); }
-  .cur2 .cplus img { width:100%; }
-  .cur2 .cval { left:calc(86 * var(--u)); top:calc(14 * var(--u)); height:calc(68 * var(--u)); }
+  .cur2 .cval { left:calc(92 * var(--u)); width:calc(140 * var(--u)); top:calc(14 * var(--u)); height:calc(68 * var(--u)); }
   #gold,#gem { width:calc(116 * var(--u)) !important; font-size:calc(31 * var(--u)) !important; -webkit-text-stroke:calc(5.5 * var(--u)) var(--navy) !important; }
 
   /* plat samping kiri: ikon satu tinggi */
@@ -398,10 +395,6 @@
   [hidden] { display:none !important; }
   .screen.rawat .plate, .screen.rawat #plant, .screen.rawat #bigw, .screen.rawat .daisy, .screen.rawat .grass, .screen.rawat #hit,
   .screen.rawat #bdttl, .screen.rawat .krow, .screen.rawat #island { display:none; }
-    #rsign { left:calc(18*var(--u)); top:calc(292*var(--u)); width:calc(384*var(--u)); height:calc(122*var(--u)); }
-  #rsign > img:first-child { width:100%; height:100%; }
-  #rsign .ric { position:absolute; left:calc(62*var(--u)); top:calc(44*var(--u)); width:calc(66*var(--u)); }
-  #rsign b { position:absolute; left:calc(140*var(--u)); right:calc(38*var(--u)); top:calc(30*var(--u)); text-align:center; font-size:calc(68*var(--u)); line-height:1.1; -webkit-text-stroke:calc(9*var(--u)) var(--stroke); }
   #tapchip { left:calc(420*var(--u)); top:calc(326*var(--u)); z-index:7; }
   #rbed { left:calc(50*var(--u)); top:calc(556*var(--u)); width:calc(880*var(--u)); height:calc(452*var(--u)); }
   .plot { position:absolute; width:calc(260*var(--u)); cursor:pointer; }
@@ -450,11 +443,9 @@
   .bdg.gm { background:#7a2fd0; display:flex; align-items:center; gap:calc(3*var(--u)); padding:0 calc(10*var(--u)) 0 calc(6*var(--u)); }
   .bdg.gm img { width:calc(30*var(--u)); }
   /* Rawat tweak v2 */
-  #rsign b { left:calc(118*var(--u)); right:calc(56*var(--u)); font-size:calc(62*var(--u)); top:calc(34*var(--u)); }
-  #rsign .ric { left:calc(58*var(--u)); top:calc(46*var(--u)); width:calc(62*var(--u)); }
   .iname { font-size:calc(42*var(--u)); top:calc(22*var(--u)); }
   .ab { height:calc(178*var(--u)); top:calc(216*var(--u)); }
-  #tapchip { left:calc(418*var(--u)); top:calc(340*var(--u)); padding:.6cqw 2.4cqw .6cqw 1.6cqw; gap:1.2cqw; }
+  #tapchip { left:calc(33*var(--u)); top:calc(340*var(--u)); padding:.6cqw 2.4cqw .6cqw 1.6cqw; gap:1.2cqw; }
   #tapchip em { display:none; }
   #tapchip .tb { width:11cqw; }
   /* Rawat di dalam 3 lapis layar penuh */
@@ -481,11 +472,11 @@
   .plot .pbar { left:calc(16 * var(--u)); }
   .plot .bub { left:calc(68 * var(--u)); }
   .plot .pplus { left:calc(70 * var(--u)); }
-  .plot .glow { left:0; right:0; border-radius:calc(30 * var(--u)); }
-  .plot.r1 { top:calc(450 * var(--u)); height:calc(320 * var(--u)); --base:calc(240 * var(--u)); --bt:calc(247 * var(--u)); --bar:calc(266 * var(--u)); --bub:calc(45 * var(--u)); --gt:calc(160 * var(--u)); --gh:calc(155 * var(--u)); }
-  .plot.r2 { top:calc(725 * var(--u)); height:calc(260 * var(--u)); --base:calc(162 * var(--u)); --bt:calc(172 * var(--u)); --bar:calc(190 * var(--u)); --bub:calc(11 * var(--u)); --gt:calc(65 * var(--u)); --gh:calc(165 * var(--u)); }
-  .plot.r1 .pplus { top:calc(182 * var(--u)); }
-  .plot.r2 .pplus { top:calc(97 * var(--u)); }
+  .plot .glow { left:calc(9 * var(--u)); right:calc(9 * var(--u)); border-radius:calc(26 * var(--u)); }
+  .plot.r1 .glow { left:calc(14 * var(--u)); right:calc(14 * var(--u)); }
+  .plot.r1 { top:calc(450 * var(--u)); height:calc(320 * var(--u)); --base:calc(240 * var(--u)); --bt:calc(247 * var(--u)); --bar:calc(266 * var(--u)); --bub:calc(45 * var(--u)); --gt:calc(164 * var(--u)); --gh:calc(147 * var(--u)); }
+  .plot.r2 { top:calc(725 * var(--u)); height:calc(260 * var(--u)); --base:calc(162 * var(--u)); --bt:calc(172 * var(--u)); --bar:calc(190 * var(--u)); --bub:calc(11 * var(--u)); --gt:calc(66 * var(--u)); --gh:calc(157 * var(--u)); }
+  .plot.r1 .pplus, .plot.r2 .pplus { top:calc(var(--gt) + var(--gh) / 2 - 48 * var(--u)); }   /* tepat di tengah glow */
 
   /* ===== Rawat v3: menanam bertahap + efek ===== */
   #seedpick { left:3cqw; right:3cqw; top:calc(300*var(--u)); bottom:25cqw; z-index:12; }
