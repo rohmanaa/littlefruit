@@ -369,7 +369,7 @@
   /* background 3 bagian: langit & rumput meregang halus, pemandangan tengah tetap */
   .bg { position:absolute; inset:0; z-index:0; pointer-events:none; border-style:solid; border-color:transparent;
     border-width:calc(190 * var(--u) + var(--a)) 0 calc(150 * var(--u) + var(--b)) 0;
-    border-image:url("../assets/images/v2/bg.jpg") 190 0 150 0 fill / calc(190 * var(--u) + var(--a)) 0 calc(150 * var(--u) + var(--b)) 0 stretch; }
+    border-image:url("../assets/images/v2/bg.jpg") 290 0 229 0 fill / calc(190 * var(--u) + var(--a)) 0 calc(150 * var(--u) + var(--b)) 0 stretch; }
   .ly { position:absolute; left:0; top:0; width:100%; height:calc(1670 * var(--u)); pointer-events:none; }
   .ly button, .ly #hit { pointer-events:auto; }
   .ly-mid { z-index:1; transform:translateY(var(--a)); }
