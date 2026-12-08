@@ -303,9 +303,9 @@
     if (tab === 'alat') {
       ['can', 'pruners'].forEach(id => L.push([t(id), 'tool']));
       POTS.forEach(x => L.push([x, 'pot']));
-      TOOLS.filter(x => (x.tab || 'alat') === 'alat' && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
+      TOOLS.filter(x => (x.tab || 'alat') === 'alat' && !x.gem && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
     }
-    if (tab === 'spesial') { POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert'])); }
+    if (tab === 'spesial') { POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert'])); TOOLS.filter(x => (x.tab || 'alat') === 'alat' && x.gem).forEach(x => L.push([x, 'tool'])); }
     if (tab === 'hias') TOOLS.filter(x => x.tab === 'hias').forEach(x => L.push([x, 'tool']));
     return L;
   };
