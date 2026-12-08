@@ -131,6 +131,20 @@ html:not(.ready) body{overflow:hidden}
       <div class="qbody" id="qBody"></div>
     </div>
   </section>
+  <section class="a" id="dreward" hidden aria-label="Daily Reward">
+    <div class="wood shop-panel">
+      <div class="shop-head"><b class="gt">Daily Reward</b><button id="drClose" aria-label="Tutup daily reward"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+      <div class="drbody">
+        <div class="drtop">
+          <img src="src/assets/images/icons/calendar.webp" alt="">
+          <div class="drs"><span>Login Berturut-turut</span><b id="drStreak">0 Hari</b></div>
+          <div class="drtrack"><div class="drlead"><i id="drLead"></i></div><div class="drline"><i id="drFill"></i></div><div class="drmiles" id="drMiles"></div></div>
+        </div>
+        <div class="drgrid" id="drGrid"></div>
+      </div>
+      <button class="dbtn big" id="drClaim">Klaim</button>
+    </div>
+  </section>
   <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="src/assets/images/tool_can.webp" alt=""><i></i><i></i><i></i><i></i><i></i></div>
   <div class="imodal" id="invDetail" hidden><div class="ibox">
     <img class="irib" src="src/assets/images/inv/ribbon_l.webp" alt=""><b class="irt gt" id="idTitle">Detail Item</b>
@@ -165,6 +179,8 @@ html:not(.ready) body{overflow:hidden}
     <div class="kbody" id="kdBody"></div></div></div>
   <div class="kov" id="kovConfirm" hidden><input type="hidden" id="kcKind"><div class="wood shop-panel kmodal"><div class="shop-head"><b class="gt" id="kcTitle">Konfirmasi</b><button data-act="cancel" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
     <div class="kbody" id="kcBody"></div></div></div>
+  <div class="kov" id="dPop" hidden><div class="wood shop-panel kmodal dmodal"><div class="shop-head"><b class="gt" id="dpTitle">Detail Hadiah</b><button data-d="close" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+    <div class="kbody dpbody" id="dpBody"></div></div></div>
   <div class="toast" id="toast"></div>
 
   <div class="ly ly-bot">

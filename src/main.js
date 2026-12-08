@@ -222,13 +222,6 @@
     render();
   }, 1000);
 
-  // ================= DAILY =================
-  $('daily').addEventListener('click', () => {
-    if (S.claimed) { toast('Sudah diklaim hari ini'); return; }
-    S.claimed = true; S.gem += 10; S.ferts.soil += 1; $('dailyBadge').remove();
-    bump($('curGem')); render(); toast('Daily Reward: +10 Gem, +1 Pupuk!');
-  });
-
   // ================= TOKO =================
   // Perk pot fokus ke Home (fx). care = efek air/tanah/pupuk untuk layar Rawat, disimpan dulu dan belum aktif (CARE_ON).
   const CARE_ON = false;
@@ -366,6 +359,7 @@
     { id: 'gDaily',  cat: 'paket',   name: 'Hadiah Harian',  img: 'src/assets/images/v2/tg_gift.webp', give: { gold: 300, ferts: { soil: 1 } },                  perk: 'Hadiah login harian' },
     { id: 'gQuest',  cat: 'paket',   name: 'Hadiah Misi',    img: 'src/assets/images/v2/tg_gift.webp', give: { gold: 500, potions: { water: 1 } },               perk: 'Hadiah menyelesaikan misi' },
     { id: 'gPetani', cat: 'paket',   name: 'Paket Petani',   img: 'src/assets/images/v2/ft_pack.webp', give: { ferts: { soil: 5, crystal: 5 }, potions: { water: 3 } }, perk: 'Paket pupuk & ramuan' },
+    { id: 'gChest',  cat: 'paket',   name: 'Peti Hadiah',    img: 'src/assets/images/daily/chest_red.webp', give: { gold: 500, gem: 10, ferts: { soil: 2 }, potions: { water: 1 } }, perk: 'Peti dari Daily Reward' },
     { id: 'gSpec',   cat: 'spesial', name: 'Peti Spesial', img: SH + 'ic_spesial.webp', give: { gem: 20, ferts: { magic: 1 } },              perk: 'Hadiah event spesial' }
   ];
   S.gifts = { gDaily: 1, gQuest: 2, gPetani: 1, gSpec: 1 };
@@ -618,7 +612,7 @@
         <i><img src="src/assets/images/v2/ic_clock.webp" alt="">Waktu Tumbuh: ${got ? timeLabel(f.grow) : '???'}</i>
         <i><img src="src/assets/images/v2/hd_coin.webp" alt="">Harga Jual: ${got ? fmt(f.sell) : '???'}</i></div>`;
   }
-  function openKoleksi() { closeShop(); $('koleksi').hidden = false; renderKoleksi(); $('kGrid').scrollTop = 0; }
+  function openKoleksi() { closeShop(); closeDaily(); $('koleksi').hidden = false; renderKoleksi(); $('kGrid').scrollTop = 0; }
   $('koleksiBtn').addEventListener('click', openKoleksi);
   $('kClose').addEventListener('click', () => showTab('Home'));
   $('kTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kTab = b.dataset.kt; renderKoleksi(); $('kGrid').scrollTop = 0; } });
@@ -729,7 +723,7 @@
     });
     const b = $('qBody'), keep = b.scrollTop; b.innerHTML = h; b.scrollTop = keep;
   }
-  function openQuest(tab) { closeShop(); $('koleksi').hidden = true; if (tab) qTab = tab; $('quest').hidden = false; renderQuest(); $('qBody').scrollTop = 0; }
+  function openQuest(tab) { closeShop(); closeDaily(); $('koleksi').hidden = true; if (tab) qTab = tab; $('quest').hidden = false; renderQuest(); $('qBody').scrollTop = 0; }
   $('questBtn').addEventListener('click', () => openQuest());
   $('qClose').addEventListener('click', () => { $('quest').hidden = true; });
   $('qTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { qTab = b.dataset.qt; renderQuest(); $('qBody').scrollTop = 0; } });
@@ -755,11 +749,102 @@
   qUpdate = () => {
     const n = Object.keys(QUESTS).reduce((a, k) => a + qClaimable(k), 0), d = $('questDot'); if (d) d.hidden = !n;
     const t = $('qTimer'); if (t) t.textContent = evLeft();
+    dUpdate();
   };
+
+  // ================= DAILY REWARD =================
+  // angka hadiah masih contoh. Siklus 10 hari berulang; bonus login berturut-turut di hari 7/14/21/28.
+  const DI = 'src/assets/images/', DKEY = 'lf_daily';
+  const DIT = {
+    gold:  { n: 'Gold',        img: DI + 'v2/hd_coin.webp',        d: 'Mata uang untuk membeli bibit, pupuk, dan alat di Toko.' },
+    gem:   { n: 'Gem',         img: DI + 'v2/hd_gem.webp',         d: 'Mata uang langka untuk item spesial di Toko.' },
+    seed:  { n: 'Bibit Apel',  img: DI + 'tools/seed_bag.webp',    d: 'Bibit untuk ditanam di petak kebun (menu Rawat).' },
+    can:   { n: 'Penyiram',    img: DI + 'tool_can.webp',          d: 'Alat untuk menyiram tanaman di kebunmu. Siram jadi +50 air.' },
+    chest: { n: 'Peti Hadiah', img: DI + 'daily/chest_red.webp',   d: 'Masuk ke Inventori. Buka untuk mendapat Gold, Gem, pupuk, dan ramuan.' }
+  };
+  const DAYS = [ { gold: 200 }, { gem: 10 }, { seed: 2 }, { can: 1 }, { gold: 300 }, { seed: 3 }, { chest: 1 }, { gem: 20 }, { seed: 3 }, { chest: 1 } ];
+  const DMILE = [ { gold: 500, gem: 20 }, { gem: 40, chest: 1 }, { gold: 2000, chest: 2 }, { gem: 100, chest: 3 } ];
+  const dayNo = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };   // tanggal lokal HP
+  let D = { last: 0, streak: 0 };
+  try { const v = JSON.parse(localStorage.getItem(DKEY)); if (v && Number.isInteger(v.last) && Number.isInteger(v.streak) && v.streak >= 0) D = v; } catch (e) {}
+  const dClaimed = () => D.last >= dayNo();
+  const dStreak = () => D.last >= dayNo() - 1 ? D.streak : 0;      // bolong sehari = mulai lagi dari Hari 1
+  const dFocus = () => dClaimed() ? dStreak() : dStreak() + 1;
+  // Penyiram adalah alat permanen: kalau sudah punya, diganti Gold
+  const dReward = day => { const r = DAYS[(day - 1) % DAYS.length]; return r.can && S.toolsOwned.can && day > dStreak() ? { gold: 300 } : r; };
+  const dMile = day => day % 7 === 0 ? DMILE[(day / 7 - 1) % DMILE.length] : null;
+  const dText = r => Object.keys(r).map(k => '+' + fmt(r[k]) + ' ' + DIT[k].n).join(', ');
+  function dGive(r) {
+    if (r.gold) { S.gold += r.gold; bump($('curGold')); }
+    if (r.gem) { S.gem += r.gem; bump($('curGem')); }
+    if (r.seed) S.seeds.apel += r.seed;
+    if (r.can) S.toolsOwned.can = true;
+    if (r.chest) S.gifts.gChest = (S.gifts.gChest || 0) + r.chest;
+  }
+
+  let dShown = '';
+  function renderDaily() {
+    const st = dStreak(), done = dClaimed(), focus = dFocus();
+    const base = Math.floor((focus - 1) / 28) * 28, page = Math.floor((focus - 1) / 10) * 10;
+    $('drStreak').textContent = st + ' Hari';
+    $('drFill').style.width = Math.max(0, Math.min(100, (st - base - 7) / 21 * 100)) + '%';
+    $('drLead').style.width = Math.min(100, (st - base) / 7 * 100) + '%';
+    $('drMiles').innerHTML = DMILE.map((m, i) => { const day = base + (i + 1) * 7;
+      return `<button class="dmile m${i} ${st >= day ? 'got' : ''}" data-mile="${day}" aria-label="Bonus hari ${day}"><img src="${DI}v2/tg_gift.webp" alt=""><i></i><b>${day}</b></button>`; }).join('');
+    let h = '';
+    for (let day = page + 1; day <= page + 10; day++) {
+      const r = dReward(day), k = Object.keys(r)[0], got = day <= st, now_ = !done && day === focus;
+      h += `<button class="dday ${got ? 'got' : ''} ${now_ ? 'now' : ''}" data-day="${day}"><span>Hari ${day}</span><img src="${DIT[k].img}" alt="${DIT[k].n}"><b>×${fmt(r[k])}</b>${got ? '<img class="ck" src="' + DI + 'inv/ic_check.webp" alt="Sudah diklaim">' : ''}</button>`;
+    }
+    $('drGrid').innerHTML = h;
+    $('drClaim').disabled = done; $('drClaim').textContent = done ? 'Sudah Diklaim' : 'Klaim';
+    dShown = dayNo() + '|' + D.last;
+  }
+  // modal kecil: Detail Hadiah / Klaim Hadiah? / Kamu Mendapatkan!
+  function dPop(title, html) {
+    $('dpTitle').textContent = title; $('dpTitle').classList.toggle('two', title.length > 14); $('dpBody').innerHTML = html; $('dPop').hidden = false;
+  }
+  const dPopClose = () => { $('dPop').hidden = true; };
+  const dItems = r => '<div class="ditems">' + Object.keys(r).map(k => `<div class="ditem"><img src="${DIT[k].img}" alt="${DIT[k].n}"><b>×${fmt(r[k])}</b></div>`).join('') + '</div>';
+  function dDetail(r, note) {
+    const keys = Object.keys(r), one = keys.length === 1;
+    dPop('Detail Hadiah', `<div class="ditems">${keys.map(k => `<div class="ditem"><img src="${DIT[k].img}" alt="">${one ? '' : '<b>×' + fmt(r[k]) + '</b>'}</div>`).join('')}</div>
+      <h4>${one ? DIT[keys[0]].n + ' ×' + fmt(r[keys[0]]) : note}</h4><p>${one ? DIT[keys[0]].d : dText(r)}</p><button class="dbtn" data-d="close">OK</button>`);
+  }
+  function dAsk() {
+    if (dClaimed()) { renderDaily(); return; }
+    dPop('Klaim Hadiah?', `<img class="dbig" src="${DI}v2/tg_gift.webp" alt=""><h4>Klaim hadiah<br>Hari ke-${dFocus()} sekarang?</h4>
+      <div class="dbtns"><button class="dbtn b" data-d="close">Batal</button><button class="dbtn" data-d="claim">Klaim</button></div>`);
+  }
+  function dClaim() {
+    if (dClaimed()) { dPopClose(); renderDaily(); return; }
+    const day = dFocus(), r = dReward(day), m = dMile(day);
+    D = { last: dayNo(), streak: day };
+    try { localStorage.setItem(DKEY, JSON.stringify(D)); } catch (e) {}
+    dGive(r); if (m) dGive(m);
+    render(); renderDaily();
+    dPop('Kamu Mendapatkan!', dItems(r) + (m ? `<h4>Bonus ${day} hari berturut-turut!</h4>` + dItems(m) : '') + '<button class="dbtn" data-d="close">OK</button>');
+  }
+  function dUpdate() {
+    $('dailyBadge').style.display = dClaimed() ? 'none' : '';
+    if (!$('dreward').hidden && dShown !== dayNo() + '|' + D.last) { dPopClose(); renderDaily(); }   // ganti hari saat layar terbuka
+  }
+  function openDaily() { closeShop(); closeInv(); $('koleksi').hidden = true; $('quest').hidden = true; $('dreward').hidden = false; renderDaily(); }
+  function closeDaily() { $('dreward').hidden = true; dPopClose(); }
+  $('daily').addEventListener('click', openDaily);
+  $('drClose').addEventListener('click', closeDaily);
+  $('drClaim').addEventListener('click', dAsk);
+  $('drGrid').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) dDetail(dReward(+b.dataset.day)); });
+  $('drMiles').addEventListener('click', e => { const b = e.target.closest('[data-mile]'); if (b) dDetail(dMile(+b.dataset.mile), 'Bonus ' + b.dataset.mile + ' hari berturut-turut'); });
+  $('dPop').addEventListener('click', e => {
+    const b = e.target.closest('[data-d]');
+    if (e.target === $('dPop') || (b && b.dataset.d === 'close')) dPopClose();
+    else if (b && b.dataset.d === 'claim') dClaim();
+  });
 
   function showTab(name, fromRoute) {
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
-    $('koleksi').hidden = true; $('quest').hidden = true; closeInv();
+    $('koleksi').hidden = true; $('quest').hidden = true; closeInv(); closeDaily();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Shop') { openShop(); return; }
