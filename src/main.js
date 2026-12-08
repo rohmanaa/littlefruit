@@ -499,7 +499,7 @@
   PL.forEach((p, i) => {
     const el = document.createElement('div');
     el.className = 'plot ' + (i < 3 ? 'r1' : 'r2'); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
-    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="' + V2 + 'rw_i_seed.png" alt=""><div class="ptime"></div>' +
+    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="src/assets/images/soil/seeds.png" alt=""><div class="ptime"></div>' +
       '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.png" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.png" alt=""></div></div>' +
       '<img class="pplus" src="' + V2 + 'rw_plus.png" alt="Tanam">';
     plotsEl.appendChild(el); plotEls.push(el);
@@ -531,7 +531,7 @@
       if (prepping(p)) b = PREP[p.prep].b;
       else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : tier(p.moist) !== 'ok' ? 'water' : (p.grow < 90 && now() >= p.nextFert && now() >= p.fertEnd && S.fertStock > 0) ? 'bag' : null;
       bub.hidden = !b;
-      if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.png'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? V2 + 'rw_i_shovel.png' : V2 + BUB[b][1] + '.png'); }
+      if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.png'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? 'src/assets/images/soil/shovel.png' : V2 + BUB[b][1] + '.png'); }
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
       el.querySelector('.pfc').style.width = Math.max(6, Math.min(100, p.grow)) + '%';
     });

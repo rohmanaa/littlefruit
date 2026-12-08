@@ -491,15 +491,20 @@
   .plot.empty.prepping .bub { display:block; }
   .plot.prepping .pplus { display:none; }
   .plot.prepping .ptime, .plot.prepping .pbar { display:none; }
-  .plot .pdirt { position:absolute; left:50%; top:calc(var(--base) - calc(40*var(--u))); width:calc(160*var(--u)); height:calc(62*var(--u)); transform:translateX(-50%); border-radius:50%; transition:all .35s; display:none; pointer-events:none; }
+  /* Tanah petak (prep 1-6) pakai sprite: lubang -> bibit -> timbunan -> rata -> basah */
+  .plot .pdirt { position:absolute; left:50%; top:calc(var(--base) - 56*var(--u)); width:calc(190*var(--u)); height:calc(92*var(--u)); transform:translateX(-50%); background:center bottom / contain no-repeat; display:none; pointer-events:none; }
   .plot.empty .pdirt { display:block; }
   .plot[data-prep="0"] .pdirt { display:none; }
-  .plot[data-prep="1"] .pdirt { border:calc(5*var(--u)) dashed rgba(255,236,170,.85); background:rgba(255,236,170,.12); animation:ping 1.4s infinite; }
-  .plot[data-prep="2"] .pdirt, .plot[data-prep="3"] .pdirt { background:radial-gradient(ellipse at 50% 55%,#2a1306 0 48%,#4a230c 62%,#8a4a1f 72%,transparent 75%); }
-  .plot[data-prep="4"] .pdirt { top:calc(var(--base) - calc(58*var(--u))); height:calc(84*var(--u)); background:radial-gradient(ellipse at 50% 78%,#c27a38 0,#9a5826 52%,#6d3512 66%,transparent 70%); }
-  .plot[data-prep="5"] .pdirt, .plot[data-prep="6"] .pdirt { top:calc(var(--base) - calc(44*var(--u))); height:calc(60*var(--u)); background:radial-gradient(ellipse at 50% 55%,#a8632b 0 52%,#7a3f17 68%,transparent 72%); }
-  .plot[data-prep="6"] .pdirt { box-shadow:0 0 calc(26*var(--u)) calc(8*var(--u)) rgba(150,255,100,.55); }
-  .plot .pseed { position:absolute; left:50%; top:calc(var(--base) - calc(38*var(--u))); width:calc(46*var(--u)); transform:translateX(-50%); display:none; pointer-events:none; }
+  .plot[data-prep="1"] .pdirt { background-image:url("../assets/images/soil/hole.png"); opacity:.42; filter:saturate(.7); animation:soilHint 1.4s ease-in-out infinite; }
+  .plot[data-prep="2"] .pdirt { background-image:url("../assets/images/soil/hole.png"); animation:soilPopA .38s ease-out; }
+  .plot[data-prep="3"] .pdirt { background-image:url("../assets/images/soil/hole.png"); }
+  .plot[data-prep="4"] .pdirt { background-image:url("../assets/images/soil/mound.png"); animation:soilPopA .38s ease-out; }
+  .plot[data-prep="5"] .pdirt { background-image:url("../assets/images/soil/tilled.png"); animation:soilPopB .38s ease-out; }
+  .plot[data-prep="6"] .pdirt { background-image:url("../assets/images/soil/tilled.png"); filter:drop-shadow(0 0 calc(12*var(--u)) rgba(150,255,100,.75)); animation:soilPopA .38s ease-out; }
+  @keyframes soilHint { 0%,100% { transform:translateX(-50%) scale(1); } 50% { transform:translateX(-50%) scale(1.07); } }
+  @keyframes soilPopA { 0% { transform:translateX(-50%) scale(.82); } 60% { transform:translateX(-50%) scale(1.06); } 100% { transform:translateX(-50%) scale(1); } }
+  @keyframes soilPopB { 0% { transform:translateX(-50%) scale(.82); } 60% { transform:translateX(-50%) scale(1.06); } 100% { transform:translateX(-50%) scale(1); } }
+  .plot .pseed { position:absolute; left:50%; top:calc(var(--base) - 30*var(--u)); width:calc(72*var(--u)); transform:translateX(-50%); display:none; pointer-events:none; }
   .plot[data-prep="3"] .pseed { display:block; animation:seedDrop .55s ease-in; }
   @keyframes seedDrop { from { transform:translate(-50%,calc(-90*var(--u))); opacity:0; } 30% { opacity:1; } }
   .fxl { position:absolute; left:0; right:0; top:calc(var(--base) - calc(44*var(--u))); height:calc(60*var(--u)); pointer-events:none; z-index:2; }
