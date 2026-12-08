@@ -6,7 +6,7 @@
   let done = 0, total = 0, failed = 0;
   const paint = () => {
     const p = total ? Math.round(done / total * 100) : 0;
-    bar.style.width = p + '%'; pct.textContent = p + '%';
+    bar.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)'; pct.textContent = p + '%';
   };
   const loadOne = src => new Promise(res => {
     const i = new Image(); let fin = false;
