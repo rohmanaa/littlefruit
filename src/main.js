@@ -919,9 +919,10 @@
   // ================= RAWAT: 6 petak =================
   const mk = (grow, moist, planted = true, nf = 30000) => ({ grow, moist, fertEnd: 0, pruned: 0, planted, dead: false, dry: 0, prep: 0, nextFert: now() + nf });
   Object.assign(S, { planted: true, pruned: 0, dead: false, dry: 0, prep: 0, nextFert: now() + 45000 });
-  const PL = [mk(14, 34, true, 20000), mk(52, 30, true, 40000), S, mk(70, 28, true, 60000), mk(0, 0, false), mk(0, 0, false)];
-  let sel = 3;
-  const CX = [229, 474, 712, 225, 480, 733];   // tengah tiap sel tanah di background
+  const PL = [mk(14, 34, true, 20000), mk(52, 30, true, 40000), S, mk(70, 28, true, 60000)];
+  while (PL.length < 12) PL.push(mk(0, 0, false));   // 12 slot (3 kolom x 4 baris)
+  let sel = -1;   // -1 = tidak ada petak dipilih (panel pohon tersembunyi)
+  const CX = [228, 460, 695, 215, 462, 710, 207, 465, 725, 195, 465, 742];   // tengah tiap sel tanah di background
   const AS = 'src/assets/images/apple_stages/';   // sprite baru: '@nama' = folder apple_stages
   const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
                fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
@@ -936,7 +937,7 @@
   const plotsEl = $('plots'), plotEls = [];
   PL.forEach((p, i) => {
     const el = document.createElement('div');
-    el.className = 'plot ' + (i < 3 ? 'r1' : 'r2'); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
+    el.className = 'plot r' + (Math.floor(i / 3) + 1); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
     el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="src/assets/images/soil/seeds.webp" alt=""><div class="ptime"></div>' +
       '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.webp" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.webp" alt=""></div></div>' +
       '<img class="pplus" src="' + V2 + 'rw_plus.webp" alt="Tanam">';
@@ -956,8 +957,25 @@
   const setSrc = (img, src) => { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } };
   const statusOf = p => prepping(p) ? PREP[p.prep].h : !p.planted ? 'Tap + untuk menanam' : p.dead ? 'Pohon Layu' : p.grow >= 100 ? 'Siap Dipanen!'
     : tier(p.moist) !== 'ok' ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : (now() >= p.nextFert && S.fertStock > 0) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
+  const ROWY = [680, 835, 990, 1145];   // tengah tiap baris petak (u)
+  function updateWorld() {   // geser kebun ke atas supaya petak terpilih tidak tertutup panel bawah
+    const shown = $('ipanel').classList.contains('shown'), seed = !$('seedpick').hidden;
+    let dy = 0;
+    if (sel >= 0 && (shown || seed)) { const top = shown && $('ipanel').classList.contains('exp') ? 650 : 996; dy = Math.max(0, Math.min(340, ROWY[Math.floor(sel / 3)] + 90 - top)); }
+    screenEl.style.setProperty('--wy', dy);
+  }
+  function renderDetail(p) {
+    if (!$('ipanel').classList.contains('exp')) return;
+    const m = Math.round(p.moist), g = Math.round(Math.max(0, Math.min(100, p.grow)));
+    $('dMoist').style.width = m + '%'; $('dMoistT').textContent = m + '%';
+    $('dGrow').style.width = g + '%'; $('dGrowT').textContent = p.planted ? g + '%' : 'Menanam';
+    $('dFert').textContent = now() < p.fertEnd ? 'Aktif ' + mmss(p.fertEnd - now()) : 'Tidak aktif';
+    $('dPrune').textContent = p.pruned ? 'Sudah (+' + pruneBonus() * p.pruned + ' apel)' : 'Belum dipangkas';
+    $('dYield').textContent = (p.planted || prepping(p) ? yieldOf() + p.pruned * pruneBonus() : 0) + ' apel';
+  }
   function renderPlots() {
     if (!screenEl.classList.contains('rawat')) return;
+    if (sel >= 0 && !PL[sel].planted && !prepping(PL[sel]) && $('seedpick').hidden) sel = -1;   // petak kosong tanpa panel: batal pilih
     PL.forEach((p, i) => {
       const el = plotEls[i], s = spr(p), img = el.querySelector('.pimg'), bub = el.querySelector('.bub');
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted); el.classList.toggle('prepping', prepping(p)); el.dataset.prep = prepping(p) ? p.prep : 0;
@@ -973,7 +991,11 @@
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
       el.querySelector('.pfc').style.width = Math.max(6, Math.min(100, p.grow)) + '%';
     });
-    const p = PL[sel], on = p.planted && !p.dead, pr = prepping(p), st = pr ? PREP[p.prep] : null;
+    const p = PL[sel] || { planted: false, prep: 0, grow: 0, moist: 0, pruned: 0, dead: false, fertEnd: 0 };
+    const showInfo = sel >= 0 && (p.planted || prepping(p));
+    $('ipanel').classList.toggle('shown', showInfo); if (!showInfo) $('ipanel').classList.remove('exp');
+    updateWorld(); if (showInfo) renderDetail(p);
+    const on = p.planted && !p.dead, pr = prepping(p), st = pr ? PREP[p.prep] : null;
     $('iname').textContent = pr ? 'Menanam Apel' : p.planted ? 'Pohon Apel' : 'Petak Kosong';
     $('istxt').textContent = statusOf(p);
     $('itime').textContent = pr ? st.t + ' · ' + p.prep + '/6' : !p.planted ? '--:--:--' : p.dead ? 'Layu' : p.grow >= 100 ? 'Siap Panen!' : hms((100 - p.grow) / pRate(p));
@@ -1017,6 +1039,8 @@
   }
   function onPlot(i, e) {
     const p = PL[i];
+    if (sel !== i) $('ipanel').classList.remove('exp');
+    if (p.planted || prepping(p)) $('seedpick').hidden = true;
     if (!p.planted) {
       sel = i;
       if (p.prep === 0) { openPick(i); renderPlots(); return; }
@@ -1033,18 +1057,37 @@
 
   // ---- pilih bibit ----
   const SEEDS2 = [{ id: 'apel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.webp', price: 50, perk: 'Panen 8 apel' },
-    { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Stroberi', img: PK + 'bag_strawberry.webp' }, { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.webp' },
-    { name: 'Bibit Semangka', img: PK + 'ic_soil_bag.webp' }, { name: 'Bibit Wortel', img: PK + 'ic_soil_bag.webp' }];
+    { name: 'Bibit Pisang', img: PK + 'bag_banana.webp' }, { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Stroberi', img: PK + 'bag_strawberry.webp' },
+    { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.webp' }, { name: 'Bibit Semangka', img: PK + 'ic_soil_bag.webp' }];
   let pickIdx = -1;
   function renderPick() {
     $('spGrid').innerHTML = SEEDS2.map(it => {
-      if (!it.id) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p><button class="sbuy poor" disabled>Terkunci</button></div>`;
+      const nm = it.name.replace('Bibit ', '');
+      if (!it.id) return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Segera</span></div>`;
       const n = S.seeds[it.key];
-      return `<div class="scard"><div class="im"><img src="${it.img}" alt="">${seedBdg(n)}</div><h4>${it.name}</h4><p>${it.perk}</p><button class="sbuy ${n > 0 ? 'own' : S.gold >= it.price ? '' : 'poor'}" data-pick="${it.id}">${n > 0 ? 'Pakai' : '<i class="coin"></i>' + it.price}</button></div>`;
+      return `<div class="sd" data-pick="${it.id}"><div class="sdi"><img src="${it.img}" alt="">${seedBdg(n)}</div><b>${nm}</b><span class="sdp ${n > 0 ? 'own' : S.gold >= it.price ? '' : 'poor'}">${n > 0 ? 'Pakai' : '<i class="coin"></i>' + it.price}</span></div>`;
     }).join('');
   }
   function openPick(i) { pickIdx = i; renderPick(); $('seedpick').hidden = false; }
-  $('spClose').addEventListener('click', () => { $('seedpick').hidden = true; });
+  $('spClose').addEventListener('click', () => { $('seedpick').hidden = true; sel = -1; renderPlots(); });
+  $('spPrev').addEventListener('click', () => $('spGrid').scrollBy({ left: -$('spGrid').clientWidth * .8, behavior: 'smooth' }));
+  $('spNext').addEventListener('click', () => $('spGrid').scrollBy({ left: $('spGrid').clientWidth * .8, behavior: 'smooth' }));
+  // tap area kosong = batal pilih; panel pohon bisa ditutup / digeser
+  $('rwbg').addEventListener('click', () => { $('seedpick').hidden = true; sel = -1; renderPlots(); });
+  $('iclose').addEventListener('click', () => { sel = -1; renderPlots(); });
+  (function () {
+    const ip = $('ipanel'); let y0 = null;
+    const down = e => { y0 = e.clientY; };
+    const up = e => {
+      if (y0 === null) return; const dy = y0 - e.clientY; y0 = null;
+      const exp = ip.classList.contains('exp');
+      if (Math.abs(dy) < 12) { ip.classList.toggle('exp'); }
+      else if (dy > 0) ip.classList.add('exp');
+      else if (exp) ip.classList.remove('exp'); else { sel = -1; }
+      renderPlots();
+    };
+    [$('ihandle'), $('idet')].forEach(el => { el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { y0 = null; }); });
+  })();
   $('spGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-pick]'); if (!b) return;
     const it = SEEDS2[0];
@@ -1067,7 +1110,7 @@
   // ---- aksi di panel ----
   function pourAt(i, kind) {
     const fx = $('pour'), s = screenEl.getBoundingClientRect(), k = s.width / 941, r = plotEls[i].getBoundingClientRect();
-    const cx = r.left + r.width / 2 - s.left, soilY = r.top - s.top + (i < 3 ? 215 : 155) * k;
+    const cx = r.left + r.width / 2 - s.left, soilY = r.top - s.top + 215 * k;
     const im = plotEls[i].querySelector('.pimg'), has = !im.hidden && !plotEls[i].classList.contains('empty');
     const top = has ? im.getBoundingClientRect().top - s.top : soilY - 50 * k;
     if (kind === 'dig') { fx.style.width = 150 * k + 'px'; fx.style.left = (cx - 40 * k) + 'px'; fx.style.top = (soilY - 190 * k) + 'px'; return; }
@@ -1136,7 +1179,7 @@
   $('fpClose').addEventListener('click', () => { $('fertpick').hidden = true; });
   $('fpGrid').addEventListener('click', e => { const b = e.target.closest('[data-fert]'); if (b) doFert(b.dataset.fert); });
   function target() {
-    const p = PL[sel];
+    const p = PL[sel]; if (!p) { toast('Pilih pohon dulu'); return null; }
     if (prepping(p)) { toast('Selesaikan menanam dulu'); return null; }
     if (!p.planted) { toast('Petak kosong. Tap + untuk menanam'); return null; }
     if (p.dead) { toast('Pohon sudah layu. Tap petak untuk membersihkan'); return null; }
@@ -1165,6 +1208,7 @@
   $('ptClose').addEventListener('click', () => { $('potpick').hidden = true; });
   function usePotion(key) {
     if (S.potions[key] <= 0) return;
+    if (!PL[sel]) { toast('Pilih petak dulu'); return; }
     const p = PL[sel], i = sel;
     if (key !== 'grape') { if (prepping(p) || !p.planted || p.dead) { toast('Pilih petak berisi pohon hidup dulu'); return; } }
     if (key === 'grow') { if (p.grow >= 100) { toast('Pohon sudah matang'); return; } p.grow = Math.min(100, p.grow + 15); if (p === S) checkStage(true); floatText('+15%', 'xp', ...pc(i)); popPlot(i); }

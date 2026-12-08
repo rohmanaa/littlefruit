@@ -49,7 +49,11 @@ html:not(.ready) body{overflow:hidden}
   <div class="a krow" style="top:calc(932*var(--u))"><img src="src/assets/images/v2/kd_sprout.webp" alt=""><span class="lb">Tanaman</span><b class="vl" id="kTan">1/4</b></div>
   <div class="a krow" style="top:calc(992*var(--u))"><img src="src/assets/images/v2/kd_basket.webp" alt=""><span class="lb">Siap Panen</span><b class="vl" id="kPanen">0</b></div>
   <div class="a krow" style="top:calc(1052*var(--u))"><img src="src/assets/images/v2/kd_drop.webp" alt=""><span class="lb">Perlu Rawat</span><b class="vl" id="kRawat">0</b></div>
-    <div id="plots" class="rw"></div>
+    <div class="rw" id="rwbg"></div>
+    <div class="rw" id="rwworld">
+      <div id="rwdecor"><img id="dcLantern" src="src/assets/images/rawat/lantern.webp" alt=""><img id="dcScare" src="src/assets/images/rawat/scarecrow.webp" alt=""><img id="dcWell" src="src/assets/images/rawat/well.webp" alt=""></div>
+      <div id="plots" class="rw"></div>
+    </div>
     
   </div>
   <div class="ly ly-top">
@@ -150,8 +154,12 @@ html:not(.ready) body{overflow:hidden}
     <div class="mbtns"><button class="no" id="mNo">Batal</button><button class="yes" id="mYes">Beli</button></div></div></div>
   <button class="a rw" id="bPercepat" aria-label="Ramuan"><img src="src/assets/images/v2/rw_i_potion.webp" alt=""><em class="bdg" id="bdgR" hidden>0</em></button>
     <section class="a rw" id="seedpick" hidden aria-label="Pilih Bibit">
-      <div class="wood shop-panel"><div class="shop-head"><b class="gt">Pilih Bibit</b><button id="spClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
-      <div class="shop-grid" id="spGrid"></div></div>
+      <img class="fill" src="src/assets/images/v2/rw_frame.webp" alt="">
+      <div class="sp-head"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><b>Pilih Bibit</b></div>
+      <button class="a" id="spClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button>
+      <button class="a spar" id="spPrev" aria-label="Sebelumnya">&#8249;</button>
+      <div id="spGrid"></div>
+      <button class="a spar" id="spNext" aria-label="Berikutnya">&#8250;</button>
     </section>
   <section class="a rw" id="potpick" hidden aria-label="Ramuan">
       <div class="wood shop-panel"><div class="shop-head"><b class="gt">Ramuan</b><button id="ptClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
@@ -170,6 +178,15 @@ html:not(.ready) body{overflow:hidden}
   <div class="ly ly-bot">
 
   <div class="a rw" id="ipanel">
+      <div id="idet"><b class="dt">Detail Pohon</b>
+        <div class="dr"><span>Kelembapan</span><div class="dbar"><i id="dMoist"></i></div><em id="dMoistT">0%</em></div>
+        <div class="dr"><span>Pertumbuhan</span><div class="dbar g"><i id="dGrow"></i></div><em id="dGrowT">0%</em></div>
+        <div class="dr"><span>Pupuk</span><em class="w" id="dFert"></em></div>
+        <div class="dr"><span>Pangkas</span><em class="w" id="dPrune"></em></div>
+        <div class="dr"><span>Estimasi hasil</span><em class="w" id="dYield"></em></div>
+      </div>
+      <button class="a" id="ihandle" aria-label="Geser panel"><i></i></button>
+      <button class="a" id="iclose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button>
       <img class="fill" src="src/assets/images/v2/rw_frame.webp" alt="">
       <img class="a" id="iapple" src="src/assets/images/v2/rw_apple.webp" alt="">
       <b class="a iname" id="iname">Pohon Apel</b>
