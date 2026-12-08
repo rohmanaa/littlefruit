@@ -339,7 +339,7 @@
     g.innerHTML = h; g.scrollTop = 0;
     const F = $('shopFeat'); F.hidden = shopTab !== 'item';
     if (!F.hidden) g.insertBefore(F, g.firstChild);
-    F.innerHTML = `<img class="fr" src="${SH}ribbon_pilihan.png" alt=""><b class="ft">Item Pilihan</b><span class="fb"><img src="${SH}ribbon_terbatas.png" alt=""><b>Terbatas!</b></span><img class="fi" src="${SH}bundle.png" alt=""><div class="fx"><h4>${FEAT.name}</h4><ul><li><b>x5</b> Pupuk Tanah</li><li><b>x5</b> Pupuk Kristal</li><li><b>x3</b> Ramuan Air</li></ul></div><button class="fbuy ${canPay(FEAT) ? '' : 'poor'}" data-buy="${FEAT.id}"><i class="gemi"></i>${fmt(FEAT.gem)}</button>`;
+    F.innerHTML = `<img class="fr" src="${SH}ribbon_pilihan.png" alt=""><b class="ft">Item Pilihan</b><span class="fb"><img src="${SH}ribbon_terbatas.png" alt=""><b>Terbatas!</b></span><img class="fi" src="${SH}bundle.png" alt=""><div class="fchips"><div class="fc"><img src="${V2}ft_soil.png" alt=""><b>x5</b></div><div class="fc"><img src="${V2}ft_crystal.png" alt=""><b>x5</b></div><div class="fc"><img src="${V2}pt_water.png" alt=""><b>x3</b></div></div><div class="fbar"><h4>${FEAT.name}</h4><button class="fbuy ${canPay(FEAT) ? '' : 'poor'}" data-buy="${FEAT.id}"><i class="gemi"></i>${fmt(FEAT.gem)}</button>`;
   }
   function openShop() { $('shop').hidden = false; renderShop(); }
   function closeShop() { $('shop').hidden = true; $('modal').hidden = true; }
