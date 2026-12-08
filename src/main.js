@@ -664,30 +664,33 @@
   }
   renderNodes();
 
-  // potongan gambar pulau dari peta untuk kartu Detail Lokasi
-  const thumbStyle = w => {
-    const px = Math.max(0, Math.min(100, (w.cx - 280) / (887 - 560) * 100)), py = Math.max(0, Math.min(100, (w.cy - 122) / (1774 - 244) * 100));
-    return `background-image:url(src/assets/images/v2/bg_peta.jpg);background-size:${(887 / 560 * 100).toFixed(1)}% auto;background-position:${px.toFixed(1)}% ${py.toFixed(1)}%`;
+  // potongan gambar pulau dari peta untuk kartu Detail Lokasi (dipusatkan di pulau, mengikuti peregangan peta di layar)
+  const thumbStyle = (w, ar) => {
+    const W = 430, sy = .888;                              // lebar potongan (satuan peta) & rasio regang vertikal peta
+    const px = (.5 - w.cx / W) / (1 - 887 / W) * 100;
+    const py = (ar / 2 - (w.cy + 28) * sy / W) / (ar - 1774 * sy / W) * 100;
+    return `background-image:url(src/assets/images/v2/bg_peta.jpg);background-size:${(887 / W * 100).toFixed(1)}% ${(1774 * sy / (W * ar) * 100).toFixed(1)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%`;
   };
+  const CHECK = '<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
   let curW = null;
   const showK = (id, on) => { $(id).hidden = !on; };
   function openDetail(w) {
     curW = w; const open = wState[w.n].open, rq = reqOf(w);
-    let h = `<div class="kthumb" style="${thumbStyle(w)}">${open ? '' : `<img class="klock" src="${KIT}lock.png" alt="">`}</div>
-      <div class="kname"><img src="${KIT}plank_b.png" alt=""><b>${w.n}</b></div><div class="kdesc">${w.d}</div>`;
-    if (open) h += `<div class="krib"><img src="${KIT}ribbon_green.png" alt=""><b>&#10003; Terbuka</b></div><button class="kbtn" data-act="enter" style="background-image:url(${KIT}btn_green.png)"><b class="gr">Masuk</b></button>`;
+    let h = `<div class="kthumb ${open ? '' : 'lk'}" style="${thumbStyle(w, open ? .66 : .6)}">${open ? '' : `<img class="klock" src="${KIT}lock.png" alt="">`}</div>
+      <div class="kname"><b>${w.n}</b></div><div class="kdesc">${w.d}</div>`;
+    if (open) h += `<div class="kstat">${CHECK}<b>Terbuka</b></div><button class="kbtn" data-act="enter"><b>Masuk</b></button>`;
     else h += `<div class="kreq"><h5>Syarat Membuka:</h5>
       <div class="kr2"><img src="${KIT}star.png" alt=""><span>Level ${w.lv}</span><em class="${rq.lvOk ? 'ok' : 'no'}">(${S.lv} / ${w.lv})</em></div>
-      <div class="kr2"><img src="${KIT}island.png" alt=""><span>Kunjungi Area ${w.prev}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
-      <button class="kbtn" data-act="unlock" style="background-image:url(${KIT}${rq.all ? 'btn_yellow' : 'btn_gray'}.png)"><b class="${rq.all ? 'yl' : 'gy'}">Buka</b></button>`;
+      <div class="kr2"><img src="${KIT}island.png" alt=""><span>Kunjungi<br>Area ${w.prev}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
+      <button class="kbtn ${rq.all ? 'y' : 'n'}" data-act="unlock"><b>Buka</b></button>`;
     $('kdBody').innerHTML = h; showK('kovDetail', true);
   }
   function openConfirm(kind) {
     const w = curW, enter = kind === 'enter'; $('kcKind').value = kind;
-    $('kcTitle').textContent = enter ? 'Konfirmasi Perjalanan' : 'Konfirmasi Buka Area';
+    $('kcTitle').innerHTML = enter ? 'Konfirmasi<br>Perjalanan' : 'Konfirmasi Buka Area'; $('kcTitle').classList.toggle('two', enter);
     $('kcBody').innerHTML = `<div class="kcrow"><img src="${KIT}${enter ? 'signpost' : 'lock'}.png" alt=""><p>${enter ? 'Pergi ke lokasi<br>' + w.n + '?' : 'Buka area<br>' + w.n + '<br>sekarang?'}</p></div>
-      <div class="kbtns"><button class="kbtn" data-act="cancel" style="background-image:url(${KIT}btn_red.png)"><b class="rd">Batal</b></button>
-      <button class="kbtn" data-act="go" style="background-image:url(${KIT}${enter ? 'btn_green2' : 'btn_yellow'}.png)"><b class="${enter ? 'gr' : 'yl'}">${enter ? 'Masuk' : 'Buka'}</b></button></div>`;
+      <div class="kbtns"><button class="kbtn r" data-act="cancel"><b>Batal</b></button>
+      <button class="kbtn ${enter ? '' : 'y'}" data-act="go"><b>${enter ? 'Masuk' : 'Buka'}</b></button></div>`;
     showK('kovConfirm', true);
   }
   $('pnodes').addEventListener('click', e => { const b = e.target.closest('.pnode'); if (b) openDetail(WORLDS.find(x => x.n === b.dataset.w)); });
