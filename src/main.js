@@ -26,22 +26,22 @@
   // peralatan permanen (dibeli sekali di Toko > Alat); efek dijumlah lewat toolFx()
   S.toolsOwned = {};
   const TOOLS = [
-    { id: 'can',     name: 'Penyiram Air', img: 'src/assets/images/tools/watering_can_flower.png', price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
-    { id: 'pruners', name: 'Gunting Kebun', img: 'src/assets/images/tools/pruners.png',           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
-    { id: 'basket',  name: 'Keranjang Panen', img: 'src/assets/images/tools/basket.png',            price: 800, fx: { earn: .15 }, perk: 'Koin panen +15%' },
-    { id: 'gloves',  name: 'Sarung Tangan',  img: 'src/assets/images/tools/gloves.png',             price: 700, fx: { xp: .2 },    perk: 'XP panen +20%' },
-    { id: 'hat',     name: 'Topi Jerami',    img: 'src/assets/images/tools/straw_hat.png',          price: 450, fx: { tap: 1000 }, perk: 'Tap pulih 1 detik lebih cepat' },
-    { id: 'boots',   name: 'Sepatu Boots',   img: 'src/assets/images/tools/boots.png',              price: 900, fx: { drain: .1 }, perk: 'Air awet +10%' },
-    { id: 'well',    name: 'Sumur Batu',     img: 'src/assets/images/tools/well.png',               gem: 12,    fx: { drain: .25 }, perk: 'Air awet +25%' },
-    { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.png',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' },
-    { id: 'pest',    name: 'Anti Serangga',  img: 'src/assets/images/tools/pesticide_red.png',      price: 650, fx: { tough: 1 },  perk: 'Pohon tahan kering 5 menit (biasa 3)' },
-    { id: 'scare',   name: 'Orang-orangan',  img: 'src/assets/images/tools/scarecrow.png',          price: 1000, fx: { yield: 1 }, perk: 'Hasil panen +1 apel', pos: [800, 1325, 120] },
+    { id: 'can',     name: 'Penyiram Air', img: 'src/assets/images/tools/watering_can_flower.webp', price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
+    { id: 'pruners', name: 'Gunting Kebun', img: 'src/assets/images/tools/pruners.webp',           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
+    { id: 'basket',  name: 'Keranjang Panen', img: 'src/assets/images/tools/basket.webp',            price: 800, fx: { earn: .15 }, perk: 'Koin panen +15%' },
+    { id: 'gloves',  name: 'Sarung Tangan',  img: 'src/assets/images/tools/gloves.webp',             price: 700, fx: { xp: .2 },    perk: 'XP panen +20%' },
+    { id: 'hat',     name: 'Topi Jerami',    img: 'src/assets/images/tools/straw_hat.webp',          price: 450, fx: { tap: 1000 }, perk: 'Tap pulih 1 detik lebih cepat' },
+    { id: 'boots',   name: 'Sepatu Boots',   img: 'src/assets/images/tools/boots.webp',              price: 900, fx: { drain: .1 }, perk: 'Air awet +10%' },
+    { id: 'well',    name: 'Sumur Batu',     img: 'src/assets/images/tools/well.webp',               gem: 12,    fx: { drain: .25 }, perk: 'Air awet +25%' },
+    { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.webp',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' },
+    { id: 'pest',    name: 'Anti Serangga',  img: 'src/assets/images/tools/pesticide_red.webp',      price: 650, fx: { tough: 1 },  perk: 'Pohon tahan kering 5 menit (biasa 3)' },
+    { id: 'scare',   name: 'Orang-orangan',  img: 'src/assets/images/tools/scarecrow.webp',          price: 1000, fx: { yield: 1 }, perk: 'Hasil panen +1 apel', pos: [800, 1325, 120] },
     // hiasan: tampil di Home setelah dibeli (pos = kiri, atas, lebar dalam satuan --u)
-    { id: 'fence',   name: 'Pagar Kayu',     img: 'src/assets/images/tools/fence.png',              price: 500, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [225, 1190, 130] },
-    { id: 'barrow',  name: 'Gerobak Merah',  img: 'src/assets/images/tools/wheelbarrow.png',        price: 700, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [575, 1160, 150] },
-    { id: 'sign',    name: 'Papan Petunjuk', img: 'src/assets/images/tools/sign_leaf.png',          price: 300, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [115, 1145, 100] },
-    { id: 'tbox',    name: 'Kotak Alat',     img: 'src/assets/images/tools/toolbox.png',            price: 600, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [770, 1215, 125] },
-    { id: 'barrel',  name: 'Tong Kayu',      img: 'src/assets/images/tools/barrel.png',             price: 400, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [825, 985, 85] }
+    { id: 'fence',   name: 'Pagar Kayu',     img: 'src/assets/images/tools/fence.webp',              price: 500, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [225, 1190, 130] },
+    { id: 'barrow',  name: 'Gerobak Merah',  img: 'src/assets/images/tools/wheelbarrow.webp',        price: 700, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [575, 1160, 150] },
+    { id: 'sign',    name: 'Papan Petunjuk', img: 'src/assets/images/tools/sign_leaf.webp',          price: 300, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [115, 1145, 100] },
+    { id: 'tbox',    name: 'Kotak Alat',     img: 'src/assets/images/tools/toolbox.webp',            price: 600, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [770, 1215, 125] },
+    { id: 'barrel',  name: 'Tong Kayu',      img: 'src/assets/images/tools/barrel.webp',             price: 400, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [825, 985, 85] }
   ];
   function updateDeco() {
     TOOLS.forEach(t => {
@@ -92,13 +92,13 @@
     if (vStage <= 1) {   // masih bibit: tampil di dalam pot yang dipakai
       $('bigw').style.display = 'none';
       treeImg.style.display = potEls[0].style.display = potEls[1].style.display = '';
-      treeImg.src = 'src/assets/images/stage_' + (vStage + 1) + '.png';
+      treeImg.src = 'src/assets/images/stage_' + (vStage + 1) + '.webp';
       return;
     }
     const n = HOME_MAP[vStage];
     treeImg.style.display = potEls[0].style.display = potEls[1].style.display = 'none';
     $('bigw').style.display = '';
-    bigImg.src = HOME_AS + 'home_' + n + '.png';
+    bigImg.src = HOME_AS + 'home_' + n + '.webp';
     bigImg.style.width = 'calc(' + HOME_W[n] + ' * var(--u))';
     bigImg.style.position = 'relative'; bigImg.style.left = 'calc(-16 * var(--u))';   // pusatkan dasar pohon ke tengah lingkaran batu
   }
@@ -168,7 +168,7 @@
   }
 
   // ================= EFEK ALAT (siram / pupuk / skop) =================
-  const FX = { water: 'src/assets/images/tool_can.png', fert: 'src/assets/images/tools/fert_green.png', dig: 'src/assets/images/tools/trowel.png' };
+  const FX = { water: 'src/assets/images/tool_can.webp', fert: 'src/assets/images/tools/fert_green.webp', dig: 'src/assets/images/tools/trowel.webp' };
   function playTool(kind, onHit) {
     S.busy = true;
     const fx = $('pour'); fx.dataset.kind = kind; $('pourimg').src = FX[kind];
@@ -237,27 +237,27 @@
     { id: 'magic', name: 'Pot Ajaib',      gem: 25,     perk: 'Tumbuh +10% & pot berkilau',  fx: { grow: .1 },               care: { water: 1,  soil: 1,   fert: 1.5 } }
   ];
   const FERTS = [
-    { id: 'fSoil',    type: 'soil',    name: 'Pupuk Tanah',   img: 'src/assets/images/v2/ft_soil.png',    price: 120, give: 1, mult: 1.8, ms: 60000,  perk: 'Tumbuh 1,8x selama 1 menit' },
-    { id: 'fCoal',    type: 'coal',    name: 'Pupuk Arang',   img: 'src/assets/images/v2/ft_coal.png',    price: 250, give: 1, mult: 2,   ms: 90000,  perk: 'Tumbuh 2x selama 1,5 menit' },
-    { id: 'fGold',    type: 'gold',    name: 'Pupuk Emas',    img: 'src/assets/images/v2/ft_gold.png',    price: 450, give: 1, mult: 2.5, ms: 60000,  perk: 'Tumbuh 2,5x selama 1 menit' },
-    { id: 'fCrystal', type: 'crystal', name: 'Pupuk Kristal', img: 'src/assets/images/v2/ft_crystal.png', price: 600, give: 1, mult: 2,   ms: 180000, perk: 'Tumbuh 2x selama 3 menit' },
-    { id: 'fFast',    type: 'fast',    name: 'Pupuk Cepat',   img: 'src/assets/images/v2/ft_fast.png',    price: 900, give: 1, mult: 3,   ms: 60000,  perk: 'Tumbuh 3x selama 1 menit' },
-    { id: 'fTime',    type: 'time',    name: 'Pupuk Waktu',   img: 'src/assets/images/v2/ft_time.png',    price: 700, give: 1, mult: 1.5, ms: 600000, perk: 'Tumbuh 1,5x selama 10 menit' },
-    { id: 'fMagic',   type: 'magic',   name: 'Pupuk Ajaib',   img: 'src/assets/images/v2/ft_magic.png',   gem: 6,     give: 1, mult: 4,   ms: 120000, perk: 'Tumbuh 4x selama 2 menit' },
-    { id: 'fPack',    type: 'soil',    name: 'Paket Pupuk',   img: 'src/assets/images/v2/ft_pack.png',    gem: 10,    give: 1, mult: 1.8, ms: 60000,  perk: '5 Pupuk Tanah sekaligus, hemat' }
+    { id: 'fSoil',    type: 'soil',    name: 'Pupuk Tanah',   img: 'src/assets/images/v2/ft_soil.webp',    price: 120, give: 1, mult: 1.8, ms: 60000,  perk: 'Tumbuh 1,8x selama 1 menit' },
+    { id: 'fCoal',    type: 'coal',    name: 'Pupuk Arang',   img: 'src/assets/images/v2/ft_coal.webp',    price: 250, give: 1, mult: 2,   ms: 90000,  perk: 'Tumbuh 2x selama 1,5 menit' },
+    { id: 'fGold',    type: 'gold',    name: 'Pupuk Emas',    img: 'src/assets/images/v2/ft_gold.webp',    price: 450, give: 1, mult: 2.5, ms: 60000,  perk: 'Tumbuh 2,5x selama 1 menit' },
+    { id: 'fCrystal', type: 'crystal', name: 'Pupuk Kristal', img: 'src/assets/images/v2/ft_crystal.webp', price: 600, give: 1, mult: 2,   ms: 180000, perk: 'Tumbuh 2x selama 3 menit' },
+    { id: 'fFast',    type: 'fast',    name: 'Pupuk Cepat',   img: 'src/assets/images/v2/ft_fast.webp',    price: 900, give: 1, mult: 3,   ms: 60000,  perk: 'Tumbuh 3x selama 1 menit' },
+    { id: 'fTime',    type: 'time',    name: 'Pupuk Waktu',   img: 'src/assets/images/v2/ft_time.webp',    price: 700, give: 1, mult: 1.5, ms: 600000, perk: 'Tumbuh 1,5x selama 10 menit' },
+    { id: 'fMagic',   type: 'magic',   name: 'Pupuk Ajaib',   img: 'src/assets/images/v2/ft_magic.webp',   gem: 6,     give: 1, mult: 4,   ms: 120000, perk: 'Tumbuh 4x selama 2 menit' },
+    { id: 'fPack',    type: 'soil',    name: 'Paket Pupuk',   img: 'src/assets/images/v2/ft_pack.webp',    gem: 10,    give: 1, mult: 1.8, ms: 60000,  perk: '5 Pupuk Tanah sekaligus, hemat' }
   ];
   const PK = 'src/assets/images/pack/';
   S.seeds = { apel: 3 };   // stok bibit (angka contoh)
   const SEEDS = [
-    { id: 'sApel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.png', price: 50, perk: 'Panen 8 apel', active: true },
-    { name: 'Bibit Pisang',     img: PK + 'bag_banana.png' },
-    { name: 'Bibit Anggur',     img: PK + 'bag_grape.png' },
-    { name: 'Bibit Jeruk',      img: PK + 'ic_soil_bag.png' },
-    { name: 'Bibit Stroberi',   img: PK + 'bag_strawberry.png' },
-    { name: 'Bibit Mangga',     img: PK + 'ic_soil_bag.png' }
+    { id: 'sApel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.webp', price: 50, perk: 'Panen 8 apel', active: true },
+    { name: 'Bibit Pisang',     img: PK + 'bag_banana.webp' },
+    { name: 'Bibit Anggur',     img: PK + 'bag_grape.webp' },
+    { name: 'Bibit Jeruk',      img: PK + 'ic_soil_bag.webp' },
+    { name: 'Bibit Stroberi',   img: PK + 'bag_strawberry.webp' },
+    { name: 'Bibit Mangga',     img: PK + 'ic_soil_bag.webp' }
   ];
-  const aktifChip = `<span class="tagon"><img src="src/assets/images/v2/kd_sprout.png" alt=""><b>Aktif</b></span>`;
-  const seedBdg = n => n > 0 ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.png" alt=""><b>${n}</b></span>` : '';
+  const aktifChip = `<span class="tagon"><img src="src/assets/images/v2/kd_sprout.webp" alt=""><b>Aktif</b></span>`;
+  const seedBdg = n => n > 0 ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.webp" alt=""><b>${n}</b></span>` : '';
   const POTIONS = [
     { id: 'pGrow',   key: 'grow',   name: 'Ramuan Tumbuh', img: 'pt_grow',   price: 300, perk: 'Tumbuh +15% di petak terpilih' },
     { id: 'pWater',  key: 'water',  name: 'Ramuan Air',    img: 'pt_water',  price: 150, perk: 'Air petak terisi penuh' },
@@ -272,7 +272,7 @@
   function applyPot() {
     const p = POTS.find(x => x.id === S.potUse), c = CARE_ON ? p.care : { water: 1, soil: 1, fert: 1 };
     POT = Object.assign({}, p, c);
-    potImg.forEach(i => { i.src = 'src/assets/images/pot_' + POT.id + '.png'; i.dataset.pot = POT.id; });
+    potImg.forEach(i => { i.src = 'src/assets/images/pot_' + POT.id + '.webp'; i.dataset.pot = POT.id; });
     if (S.tapE > tapMax()) S.tapE = tapMax();                                   // pot lebih kecil: potong tap berlebih
     if (S.tapE < tapMax() && !S.tapNext) S.tapNext = now() + tapRegen();        // pot lebih besar: mulai isi ulang
   }
@@ -280,17 +280,17 @@
   const SH = 'src/assets/images/shop/';
   const PACKS = [
     { head: 'Penawaran' },
-    { id: 'bP1', ban: SH + 'ban_pemula.png', hero: true, name: 'Paket Pemula', rp: 29000, once: true, give: { gold: 3000, gem: 50, ferts: { soil: 5 } }, perk: '3.000 Gold, 50 Gem, 5 Pupuk Tanah (1x beli)' },
-    { id: 'bP2', ban: SH + 'ban_spesial.png', name: 'Penawaran Spesial', gem: 80, give: { gold: 8000, ferts: { soil: 5 }, potions: { grow: 3, water: 3 } }, perk: '8.000 Gold, 5 Pupuk, 6 Ramuan' },
-    { id: 'bP3', ban: SH + 'ban_diskon.png', name: 'Diskon Terbatas', gem: 99, once: true, give: { gold: 20000 }, perk: '20.000 Gold, hemat (1x beli)' },
+    { id: 'bP1', ban: SH + 'ban_pemula.webp', hero: true, name: 'Paket Pemula', rp: 29000, once: true, give: { gold: 3000, gem: 50, ferts: { soil: 5 } }, perk: '3.000 Gold, 50 Gem, 5 Pupuk Tanah (1x beli)' },
+    { id: 'bP2', ban: SH + 'ban_spesial.webp', name: 'Penawaran Spesial', gem: 80, give: { gold: 8000, ferts: { soil: 5 }, potions: { grow: 3, water: 3 } }, perk: '8.000 Gold, 5 Pupuk, 6 Ramuan' },
+    { id: 'bP3', ban: SH + 'ban_diskon.webp', name: 'Diskon Terbatas', gem: 99, once: true, give: { gold: 20000 }, perk: '20.000 Gold, hemat (1x beli)' },
     { head: 'Beli Gold' },
-    { id: 'gP1', amt: '1.000', tag: '', bonus: '', name: 'Kantong Koin', img: SH + 'gold_1.png', gem: 10,  give: { gold: 1000 },  perk: '1.000 Gold' },
-    { id: 'gP2', amt: '6.000', tag: 'Populer', bonus: '+20% lebih banyak', name: 'Tumpukan Koin', img: SH + 'gold_2.png', gem: 50,  give: { gold: 6000 },  perk: '6.000 Gold, lebih hemat' },
-    { id: 'gP3', amt: '15.000', tag: 'Terbaik', bonus: '+50% lebih banyak', name: 'Gunung Koin', img: SH + 'gold_3.png', gem: 100, give: { gold: 15000 }, perk: '15.000 Gold, paling hemat' },
+    { id: 'gP1', amt: '1.000', tag: '', bonus: '', name: 'Kantong Koin', img: SH + 'gold_1.webp', gem: 10,  give: { gold: 1000 },  perk: '1.000 Gold' },
+    { id: 'gP2', amt: '6.000', tag: 'Populer', bonus: '+20% lebih banyak', name: 'Tumpukan Koin', img: SH + 'gold_2.webp', gem: 50,  give: { gold: 6000 },  perk: '6.000 Gold, lebih hemat' },
+    { id: 'gP3', amt: '15.000', tag: 'Terbaik', bonus: '+50% lebih banyak', name: 'Gunung Koin', img: SH + 'gold_3.webp', gem: 100, give: { gold: 15000 }, perk: '15.000 Gold, paling hemat' },
     { head: 'Beli Gem' },
-    { id: 'mP1', amt: '60', tag: '', bonus: '', name: 'Segenggam Gem', img: SH + 'gem_1.png', rp: 15000,  give: { gem: 60 },  perk: '60 Gem' },
-    { id: 'mP2', amt: '330', tag: 'Populer', bonus: 'Bonus 10%', name: 'Kantong Gem',   img: SH + 'gem_2.png', rp: 79000,  give: { gem: 330 }, perk: '330 Gem, bonus 10%' },
-    { id: 'mP3', amt: '700', tag: 'Terbaik', bonus: 'Bonus 17%', name: 'Peti Gem',      img: SH + 'gem_3.png', rp: 159000, give: { gem: 700 }, perk: '700 Gem, bonus 17%' }
+    { id: 'mP1', amt: '60', tag: '', bonus: '', name: 'Segenggam Gem', img: SH + 'gem_1.webp', rp: 15000,  give: { gem: 60 },  perk: '60 Gem' },
+    { id: 'mP2', amt: '330', tag: 'Populer', bonus: 'Bonus 10%', name: 'Kantong Gem',   img: SH + 'gem_2.webp', rp: 79000,  give: { gem: 330 }, perk: '330 Gem, bonus 10%' },
+    { id: 'mP3', amt: '700', tag: 'Terbaik', bonus: 'Bonus 17%', name: 'Peti Gem',      img: SH + 'gem_3.webp', rp: 159000, give: { gem: 700 }, perk: '700 Gem, bonus 17%' }
   ];
   S.packBought = {};
   const rpFmt = n => 'Rp ' + n.toLocaleString('id-ID');
@@ -321,7 +321,7 @@
     const used = kind === 'pot' && S.potUse === it.id, has = kind === 'pot' && S.potsOwned[it.id];
     const buy = `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
     const btn = own ? '<button class="sbuy used" disabled>Dimiliki</button>' : used ? '<button class="sbuy used" disabled>Dipakai</button>' : has ? `<button class="sbuy own" data-use="${it.id}">Pakai</button>` : buy;
-    const src = kind === 'pot' ? 'src/assets/images/pot_' + it.id + '.png' : kind === 'potion' ? V2 + it.img + '.png' : it.img;
+    const src = kind === 'pot' ? 'src/assets/images/pot_' + it.id + '.webp' : kind === 'potion' ? V2 + it.img + '.webp' : it.img;
     const cnt = kind === 'fert' ? S.ferts[it.type] : kind === 'potion' ? S.potions[it.key] : kind === 'seed' ? S.seeds[it.key] : 0;
     return `<div class="scard">${own || used ? aktifChip : ''}<div class="im"><img src="${src}" alt="">${seedBdg(cnt)}</div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
   }
@@ -346,7 +346,7 @@
     g.innerHTML = h; g.scrollTop = 0;
     const F = $('shopFeat'); F.hidden = shopTab !== 'pupuk';
     if (!F.hidden) g.insertBefore(F, g.firstChild);
-    F.innerHTML = `<img class="fr" src="${SH}ribbon_pilihan.png" alt=""><b class="ft">Item Pilihan</b><span class="fb"><img src="${SH}ribbon_terbatas.png" alt=""><b>Terbatas!</b></span><img class="fi" src="${SH}bundle.png" alt=""><div class="fchips"><div class="fc"><img src="${V2}ft_soil.png" alt=""><b>x5</b></div><div class="fc"><img src="${V2}ft_crystal.png" alt=""><b>x5</b></div><div class="fc"><img src="${V2}pt_water.png" alt=""><b>x3</b></div></div><div class="fbar"><h4>${FEAT.name}</h4><button class="fbuy ${canPay(FEAT) ? '' : 'poor'}" data-buy="${FEAT.id}"><i class="gemi"></i>${fmt(FEAT.gem)}</button>`;
+    F.innerHTML = `<img class="fr" src="${SH}ribbon_pilihan.webp" alt=""><b class="ft">Item Pilihan</b><span class="fb"><img src="${SH}ribbon_terbatas.webp" alt=""><b>Terbatas!</b></span><img class="fi" src="${SH}bundle.webp" alt=""><div class="fchips"><div class="fc"><img src="${V2}ft_soil.webp" alt=""><b>x5</b></div><div class="fc"><img src="${V2}ft_crystal.webp" alt=""><b>x5</b></div><div class="fc"><img src="${V2}pt_water.webp" alt=""><b>x3</b></div></div><div class="fbar"><h4>${FEAT.name}</h4><button class="fbuy ${canPay(FEAT) ? '' : 'poor'}" data-buy="${FEAT.id}"><i class="gemi"></i>${fmt(FEAT.gem)}</button>`;
   }
   function openShop() { $('shop').hidden = false; renderShop(); }
   function closeShop() { $('shop').hidden = true; $('modal').hidden = true; }
@@ -358,10 +358,10 @@
   const IV = 'src/assets/images/inv/';
   // hadiah & kantong (angka contoh): paket hadiah, kantong Gold/Gem
   const GIFTS = [
-    { id: 'gDaily',  cat: 'paket',   name: 'Hadiah Harian',  img: 'src/assets/images/v2/tg_gift.png', give: { gold: 300, ferts: { soil: 1 } },                  perk: 'Hadiah login harian' },
-    { id: 'gQuest',  cat: 'paket',   name: 'Hadiah Misi',    img: 'src/assets/images/v2/tg_gift.png', give: { gold: 500, potions: { water: 1 } },               perk: 'Hadiah menyelesaikan misi' },
-    { id: 'gPetani', cat: 'paket',   name: 'Paket Petani',   img: 'src/assets/images/v2/ft_pack.png', give: { ferts: { soil: 5, crystal: 5 }, potions: { water: 3 } }, perk: 'Paket pupuk & ramuan' },
-    { id: 'gSpec',   cat: 'spesial', name: 'Peti Spesial', img: SH + 'ic_spesial.png', give: { gem: 20, ferts: { magic: 1 } },              perk: 'Hadiah event spesial' }
+    { id: 'gDaily',  cat: 'paket',   name: 'Hadiah Harian',  img: 'src/assets/images/v2/tg_gift.webp', give: { gold: 300, ferts: { soil: 1 } },                  perk: 'Hadiah login harian' },
+    { id: 'gQuest',  cat: 'paket',   name: 'Hadiah Misi',    img: 'src/assets/images/v2/tg_gift.webp', give: { gold: 500, potions: { water: 1 } },               perk: 'Hadiah menyelesaikan misi' },
+    { id: 'gPetani', cat: 'paket',   name: 'Paket Petani',   img: 'src/assets/images/v2/ft_pack.webp', give: { ferts: { soil: 5, crystal: 5 }, potions: { water: 3 } }, perk: 'Paket pupuk & ramuan' },
+    { id: 'gSpec',   cat: 'spesial', name: 'Peti Spesial', img: SH + 'ic_spesial.webp', give: { gem: 20, ferts: { magic: 1 } },              perk: 'Hadiah event spesial' }
   ];
   S.gifts = { gDaily: 1, gQuest: 2, gPetani: 1, gSpec: 1 };
   // hasil panen masuk Inventori sebagai batch bertanggal; buah membusuk seiring waktu
@@ -401,7 +401,7 @@
       POTIONS.filter(x => !x.gem).forEach(pot);
       SEEDS.filter(x => x.active).forEach(it => { const n = S.seeds[it.key] || 0; if (n > 0) L.push({ k: 'seed', it, n, key: it.id }); });
     }
-    if (tab === 'buah') { rotCheck(); DEX.forEach(f => { const st = fruitStat(f.id); if (st.n > 0) L.push({ k: 'fruit', it: { name: f.name, img: FR + f.id + '.png', perk: (st.wilt ? 'Layu ' + st.wilt + ' · ' : '') + 'Busuk ' + fmtLeft(st.left), sell: f.sell }, n: st.n, st, key: f.id, id: f.id }); }); }
+    if (tab === 'buah') { rotCheck(); DEX.forEach(f => { const st = fruitStat(f.id); if (st.n > 0) L.push({ k: 'fruit', it: { name: f.name, img: FR + f.id + '.webp', perk: (st.wilt ? 'Layu ' + st.wilt + ' · ' : '') + 'Busuk ' + fmtLeft(st.left), sell: f.sell }, n: st.n, st, key: f.id, id: f.id }); }); }
     if (tab === 'alat') {
       TOOLS.filter(x => S.toolsOwned[x.id]).forEach(it => L.push({ k: 'tool', it, n: 1, key: it.id }));
       POTS.filter(x => S.potsOwned[x.id]).forEach(it => L.push({ k: 'pot', it, n: 1, key: it.id }));
@@ -413,16 +413,16 @@
     GIFTS.filter(g => g.cat === tab).forEach(it => { const n = S.gifts[it.id] || 0; if (n > 0) L.push({ k: 'gift', it, n, key: it.id }); });
     return L;
   }
-  const invSrc = e => e.k === 'pot' ? 'src/assets/images/pot_' + e.it.id + '.png' : e.k === 'potion' ? V2 + e.it.img + '.png' : e.it.img;
+  const invSrc = e => e.k === 'pot' ? 'src/assets/images/pot_' + e.it.id + '.webp' : e.k === 'potion' ? V2 + e.it.img + '.webp' : e.it.img;
   const invBtn = e => e.k === 'fruit' ? 'Jual' : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? (S.potUse === e.it.id ? 'Dipakai' : 'Pakai') : e.k === 'tool' ? ALAT_ID(e.it) : 'Gunakan';
   const invDisabled = e => e.k === 'tool' || (e.k === 'pot' && S.potUse === e.it.id);
   function renderInv() {
     document.querySelectorAll('#invTabs button').forEach(b => b.classList.toggle('on', b.dataset.it === invTab));
     const L = invEntries(invTab), g = $('invGrid');
-    if (!L.length) { g.innerHTML = '<div class="iempty"><img src="' + IV + 'ic_info.png" alt=""><p>Belum ada item di sini.<br>Beli di Shop atau selesaikan misi.</p></div>'; return; }
+    if (!L.length) { g.innerHTML = '<div class="iempty"><img src="' + IV + 'ic_info.webp" alt=""><p>Belum ada item di sini.<br>Beli di Shop atau selesaikan misi.</p></div>'; return; }
     g.innerHTML = L.map(e => {
       const stk = e.k !== 'tool' && e.k !== 'pot';
-      const bdg = stk ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.png" alt=""><b>x${e.n}</b></span>` : '';
+      const bdg = stk ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.webp" alt=""><b>x${e.n}</b></span>` : '';
       const act = (e.k === 'tool' || (e.k === 'pot' && S.potUse === e.it.id)) ? aktifChip : '';
       return `<div class="scard icard" data-ik="${e.key}">${act}<div class="im"><img src="${invSrc(e)}" alt="">${bdg}</div><h4>${e.it.name}</h4><p>${e.it.perk}</p><button class="sbuy ${invDisabled(e) ? 'used' : ''}" ${invDisabled(e) ? 'disabled' : ''} data-iu="${e.key}">${invBtn(e)}</button></div>`;
     }).join('');
@@ -601,17 +601,17 @@
     const list = DEX.filter(f => kTab === 'all' || f.rar === kTab);
     $('kGrid').innerHTML = list.map(f => {
       const got = !!S.dex[f.id];
-      return `<button class="kcard ${got ? 'own' : 'lock'} ${f.id === kSel ? 'sel' : ''}" data-k="${f.id}"><b class="kn">${f.name}</b><span class="kim"><img src="${FR}${f.id}.png" alt=""></span>` +
-        (got ? '<span class="kst g">Didapat!</span>' : '<span class="kst"><img src="src/assets/images/ui_btn_lock.png" alt="">Terkunci</span>') + '</button>';
+      return `<button class="kcard ${got ? 'own' : 'lock'} ${f.id === kSel ? 'sel' : ''}" data-k="${f.id}"><b class="kn">${f.name}</b><span class="kim"><img src="${FR}${f.id}.webp" alt=""></span>` +
+        (got ? '<span class="kst g">Didapat!</span>' : '<span class="kst"><img src="src/assets/images/ui_btn_lock.webp" alt="">Terkunci</span>') + '</button>';
     }).join('');
     const f = DEX.find(x => x.id === kSel) || DEX[0], got = !!S.dex[f.id], r = RAR[f.rar];
-    $('kDetail').innerHTML = `<div class="kd-im ${got ? '' : 'lock'}"><img src="${FR}${f.id}.png" alt=""></div>
+    $('kDetail').innerHTML = `<div class="kd-im ${got ? '' : 'lock'}"><img src="${FR}${f.id}.webp" alt=""></div>
       <div class="kd-tx"><b class="gt">${got ? f.name : '???'}</b><p>${got ? f.desc : 'Tanam dan panen buah ini untuk membukanya.'}</p>
-        <span class="kd-rar"><img src="${BTN}${r.ic}.png" alt="">${r.n}</span></div>
+        <span class="kd-rar"><img src="${BTN}${r.ic}.webp" alt="">${r.n}</span></div>
       <div class="kd-info"><span>Info:</span>
-        <i><img src="src/assets/images/v2/kd_sprout.png" alt="">Pohon: ${got ? f.tree : '???'}</i>
-        <i><img src="src/assets/images/v2/ic_clock.png" alt="">Waktu Tumbuh: ${got ? timeLabel(f.grow) : '???'}</i>
-        <i><img src="src/assets/images/v2/hd_coin.png" alt="">Harga Jual: ${got ? fmt(f.sell) : '???'}</i></div>`;
+        <i><img src="src/assets/images/v2/kd_sprout.webp" alt="">Pohon: ${got ? f.tree : '???'}</i>
+        <i><img src="src/assets/images/v2/ic_clock.webp" alt="">Waktu Tumbuh: ${got ? timeLabel(f.grow) : '???'}</i>
+        <i><img src="src/assets/images/v2/hd_coin.webp" alt="">Harga Jual: ${got ? fmt(f.sell) : '???'}</i></div>`;
   }
   function openKoleksi() { closeShop(); $('koleksi').hidden = false; renderKoleksi(); $('kGrid').scrollTop = 0; }
   $('koleksiBtn').addEventListener('click', openKoleksi);
@@ -664,8 +664,8 @@
 
   function renderNodes() {
     $('pnodes').innerHTML = WORLDS.map(w => `<button class="pnode ${wState[w.n].open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / 887 * 100).toFixed(2)}%;top:${(w.y / 1774 * 100).toFixed(2)}%">` +
-      (wState[w.n].open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.png" alt=""></span>' : `<img class="lk" src="src/assets/images/pack/map_lock.png" alt="">`) +
-      `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.png" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span></button>`).join('');
+      (wState[w.n].open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""></span>' : `<img class="lk" src="src/assets/images/pack/map_lock.webp" alt="">`) +
+      `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.webp" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span></button>`).join('');
   }
   renderNodes();
 
@@ -674,26 +674,26 @@
     const W = 430, sy = .888;                              // lebar potongan (satuan peta) & rasio regang vertikal peta
     const px = (.5 - w.cx / W) / (1 - 887 / W) * 100;
     const py = (ar / 2 - (w.cy + 28) * sy / W) / (ar - 1774 * sy / W) * 100;
-    return `background-image:url(src/assets/images/v2/bg_peta.jpg);background-size:${(887 / W * 100).toFixed(1)}% ${(1774 * sy / (W * ar) * 100).toFixed(1)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%`;
+    return `background-image:url(src/assets/images/v2/bg_peta.webp);background-size:${(887 / W * 100).toFixed(1)}% ${(1774 * sy / (W * ar) * 100).toFixed(1)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%`;
   };
   const CHECK = '<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
   let curW = null;
   const showK = (id, on) => { $(id).hidden = !on; };
   function openDetail(w) {
     curW = w; const open = wState[w.n].open, rq = reqOf(w);
-    let h = `<div class="kthumb ${open ? '' : 'lk'}" style="${thumbStyle(w, open ? .66 : .6)}">${open ? '' : `<img class="klock" src="${KIT}lock.png" alt="">`}</div>
+    let h = `<div class="kthumb ${open ? '' : 'lk'}" style="${thumbStyle(w, open ? .66 : .6)}">${open ? '' : `<img class="klock" src="${KIT}lock.webp" alt="">`}</div>
       <div class="kname"><b>${w.n}</b></div><div class="kdesc">${w.d}</div>`;
     if (open) h += `<div class="kstat">${CHECK}<b>Terbuka</b></div><button class="kbtn" data-act="enter"><b>Masuk</b></button>`;
     else h += `<div class="kreq"><h5>Syarat Membuka:</h5>
-      <div class="kr2"><img src="${KIT}star.png" alt=""><span>Level ${w.lv}</span><em class="${rq.lvOk ? 'ok' : 'no'}">(${S.lv} / ${w.lv})</em></div>
-      <div class="kr2"><img src="${KIT}island.png" alt=""><span>Kunjungi<br>Area ${w.prev}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
+      <div class="kr2"><img src="${KIT}star.webp" alt=""><span>Level ${w.lv}</span><em class="${rq.lvOk ? 'ok' : 'no'}">(${S.lv} / ${w.lv})</em></div>
+      <div class="kr2"><img src="${KIT}island.webp" alt=""><span>Kunjungi<br>Area ${w.prev}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
       <button class="kbtn ${rq.all ? 'y' : 'n'}" data-act="unlock"><b>Buka</b></button>`;
     $('kdBody').innerHTML = h; showK('kovDetail', true);
   }
   function openConfirm(kind) {
     const w = curW, enter = kind === 'enter'; $('kcKind').value = kind;
     $('kcTitle').innerHTML = enter ? 'Konfirmasi<br>Perjalanan' : 'Konfirmasi Buka Area'; $('kcTitle').classList.toggle('two', enter);
-    $('kcBody').innerHTML = `<div class="kcrow"><img src="${KIT}${enter ? 'signpost' : 'lock'}.png" alt=""><p>${enter ? 'Pergi ke lokasi<br>' + w.n + '?' : 'Buka area<br>' + w.n + '<br>sekarang?'}</p></div>
+    $('kcBody').innerHTML = `<div class="kcrow"><img src="${KIT}${enter ? 'signpost' : 'lock'}.webp" alt=""><p>${enter ? 'Pergi ke lokasi<br>' + w.n + '?' : 'Buka area<br>' + w.n + '<br>sekarang?'}</p></div>
       <div class="kbtns"><button class="kbtn r" data-act="cancel"><b>Batal</b></button>
       <button class="kbtn ${enter ? '' : 'y'}" data-act="go"><b>${enter ? 'Masuk' : 'Buka'}</b></button></div>`;
     showK('kovConfirm', true);
@@ -730,7 +730,7 @@
   const AS = 'src/assets/images/apple_stages/';   // sprite baru: '@nama' = folder apple_stages
   const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
                fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
-  const spSrc = n => n[0] === '@' ? AS + n.slice(1) + '.png' : V2 + n + '.png';
+  const spSrc = n => n[0] === '@' ? AS + n.slice(1) + '.webp' : V2 + n + '.webp';
   
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
@@ -742,9 +742,9 @@
   PL.forEach((p, i) => {
     const el = document.createElement('div');
     el.className = 'plot ' + (i < 3 ? 'r1' : 'r2'); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
-    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="src/assets/images/soil/seeds.png" alt=""><div class="ptime"></div>' +
-      '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.png" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.png" alt=""></div></div>' +
-      '<img class="pplus" src="' + V2 + 'rw_plus.png" alt="Tanam">';
+    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="src/assets/images/soil/seeds.webp" alt=""><div class="ptime"></div>' +
+      '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.webp" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.webp" alt=""></div></div>' +
+      '<img class="pplus" src="' + V2 + 'rw_plus.webp" alt="Tanam">';
     plotsEl.appendChild(el); plotEls.push(el);
     el.addEventListener('click', e => onPlot(i, e));
   });
@@ -768,13 +768,13 @@
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted); el.classList.toggle('prepping', prepping(p)); el.dataset.prep = prepping(p) ? p.prep : 0;
       const inPot = s === 'seed' || s === 'sprout';
       el.classList.toggle('inpot', inPot);
-      if (inPot) el.querySelectorAll('.ppot').forEach(q => setSrc(q, 'src/assets/images/pot_' + S.potUse + '.png'));
+      if (inPot) el.querySelectorAll('.ppot').forEach(q => setSrc(q, 'src/assets/images/pot_' + S.potUse + '.webp'));
       if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + (inPot ? SP[s][1] * .72 : SP[s][1]) + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
       let b = null;
       if (prepping(p)) b = PREP[p.prep].b;
       else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : tier(p.moist) !== 'ok' ? 'water' : (p.grow < 90 && now() >= p.nextFert && now() >= p.fertEnd && S.fertStock > 0) ? 'bag' : null;
       bub.hidden = !b;
-      if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.png'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? 'src/assets/images/soil/shovel.png' : V2 + BUB[b][1] + '.png'); }
+      if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? 'src/assets/images/soil/shovel.webp' : V2 + BUB[b][1] + '.webp'); }
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
       el.querySelector('.pfc').style.width = Math.max(6, Math.min(100, p.grow)) + '%';
     });
@@ -837,9 +837,9 @@
   }
 
   // ---- pilih bibit ----
-  const SEEDS2 = [{ id: 'apel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.png', price: 50, perk: 'Panen 8 apel' },
-    { name: 'Bibit Anggur', img: PK + 'bag_grape.png' }, { name: 'Bibit Stroberi', img: PK + 'bag_strawberry.png' }, { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.png' },
-    { name: 'Bibit Semangka', img: PK + 'ic_soil_bag.png' }, { name: 'Bibit Wortel', img: PK + 'ic_soil_bag.png' }];
+  const SEEDS2 = [{ id: 'apel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.webp', price: 50, perk: 'Panen 8 apel' },
+    { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Stroberi', img: PK + 'bag_strawberry.webp' }, { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.webp' },
+    { name: 'Bibit Semangka', img: PK + 'ic_soil_bag.webp' }, { name: 'Bibit Wortel', img: PK + 'ic_soil_bag.webp' }];
   let pickIdx = -1;
   function renderPick() {
     $('spGrid').innerHTML = SEEDS2.map(it => {
@@ -956,11 +956,11 @@
   });
   // ---- ramuan: dipakai ke petak terpilih ----
   function renderPots() {
-    let h = `<div class="scard"><div class="im"><img src="${V2}rw_i_potion.png" alt=""></div><h4>Percepat</h4><p>Tumbuh +25% di petak terpilih</p>
+    let h = `<div class="scard"><div class="im"><img src="${V2}rw_i_potion.webp" alt=""></div><h4>Percepat</h4><p>Tumbuh +25% di petak terpilih</p>
       <button class="sbuy ${S.gem >= 5 ? '' : 'poor'}" data-fast="1"><i class="gemi"></i>5</button></div>`;
     POTIONS.forEach(it => {
       const n = S.potions[it.key];
-      h += `<div class="scard ${n ? '' : 'locked'}"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt="">${seedBdg(n)}</div><h4>${it.name}</h4><p>${it.perk}</p>
+      h += `<div class="scard ${n ? '' : 'locked'}"><div class="im"><img class="pt" src="${V2}${it.img}.webp" alt="">${seedBdg(n)}</div><h4>${it.name}</h4><p>${it.perk}</p>
         <button class="sbuy ${n ? 'own' : 'poor'}" data-use-pt="${it.key}" ${n ? '' : 'disabled'}>${n ? 'Pakai' : 'Habis'}</button></div>`;
     });
     $('ptGrid').innerHTML = h;

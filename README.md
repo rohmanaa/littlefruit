@@ -70,5 +70,5 @@ Calon komponen Vue: `components/care/PlotGrid`, `PlotInfoPanel`, `ActionButtons`
 ## Loading & routing
 
 - Layar loading (`#loader` di `index.html`, logika di `src/preload.js`) memuat semua gambar dari `src/manifest.json` sebelum game tampil.
-- Setelah menambah/mengganti gambar di `src/assets`, jalankan: `node scripts/gen-manifest.mjs`, lalu commit `src/manifest.json`.
+- Semua gambar memakai format WebP. Setelah menambah/mengganti gambar di `src/assets`, jalankan: `node scripts/gen-manifest.mjs`, lalu commit `src/manifest.json`.
 - Navigasi tab memakai routing hash (`#/home`, `#/peta`, `#/rawat`, `#/inventori`, `#/shop`): tombol Back bekerja dan refresh tetap di tab yang sama.
