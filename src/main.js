@@ -343,7 +343,7 @@
   }
   function openShop() { $('shop').hidden = false; renderShop(); }
   function closeShop() { $('shop').hidden = true; $('modal').hidden = true; }
-  $('shopClose').addEventListener('click', () => showTab('Home'));
+  
   $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { shopTab = b.dataset.st; renderShop(); } });
 
   let pending = null;

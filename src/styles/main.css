@@ -846,3 +846,7 @@
 #koleksi .shop-tabs button { height:calc(88*var(--u)); }
 #shop .pgrid, #shop .sban.hero { grid-column:1 / -1; }
 #shop .shop-tabs button { font-size:calc(26*var(--u)); }
+#shop { top:calc(250*var(--u) + var(--st)); }
+#shop .sh-bld { bottom:calc(100% - 40*var(--u)); }
+#shop .shop-panel { padding-top:calc(30*var(--u)); }
+#shop .shop-tabs { flex:none; }
