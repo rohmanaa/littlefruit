@@ -1203,3 +1203,8 @@
   #quest .shop-panel { gap:calc(12*var(--u)); }
   #quest .shop-head, #quest .shop-tabs { flex:none; }
   #qTabs button { height:auto; }
+
+/* Quest: tombol Pergi / Klaim / Selesai pakai sprite pill */
+.qbtn, .qbtn.go, .qbtn.claim, .qbtn.done { border:0; box-shadow:none; height:8cqw; min-width:19cqw; padding:0 2cqw .5cqw; display:grid; place-items:center; background:url("../assets/images/btn/pill_b.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.3)); }
+.qbtn.claim { background-image:url("../assets/images/btn/pill_g.webp"); }
+.qbtn.done { background-image:url("../assets/images/btn/pill_cream.webp"); color:#8a6a45; -webkit-text-stroke:0; filter:none; }
