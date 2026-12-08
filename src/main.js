@@ -328,14 +328,14 @@
       const btn = done ? '<button class="sbuy used" disabled>Dimiliki</button>' : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
       if (it.ban) h += `<div class="sban hero${done ? ' done' : ''}"><img src="${it.ban}" alt="${it.name}"><p>${it.perk}</p>${btn.replace('class="sbuy', 'class="sbuy sbp')}</div>`;
     });
-    if (shopTab === 'koin' || shopTab === 'gem') {
-      h += '<div class="pgrid">';
-      PACKS.filter(it => it.id && it.id[0] === (shopTab === 'koin' ? 'g' : 'm')).forEach(it => {
+    if (shopTab === 'koin') [['g', 'Beli Gold'], ['m', 'Beli Gem']].forEach(([pre, head]) => {
+      h += `<div class="shead">${head}</div><div class="pgrid">`;
+      PACKS.filter(it => it.id && it.id[0] === pre).forEach(it => {
         const ic = it.give.gem ? '<i class="gemi"></i>' : '<i class="coin"></i>';
         h += `<div class="pcard">${it.tag ? `<span class="ptag ${it.tag === 'Terbaik' ? 'best' : ''}">${it.tag}</span>` : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${ic}${it.amt}</h4><p>${it.bonus || '&nbsp;'}</p><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
       });
       h += '</div>';
-    }
+    });
     g.innerHTML = h; g.scrollTop = 0;
     const F = $('shopFeat'); F.hidden = shopTab !== 'item';
     if (!F.hidden) g.insertBefore(F, g.firstChild);
