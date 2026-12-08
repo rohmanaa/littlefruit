@@ -487,7 +487,6 @@
   $('invTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { invTab = b.dataset.it; renderInv(); } });
   $('invGrid').addEventListener('click', e => { const c = e.target.closest('.icard'); if (c) openInvDetail(c.dataset.ik); });
   $('idClose').addEventListener('click', () => { $('invDetail').hidden = true; invSel = null; });
-  $('invDetail').addEventListener('click', e => { if (e.target === $('invDetail')) { $('invDetail').hidden = true; invSel = null; } });
   $('iqMinus').addEventListener('click', () => { if (invQty > 1) { invQty--; refreshInvQty(); } });
   $('iqPlus').addEventListener('click', () => { if (invSel && invQty < invSel.n) { invQty++; refreshInvQty(); } });
   $('iqMax').addEventListener('click', () => { if (invSel) { invQty = invSel.n; refreshInvQty(); } });
@@ -812,12 +811,12 @@
   function dDetail(r, note) {
     const keys = Object.keys(r), one = keys.length === 1;
     dPop('Detail Hadiah', `<div class="ditems">${keys.map(k => `<div class="ditem"><img src="${DIT[k].img}" alt="">${one ? '' : '<b>×' + fmt(r[k]) + '</b>'}</div>`).join('')}</div>
-      <h4>${one ? DIT[keys[0]].n + ' ×' + fmt(r[keys[0]]) : note}</h4><p>${one ? DIT[keys[0]].d : dText(r)}</p><button class="dbtn" data-d="close">OK</button>`);
+      <h4>${one ? DIT[keys[0]].n + ' ×' + fmt(r[keys[0]]) : note}</h4><p>${one ? DIT[keys[0]].d : dText(r)}</p><button class="ubtn" data-d="close">OK</button>`);
   }
   function dAsk() {
     if (dClaimed()) { renderDaily(); return; }
     dPop('Klaim Hadiah?', `<img class="dbig" src="${DI}v2/tg_gift.webp" alt=""><h4>Klaim hadiah<br>Hari ke-${dFocus()} sekarang?</h4>
-      <div class="dbtns"><button class="dbtn b" data-d="close">Batal</button><button class="dbtn" data-d="claim">Klaim</button></div>`);
+      <div class="ubtns"><button class="ubtn b" data-d="close">Batal</button><button class="ubtn" data-d="claim">Klaim</button></div>`);
   }
   function dClaim() {
     if (dClaimed()) { dPopClose(); renderDaily(); return; }
@@ -826,7 +825,7 @@
     try { localStorage.setItem(DKEY, JSON.stringify(D)); } catch (e) {}
     dGive(r); if (m) dGive(m);
     render(); renderDaily();
-    dPop('Kamu Mendapatkan!', dItems(r) + (m ? `<h4>Bonus ${day} hari berturut-turut!</h4>` + dItems(m, true) : '') + '<button class="dbtn" data-d="close">OK</button>');
+    dPop('Kamu Mendapatkan!', dItems(r) + (m ? `<h4>Bonus ${day} hari berturut-turut!</h4>` + dItems(m, true) : '') + '<button class="ubtn" data-d="close">OK</button>');
   }
   function dUpdate() {
     $('dailyBadge').style.display = dClaimed() ? 'none' : '';
@@ -841,7 +840,7 @@
   $('drMiles').addEventListener('click', e => { const b = e.target.closest('[data-mile]'); if (b) dDetail(dMile(+b.dataset.mile), 'Bonus ' + b.dataset.mile + ' hari berturut-turut'); });
   $('dPop').addEventListener('click', e => {
     const b = e.target.closest('[data-d]');
-    if (e.target === $('dPop') || (b && b.dataset.d === 'close')) dPopClose();
+    if (b && b.dataset.d === 'close') dPopClose();
     else if (b && b.dataset.d === 'claim') dClaim();
   });
 
@@ -967,30 +966,30 @@
     curW = w; const open = wState[w.n].open, rq = reqOf(w);
     let h = `<div class="kthumb ${open ? '' : 'lk'}" style="${thumbStyle(w, open ? .66 : .6)}">${open ? '' : `<img class="klock" src="${KIT}lock.webp" alt="">`}</div>
       <div class="kname"><b>${w.n}</b></div><div class="kdesc">${w.d}</div>`;
-    if (open) h += `<div class="kstat">${CHECK}<b>Terbuka</b></div><button class="kbtn" data-act="enter"><b>Masuk</b></button>`;
+    if (open) h += `<div class="kstat">${CHECK}<b>Terbuka</b></div><button class="ubtn" data-act="enter">Masuk</button>`;
     else h += `<div class="kreq"><h5>Syarat Membuka:</h5>
       <div class="kr2"><img src="${KIT}star.webp" alt=""><span>Level ${w.lv}</span><em class="${rq.lvOk ? 'ok' : 'no'}">(${S.lv} / ${w.lv})</em></div>
       <div class="kr2"><img src="${KIT}island.webp" alt=""><span>Kunjungi<br>Area ${w.prev}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
-      <button class="kbtn ${rq.all ? 'y' : 'n'}" data-act="unlock"><b>Buka</b></button>`;
+      <button class="ubtn ${rq.all ? 'o' : 'off'}" data-act="unlock">Buka</button>`;
     $('kdBody').innerHTML = h; showK('kovDetail', true);
   }
   function openConfirm(kind) {
     const w = curW, enter = kind === 'enter'; $('kcKind').value = kind;
     $('kcTitle').innerHTML = enter ? 'Konfirmasi<br>Perjalanan' : 'Konfirmasi Buka Area'; $('kcTitle').classList.toggle('two', enter);
     $('kcBody').innerHTML = `<div class="kcrow"><img src="${KIT}${enter ? 'signpost' : 'lock'}.webp" alt=""><p>${enter ? 'Pergi ke lokasi<br>' + w.n + '?' : 'Buka area<br>' + w.n + '<br>sekarang?'}</p></div>
-      <div class="kbtns"><button class="kbtn r" data-act="cancel"><b>Batal</b></button>
-      <button class="kbtn ${enter ? '' : 'y'}" data-act="go"><b>${enter ? 'Masuk' : 'Buka'}</b></button></div>`;
+      <div class="ubtns"><button class="ubtn b" data-act="cancel">Batal</button>
+      <button class="ubtn ${enter ? '' : 'o'}" data-act="go">${enter ? 'Masuk' : 'Buka'}</button></div>`;
     showK('kovConfirm', true);
   }
   $('pnodes').addEventListener('click', e => { const b = e.target.closest('.pnode'); if (b) openDetail(ALLW.find(x => x.n === b.dataset.w)); });
   $('kovDetail').addEventListener('click', e => {
-    const a = e.target.closest('[data-act]'), act = a ? a.dataset.act : (e.target.id === 'kovDetail' ? 'close' : '');
+    const a = e.target.closest('[data-act]'), act = a ? a.dataset.act : '';
     if (act === 'close') showK('kovDetail', false);
     else if (act === 'enter') openConfirm('enter');
     else if (act === 'unlock') { if (!reqOf(curW).all) toast('Syarat pembukaan belum terpenuhi!', 'info'); else openConfirm('unlock'); }
   });
   $('kovConfirm').addEventListener('click', e => {
-    const a = e.target.closest('[data-act]'), act = a ? a.dataset.act : (e.target.id === 'kovConfirm' ? 'cancel' : '');
+    const a = e.target.closest('[data-act]'), act = a ? a.dataset.act : '';
     if (act === 'cancel') showK('kovConfirm', false);
     else if (act === 'go') {
       const w = curW; showK('kovConfirm', false); showK('kovDetail', false);
