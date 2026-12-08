@@ -73,7 +73,7 @@ html:not(.ready) body{overflow:hidden}
   <button class="a" id="tggift"><img src="src/assets/images/v2/tg_gift.webp" alt=""></button>
   <div class="a" id="timer"><img class="fill" style="position:absolute" src="src/assets/images/v2/tg_timer.webp" alt=""><b class="center gb" id="timetxt">12m</b></div>
 
-  <button class="a plate" style="top:calc(300*var(--u))" data-toast="Quest"><img class="pl" src="src/assets/images/v2/sd_plate1.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_quest.webp" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_quest.webp" style="width:calc(82*var(--u))" alt=""><img class="badge" src="src/assets/images/v2/sd_badge.webp" alt=""></button>
+  <button class="a plate" style="top:calc(300*var(--u))" id="questBtn"><img class="pl" src="src/assets/images/v2/sd_plate1.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_quest.webp" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_quest.webp" style="width:calc(82*var(--u))" alt=""><img class="badge" src="src/assets/images/v2/sd_badge.webp" alt=""><i class="qd" id="questDot" hidden></i></button>
   <button class="a plate" style="top:calc(460*var(--u))" id="daily"><img class="pl" src="src/assets/images/v2/sd_plate2.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_reward.webp" style="top:calc(28*var(--u));width:calc(86*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_reward.webp" style="width:calc(101*var(--u))" alt=""><img class="badge" id="dailyBadge" src="src/assets/images/v2/sd_badge.webp" alt=""></button>
   <button class="a plate" style="top:calc(618*var(--u))" data-toast="Achievement"><img class="pl" src="src/assets/images/v2/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_crown.webp" style="top:calc(22*var(--u));width:calc(100*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_ach.webp" style="width:calc(140*var(--u))" alt=""></button>
   <button class="a plate plate-r" id="koleksiBtn" style="top:calc(300*var(--u))"><img class="pl" src="src/assets/images/v2/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/icons/journal.webp" alt=""><span class="lb tl-k gb">Koleksi</span></button>
@@ -113,6 +113,18 @@ html:not(.ready) body{overflow:hidden}
       </div>
       <div class="kgrid" id="kGrid"></div>
       <div class="kdetail" id="kDetail"></div>
+    </div>
+  </section>
+  <section class="a" id="quest" hidden aria-label="Quest">
+    <div class="wood shop-panel">
+      <div class="shop-head"><b class="gt">Quest</b><button id="qClose" aria-label="Tutup quest"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+      <div class="shop-tabs qtabs" id="qTabs">
+        <button data-qt="harian" class="on"><img src="src/assets/images/icons/calendar.webp" alt=""><span>Harian</span><i class="qdot" hidden></i></button>
+        <button data-qt="mingguan"><img src="src/assets/images/btn/sq_cal_b.webp" alt=""><span>Mingguan</span><i class="qdot" hidden></i></button>
+        <button data-qt="utama"><img src="src/assets/images/btn/ic_star.webp" alt=""><span>Utama</span><i class="qdot" hidden></i></button>
+        <button data-qt="event"><img src="src/assets/images/btn/sq_gift_b.webp" alt=""><span>Event</span><i class="qdot" hidden></i></button>
+      </div>
+      <div class="qbody" id="qBody"></div>
     </div>
   </section>
   <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="src/assets/images/tool_can.webp" alt=""><i></i><i></i><i></i><i></i><i></i></div>

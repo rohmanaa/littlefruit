@@ -21,6 +21,10 @@
               moist: 62, soil: 70, fertEnd: 0, soilCd: 0,
               tapE: TAP_MAX, tapNext: 0, claimed: false, busy: false };
 
+  // statistik untuk Quest (dihitung sejak game dibuka)
+  const QS = { harvest: 0, water: 0, plant: 0, fert: 0, tap: 0, buy: 0, potbuy: 0, deco: 0, tclaim: 0 };
+  const qadd = (k, n = 1) => { QS[k] += n; };
+  let qUpdate = () => {};   // diisi oleh modul Quest di bawah
   // tingkat 3 kondisi untuk air & tanah
   S.ferts = { soil: 3, coal: 0, gold: 0, crystal: 0, magic: 0, fast: 0, time: 0 };
   // peralatan permanen (dibeli sekali di Toko > Alat); efek dijumlah lewat toolFx()
@@ -111,6 +115,7 @@
 
   // ================= RENDER =================
   function render() {
+    qUpdate();
     const t = now(), wl = waterLv(), sl = soilLv();
     checkView();
     $('gold').textContent = fmt(S.gold); $('gem').textContent = fmt(S.gem); $('lv').textContent = S.lv;
@@ -180,7 +185,7 @@
   // ================= PANEN =================
   function harvest(x, y) {
     const n = FRUITS[stage] + (FRUITS[stage] ? toolFx('yield') : 0) + S.pruned * pruneBonus(), earn = earnOf(n); S.pruned = 0;
-    S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n);
+    S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); qadd('harvest', n);
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
     S.grow = 0; stage = 0; S.planted = false; S.prep = 0;
     toast('Panen ' + n + ' apel! Beli bibit lagi di tab Rawat untuk menanam'); bump($('curGold'));
@@ -192,7 +197,7 @@
     if (S.grow >= 100) { harvest(e.clientX, e.clientY); levelCheck(); render(); return; }
     if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
     if (S.tapE === tapMax()) S.tapNext = now() + tapRegen();
-    S.tapE--;
+    S.tapE--; qadd('tap');
     const m = careMult(), gain = TAP * m;
     S.grow = Math.min(100, S.grow + gain); S.exp += 2;
     floatText('+' + gain.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + '%', 'xp', e.clientX - 18, e.clientY - 40);
@@ -531,7 +536,7 @@
     if (!p) return;
     const q = p.stack ? p.qty : 1;
     if (!canPay(p.it, q)) { toast('Saldo tidak cukup'); return; }
-    pay(p.it, q);
+    pay(p.it, q); qadd('buy'); if (p.kind === 'pot') qadd('potbuy'); if (p.kind === 'tool') qadd('deco');
     if (p.kind === 'fert') { S.ferts[p.it.type] += p.it.give * q; toast('+' + p.it.give * q + ' ' + p.it.name + ' masuk tas (total ' + S.ferts[p.it.type] + ')'); }
     if (p.kind === 'seed') { S.seeds[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.seeds[p.it.key] + ')'); }
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
@@ -630,9 +635,131 @@
   const ROUTE = { Home: 'home', Peta: 'peta', Rawat: 'rawat', Inventori: 'inventori', Shop: 'shop' };
   const TAB_OF = Object.fromEntries(Object.entries(ROUTE).map(([k, v]) => [v, k]));
   const routeTab = () => TAB_OF[location.hash.replace(/^#\/?/, '')] || 'Home';
+  // ================= QUEST: Harian / Mingguan / Utama / Event =================
+  // st = nama statistik (QS) atau fn = nilai dihitung dari kondisi game. go = tujuan tombol "Pergi".
+  const QI = 'src/assets/images/', QV = QI + 'v2/';
+  const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tool_can.webp', seed: QV + 'kd_sprout.webp', soil: PK + 'ic_soil_bag.webp', apple: QI + 'fruits/apple.webp',
+                shop: QV + 'nv_ic_shop.webp', pot: QI + 'pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'tg_gift.webp',
+                book: QI + 'ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'stage_5.webp', plot: QI + 'tools/trowel.webp', target: QV + 'tg_apple.webp' };
+  const QR = { gold: QV + 'hd_coin.webp', gem: QV + 'hd_gem.webp', soil: QV + 'ft_soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'pt_grow.webp', xp: QI + 'res_star.webp' };
+  const QRN = { gold: 'Gold', gem: 'Gem', soil: 'Pupuk Tanah', seed: 'Bibit Apel', potion: 'Ramuan Tumbuh', xp: 'XP' };
+  const QUESTS = {
+    harian: [
+      { id: 'd1', t: 'Panen 5 buah apa saja', ic: 'basket', st: 'harvest', goal: 5,  go: 'Rawat', rw: { gold: 100, gem: 5 } },
+      { id: 'd2', t: 'Siram tanaman 3 kali',  ic: 'can',    st: 'water',   goal: 3,  go: 'Rawat', rw: { gold: 50,  gem: 2 } },
+      { id: 'd3', t: 'Tanam 2 bibit',         ic: 'seed',   st: 'plant',   goal: 2,  go: 'Rawat', rw: { gold: 80,  seed: 1 } },
+      { id: 'd4', t: 'Gunakan pupuk 2 kali',  ic: 'soil',   st: 'fert',    goal: 2,  go: 'Rawat', rw: { gold: 80,  gem: 2 } },
+      { id: 'd5', t: 'Tap pohon di Home 20 kali', ic: 'apple', st: 'tap',  goal: 20, go: 'Home',  rw: { gold: 150, gem: 5 } }
+    ],
+    mingguan: [
+      { id: 'w1', t: 'Panen 50 buah',          ic: 'basket', st: 'harvest', goal: 50,  go: 'Rawat', rw: { gold: 300, gem: 10 } },
+      { id: 'w2', t: 'Siram tanaman 20 kali',  ic: 'can',    st: 'water',   goal: 20,  go: 'Rawat', rw: { gold: 200, gem: 5 } },
+      { id: 'w3', t: 'Gunakan pupuk 10 kali',  ic: 'soil',   st: 'fert',    goal: 10,  go: 'Rawat', rw: { gold: 250, gem: 8 } },
+      { id: 'w4', t: 'Tanam 15 bibit',         ic: 'seed',   st: 'plant',   goal: 15,  go: 'Rawat', rw: { gold: 200, gem: 5 } },
+      { id: 'w5', t: 'Belanja di Toko 3 kali', ic: 'shop',   st: 'buy',     goal: 3,   go: 'Shop',  rw: { gold: 300, gem: 10 } },
+      { id: 'w6', t: 'Tap pohon di Home 150 kali', ic: 'apple', st: 'tap',  goal: 150, go: 'Home',  rw: { gold: 300, potion: 1 } },
+      { id: 'w7', t: 'Klaim hadiah Target Panen 1 kali', ic: 'target', st: 'tclaim', goal: 1, go: 'Home', rw: { gold: 500, gem: 10 } }
+    ],
+    utama: [
+      { id: 'm1', t: 'Kebun Pertama',     d: 'Siapkan kebun pertamamu dengan menanam 3 bibit.', ic: 'plot', st: 'plant',   goal: 3, go: 'Rawat',   rw: { gold: 100, gem: 5, seed: 1 } },
+      { id: 'm2', t: 'Pohon Buah Pertama', d: 'Panen 5 buah dari pohon apa saja.',              ic: 'tree', st: 'harvest', goal: 5, go: 'Rawat',   rw: { gold: 150, gem: 5, seed: 2 } },
+      { id: 'm3', t: 'Perluas Kebun',      d: 'Isi 5 petak kebun dengan tanaman sekaligus.',    ic: 'fence', fn: () => PL.filter(x => x.planted).length, goal: 5, go: 'Rawat', rw: { gold: 200, gem: 10, soil: 2 } },
+      { id: 'm4', t: 'Kolektor Pemula',    d: 'Lengkapi 10 jenis buah di Koleksi.',             ic: 'book', fn: () => dexOwned(), goal: 10, go: 'Koleksi', rw: { gold: 300, gem: 10, potion: 1 } },
+      { id: 'm5', t: 'Pot Baru',           d: 'Beli 1 pot baru di Toko.',                       ic: 'pot',  st: 'potbuy',  goal: 1, go: 'Shop',    rw: { gold: 200, gem: 5 } },
+      { id: 'm6', t: 'Dekorator Kebun',    d: 'Beli 1 alat atau dekorasi di Toko.',             ic: 'deco', st: 'deco',    goal: 1, go: 'Shop',    rw: { gold: 250, gem: 8 } }
+    ],
+    event: [
+      { id: 'e1', t: 'Panen 20 buah Apel',      ic: 'apple',  st: 'harvest', goal: 20, go: 'Rawat', rw: { gold: 300, gem: 10 } },
+      { id: 'e2', t: 'Tap pohon di Home 50 kali', ic: 'tree', st: 'tap',     goal: 50, go: 'Home',  rw: { gold: 200, seed: 3 } },
+      { id: 'e3', t: 'Tanam 10 bibit',          ic: 'seed',   st: 'plant',   goal: 10, go: 'Rawat', rw: { gold: 250, potion: 2 } },
+      { id: 'e4', t: 'Siram tanaman 15 kali',   ic: 'can',    st: 'water',   goal: 15, go: 'Rawat', rw: { gold: 150, seed: 3 } },
+      { id: 'e5', t: 'Gunakan pupuk 5 kali',    ic: 'soil',   st: 'fert',    goal: 5,  go: 'Rawat', rw: { gold: 200, gem: 5 } }
+    ]
+  };
+  // hadiah besar (kotak terakhir) saat semua quest di tab sudah diklaim
+  const QBONUS = { harian: { gem: 20, gold: 300 }, mingguan: { gem: 50, gold: 1000, soil: 2 }, event: { gem: 80, potion: 2, gold: 800 } };
+  const QHEAD = { harian: { ic: 'cal', n: 'Harian' }, mingguan: { ic: 'cal7', n: 'Mingguan' }, event: { ic: 'basket', n: 'Event' } };
+  S.qDone = {}; S.qBonus = {}; S.eventEnd = now() + (5 * 24 + 12) * 3600e3;
+  let qTab = 'harian';
+
+  const qVal = q => Math.min(q.goal, q.fn ? q.fn() : QS[q.st]);
+  const qState = q => S.qDone[q.id] ? 'done' : qVal(q) >= q.goal ? 'claim' : 'go';
+  const qCount = k => QUESTS[k].filter(q => S.qDone[q.id]).length;
+  const qBonusReady = k => k !== 'utama' && qCount(k) === QUESTS[k].length && !S.qBonus[k];
+  const qClaimable = k => QUESTS[k].filter(q => qState(q) === 'claim').length + (qBonusReady(k) ? 1 : 0);
+  const rwHtml = (rw, cls = '') => Object.keys(rw).map(k => `<span class="qri ${cls}"><img src="${QR[k]}" alt=""><b>${fmt(rw[k])}</b></span>`).join('');
+  function giveRw(rw) {
+    if (rw.gold) S.gold += rw.gold;
+    if (rw.gem) S.gem += rw.gem;
+    if (rw.soil) S.ferts.soil += rw.soil;
+    if (rw.seed) S.seeds.apel += rw.seed;
+    if (rw.potion) S.potions.grow += rw.potion;
+    if (rw.xp) { S.exp += rw.xp; levelCheck(); }
+    return Object.keys(rw).map(k => '+' + fmt(rw[k]) + ' ' + QRN[k]).join(', ');
+  }
+  const evLeft = () => { const m = Math.max(0, S.eventEnd - now()), d = Math.floor(m / 864e5), h = Math.floor(m % 864e5 / 36e5); return d + ' Hari ' + h + ' Jam'; };
+
+  function renderQuest() {
+    document.querySelectorAll('#qTabs button').forEach(b => {
+      b.classList.toggle('on', b.dataset.qt === qTab);
+      b.querySelector('.qdot').hidden = !qClaimable(b.dataset.qt);
+    });
+    const list = QUESTS[qTab]; let h = '';
+    if (qTab === 'utama') h += `<img class="qban" src="${QI}shop/q_utama.webp" alt="Kisah Utama Fruvia">`;
+    if (qTab === 'event') h += `<div class="qbanw"><img class="qban" src="${QI}shop/q_event.webp" alt="Festival Buah"><div class="qtime"><img src="${QV}ic_clock.webp" alt=""><span>Sisa Waktu<b id="qTimer">${evLeft()}</b></span></div></div>`;
+    if (qTab !== 'utama') {
+      const n = qCount(qTab), tot = list.length, hd = QHEAD[qTab], ready = qBonusReady(qTab);
+      let gifts = '';
+      for (let i = 0; i < 5; i++) {
+        const need = Math.ceil(tot * (i + 1) / 5), got = n >= need, last = i === 4;
+        gifts += `<span class="qg ${got ? 'got' : ''} ${last && ready ? 'ready' : ''} ${last && S.qBonus[qTab] ? 'open' : ''}" ${last ? 'data-bonus="' + qTab + '"' : ''}><img src="${QV}tg_gift.webp" alt="">${got && !(last && ready) ? '<i class="ck"></i>' : ''}</span>`;
+      }
+      h += `<div class="qprog"><img class="qpi" src="${QIC[hd.ic]}" alt=""><div class="qpt"><span>Progres ${hd.n}</span><b>${n} / ${tot}</b></div>
+        <div class="qpb"><div class="qpbar"><i style="width:${n / tot * 100}%"></i></div><div class="qgifts">${gifts}</div></div></div>`;
+    }
+    const ord = { claim: 0, go: 1, done: 2 };
+    list.map((q, i) => [q, i]).sort((a, b) => ord[qState(a[0])] - ord[qState(b[0])] || a[1] - b[1]).forEach(([q]) => {
+      const st = qState(q), v = qVal(q), main = qTab === 'utama';
+      const btn = st === 'claim' ? `<button class="qbtn claim" data-claim="${q.id}">Klaim<i class="rd"></i></button>`
+        : st === 'done' ? '<button class="qbtn done" disabled>Selesai</button>' : `<button class="qbtn go" data-go="${q.go}">${q.go === 'Rawat' || q.go === 'Home' || q.go === 'Shop' || q.go === 'Koleksi' ? 'Pergi' : 'Pergi'}</button>`;
+      h += `<div class="qrow ${main ? 'main' : ''} ${st}"><img class="qi" src="${QIC[q.ic]}" alt="">
+        <div class="qm"><b>${q.t}</b>${q.d ? '<p>' + q.d + '</p>' : ''}${main ? '' : `<div class="qbar"><i style="width:${v / q.goal * 100}%"></i><span>${v} / ${q.goal}</span></div>`}</div>
+        <div class="qrw">${main ? '<small>Hadiah:</small>' : ''}<div>${rwHtml(q.rw)}</div></div>
+        ${main ? `<div class="qbar"><i style="width:${v / q.goal * 100}%"></i><span>${v} / ${q.goal}</span></div>` : ''}${btn}</div>`;
+    });
+    const b = $('qBody'), keep = b.scrollTop; b.innerHTML = h; b.scrollTop = keep;
+  }
+  function openQuest(tab) { closeShop(); $('koleksi').hidden = true; if (tab) qTab = tab; $('quest').hidden = false; renderQuest(); $('qBody').scrollTop = 0; }
+  $('questBtn').addEventListener('click', () => openQuest());
+  $('qClose').addEventListener('click', () => { $('quest').hidden = true; });
+  $('qTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { qTab = b.dataset.qt; renderQuest(); $('qBody').scrollTop = 0; } });
+  $('qBody').addEventListener('click', e => {
+    const bonus = e.target.closest('[data-bonus]');
+    if (bonus) {
+      const k = bonus.dataset.bonus;
+      if (S.qBonus[k]) { toast('Hadiah besar sudah diklaim'); return; }
+      if (!qBonusReady(k)) { toast('Klaim semua quest ' + QHEAD[k].n + ' dulu'); return; }
+      S.qBonus[k] = true; toast('Hadiah besar! ' + giveRw(QBONUS[k])); bump($('curGem')); bump($('curGold')); render(); renderQuest(); return;
+    }
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.claim) {
+      const q = Object.values(QUESTS).flat().find(x => x.id === b.dataset.claim);
+      if (!q || qState(q) !== 'claim') return;
+      S.qDone[q.id] = true; toast(giveRw(q.rw)); bump($('curGem')); bump($('curGold')); render(); renderQuest(); return;
+    }
+    if (b.dataset.go) {
+      const g = b.dataset.go; $('quest').hidden = true;
+      if (g === 'Koleksi') openKoleksi(); else showTab(g);
+    }
+  });
+  qUpdate = () => {
+    const n = Object.keys(QUESTS).reduce((a, k) => a + qClaimable(k), 0), d = $('questDot'); if (d) d.hidden = !n;
+    const t = $('qTimer'); if (t) t.textContent = evLeft();
+  };
+
   function showTab(name, fromRoute) {
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
-    $('koleksi').hidden = true; closeInv();
+    $('koleksi').hidden = true; $('quest').hidden = true; closeInv();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Shop') { openShop(); return; }
@@ -787,7 +914,7 @@
   });
   ['tggift','klaim'].forEach(id => $(id).addEventListener('click', () => {
     if (S.collected < S.goal) { toast('Kumpulkan ' + (S.goal - S.collected) + ' apel lagi'); return; }
-    S.collected = 0; S.gem += 50; bump($('curGem')); render(); toast('Target tercapai! +50 Gem');
+    S.collected = 0; S.gem += 50; qadd('tclaim'); bump($('curGem')); render(); toast('Target tercapai! +50 Gem');
   }));
   // ================= RAWAT: 6 petak =================
   const mk = (grow, moist, planted = true, nf = 30000) => ({ grow, moist, fertEnd: 0, pruned: 0, planted, dead: false, dry: 0, prep: 0, nextFert: now() + nf });
@@ -869,7 +996,7 @@
     if (p === S) harvest(x, y);
     else {
       const n = yieldOf() + p.pruned * pruneBonus(), earn = earnOf(n);
-      S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); S.collected = Math.min(S.goal, S.collected + n);
+      S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); qadd('harvest', n); S.collected = Math.min(S.goal, S.collected + n);
       floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0;
       toast('Panen ' + n + ' apel! Petak kosong, beli bibit lagi'); bump($('curGold'));
     }
@@ -879,7 +1006,7 @@
     const p = PL[i];
     if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
     if (S.tapE === tapMax()) S.tapNext = now() + tapRegen();
-    S.tapE--;
+    S.tapE--; qadd('tap');
     const m = pCare(p), gain = TAP * m;
     p.grow = Math.min(100, p.grow + gain); S.exp += 2;
     floatText('+' + gain.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + '%', 'xp', e.clientX - 18, e.clientY - 40);
@@ -961,14 +1088,14 @@
       if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return; }
       if (p.prep !== 6) { stepMsg(p); return; }
       pourAt(i, 'water');
-      playTool('water', () => { wetFx(i); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
+      playTool('water', () => { wetFx(i); qadd('plant'); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
         floatText('Bibit tumbuh!', 'water', ...pc(i)); levelCheck(); render(); });
       return;
     }
     if (p.dead) { toast('Pohon sudah layu'); return; }
     if (p.moist >= 95) { toast('Tanah sudah basah. Tidak perlu disiram'); return; }
     pourAt(i, 'water');
-    playTool('water', () => { wetFx(i); p.moist = Math.min(100, p.moist + WATER + toolFx('water')); S.exp += 3; if (p === S) lastWater = waterLv();
+    playTool('water', () => { wetFx(i); qadd('water'); p.moist = Math.min(100, p.moist + WATER + toolFx('water')); S.exp += 3; if (p === S) lastWater = waterLv();
       floatText('+' + (WATER + toolFx('water')) + ' air', 'water', ...pc(i)); levelCheck(); render(); });
   });
   // ---- pupuk: pilih jenis bila punya lebih dari satu ----
@@ -994,7 +1121,7 @@
     $('fertpick').hidden = true; if (S.ferts[type] <= 0) return;
     FX.fert = f.img; pourAt(i, 'fert');
     playTool('fert', () => {
-      S.ferts[type]--; fertFx(i); S.exp += 3;
+      S.ferts[type]--; fertFx(i); qadd('fert'); S.exp += 3;
       if (!p.planted) { p.prep = 6; floatText('Pupuk meresap', 'fert', ...pc(i)); }
       else { p.fertEnd = now() + f.ms * (p === S ? POT.fert : 1); p.fertMult = f.mult; p.nextFert = p.fertEnd + 120000; floatText('Subur x' + f.mult.toLocaleString('id-ID'), 'fert', ...pc(i)); }
       levelCheck(); render();
