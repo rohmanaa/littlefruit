@@ -26,8 +26,8 @@
   // peralatan permanen (dibeli sekali di Toko > Alat); efek dijumlah lewat toolFx()
   S.toolsOwned = {};
   const TOOLS = [
-    { id: 'can',     name: 'Penyiram Bunga', img: 'src/assets/images/tools/watering_can_flower.png', price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
-    { id: 'pruners', name: 'Gunting Pangkas', img: 'src/assets/images/tools/pruners.png',           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
+    { id: 'can',     name: 'Penyiram Air', img: 'src/assets/images/tools/watering_can_flower.png', price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
+    { id: 'pruners', name: 'Gunting Kebun', img: 'src/assets/images/tools/pruners.png',           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
     { id: 'basket',  name: 'Keranjang Panen', img: 'src/assets/images/tools/basket.png',            price: 800, fx: { earn: .15 }, perk: 'Koin panen +15%' },
     { id: 'gloves',  name: 'Sarung Tangan',  img: 'src/assets/images/tools/gloves.png',             price: 700, fx: { xp: .2 },    perk: 'XP panen +20%' },
     { id: 'hat',     name: 'Topi Jerami',    img: 'src/assets/images/tools/straw_hat.png',          price: 450, fx: { tap: 1000 }, perk: 'Tap pulih 1 detik lebih cepat' },
@@ -231,10 +231,10 @@
     { id: 'magic', name: 'Pot Ajaib',      gem: 25,     perk: 'Tumbuh +10% & pot berkilau',  fx: { grow: .1 },               care: { water: 1,  soil: 1,   fert: 1.5 } }
   ];
   const FERTS = [
-    { id: 'fSoil',    type: 'soil',    name: 'Pupuk Tanah',   img: 'src/assets/images/v2/ft_soil.png',    price: 120, give: 1, mult: 1.8, ms: 60000,  perk: 'Tumbuh 1,8x selama 1 menit' },
-    { id: 'fCoal',    type: 'coal',    name: 'Pupuk Arang',   img: 'src/assets/images/v2/ft_coal.png',    price: 250, give: 1, mult: 2,   ms: 90000,  perk: 'Tumbuh 2x selama 1,5 menit' },
-    { id: 'fGold',    type: 'gold',    name: 'Pupuk Emas',    img: 'src/assets/images/v2/ft_gold.png',    price: 450, give: 1, mult: 2.5, ms: 60000,  perk: 'Tumbuh 2,5x selama 1 menit' },
-    { id: 'fCrystal', type: 'crystal', name: 'Pupuk Kristal', img: 'src/assets/images/v2/ft_crystal.png', price: 600, give: 1, mult: 2,   ms: 180000, perk: 'Tumbuh 2x selama 3 menit' },
+    { id: 'fSoil',    type: 'soil',    name: 'Pupuk Tanah',   img: 'src/assets/images/v2/ft_soil.png',    price: 120, give: 5, mult: 1.8, ms: 60000,  perk: 'Tumbuh 1,8x selama 1 menit' },
+    { id: 'fCoal',    type: 'coal',    name: 'Pupuk Arang',   img: 'src/assets/images/v2/ft_coal.png',    price: 250, give: 5, mult: 2,   ms: 90000,  perk: 'Tumbuh 2x selama 1,5 menit' },
+    { id: 'fGold',    type: 'gold',    name: 'Pupuk Emas',    img: 'src/assets/images/v2/ft_gold.png',    price: 450, give: 5, mult: 2.5, ms: 60000,  perk: 'Tumbuh 2,5x selama 1 menit' },
+    { id: 'fCrystal', type: 'crystal', name: 'Pupuk Kristal', img: 'src/assets/images/v2/ft_crystal.png', price: 600, give: 5, mult: 2,   ms: 180000, perk: 'Tumbuh 2x selama 3 menit' },
     { id: 'fFast',    type: 'fast',    name: 'Pupuk Cepat',   img: 'src/assets/images/v2/ft_fast.png',    price: 900, give: 1, mult: 3,   ms: 60000,  perk: 'Tumbuh 3x selama 1 menit' },
     { id: 'fTime',    type: 'time',    name: 'Pupuk Waktu',   img: 'src/assets/images/v2/ft_time.png',    price: 700, give: 1, mult: 1.5, ms: 600000, perk: 'Tumbuh 1,5x selama 10 menit' },
     { id: 'fMagic',   type: 'magic',   name: 'Pupuk Ajaib',   img: 'src/assets/images/v2/ft_magic.png',   gem: 6,     give: 1, mult: 4,   ms: 120000, perk: 'Tumbuh 4x selama 2 menit' },
@@ -261,7 +261,7 @@
   ];
   S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 };
   const potTotal = () => Object.values(S.potions).reduce((a, b) => a + b, 0);
-  S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'pupuk';
+  S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'item';
   const potImg = potEls;
   function applyPot() {
     const p = POTS.find(x => x.id === S.potUse), c = CARE_ON ? p.care : { water: 1, soil: 1, fert: 1 };
@@ -292,51 +292,54 @@
   const canPay = (it, q = 1) => it.rp ? true : it.gem ? S.gem >= it.gem * q : S.gold >= it.price * q;
   const pay = (it, q = 1) => { if (it.rp) return; if (it.gem) S.gem -= it.gem * q; else S.gold -= it.price * q; };
 
+  const FEAT = { id: 'bP4', feat: true, name: 'Paket Petani', gem: 150, give: { ferts: { soil: 5, crystal: 5 }, potions: { water: 3 } }, perk: '5 Pupuk Tanah, 5 Pupuk Kristal, 3 Ramuan Air' };
+  PACKS.push(FEAT);
+  const byId = (arr, id) => arr.find(x => x.id === id);
+  const itemsAll = () => {
+    const L = [], f = id => byId(FERTS, id), t = id => byId(TOOLS, id);
+    ['fSoil', 'fCoal', 'fGold', 'fCrystal'].forEach(id => L.push([f(id), 'fert']));
+    ['can', 'pruners'].forEach(id => L.push([t(id), 'tool']));
+    ['fFast', 'fTime'].forEach(id => L.push([f(id), 'fert']));
+    POTIONS.filter(x => !x.gem).forEach(x => L.push([x, 'potion']));
+    POTS.forEach(x => L.push([x, 'pot']));
+    SEEDS.forEach(x => L.push([x, 'seed']));
+    TOOLS.filter(x => !x.gem && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
+    return L;
+  };
+  const itemsSpecial = () => [].concat(
+    FERTS.filter(x => x.gem).map(x => [x, 'fert']), POTIONS.filter(x => x.gem).map(x => [x, 'potion']), TOOLS.filter(x => x.gem).map(x => [x, 'tool']));
+  function shopCard(it, kind) {
+    if (kind === 'seed' && !it.active) return `<div class="scard locked"><h4>${it.name}</h4><div class="im"><img src="${it.img}" alt=""></div><button class="sbuy poor" disabled>Terkunci</button></div>`;
+    const own = kind === 'tool' && S.toolsOwned[it.id];
+    const used = kind === 'pot' && S.potUse === it.id, has = kind === 'pot' && S.potsOwned[it.id];
+    const buy = `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
+    const btn = own ? '<button class="sbuy used" disabled>Dimiliki</button>' : used ? '<button class="sbuy used" disabled>Dipakai</button>' : has ? `<button class="sbuy own" data-use="${it.id}">Pakai</button>` : buy;
+    const src = kind === 'pot' ? 'src/assets/images/pot_' + it.id + '.png' : kind === 'potion' ? V2 + it.img + '.png' : it.img;
+    const cnt = kind === 'fert' ? S.ferts[it.type] : kind === 'potion' ? S.potions[it.key] : kind === 'seed' ? S.seeds[it.key] : 0;
+    const x = kind === 'pot' ? '' : `<i class="xn">x${kind === 'fert' ? it.give : 1}</i>`;
+    return `<div class="scard${own || used ? ' have' : ''}"><h4>${it.name}</h4><div class="im"><img src="${src}" alt="">${x}${seedBdg(cnt)}</div>${btn}</div>`;
+  }
   function renderShop() {
     document.querySelectorAll('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === shopTab));
     const g = $('shopGrid'); let h = '';
-    if (shopTab === 'pupuk') FERTS.forEach(it => {
-      h += `<div class="scard"><div class="im"><img src="${it.img}" alt="">${seedBdg(S.ferts[it.type])}</div><h4>${it.name}</h4><p>${it.perk}</p>
-        <button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
+    if (shopTab === 'item') itemsAll().forEach(([it, k]) => { h += shopCard(it, k); });
+    if (shopTab === 'spesial') itemsSpecial().forEach(([it, k]) => { h += shopCard(it, k); });
+    if (shopTab === 'paket') PACKS.filter(it => it.ban || it.feat).forEach(it => {
+      const done = it.once && S.packBought[it.id];
+      const btn = done ? '<button class="sbuy used" disabled>Dimiliki</button>' : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
+      if (it.ban) h += `<div class="sban hero${done ? ' done' : ''}"><img src="${it.ban}" alt="${it.name}"><p>${it.perk}</p>${btn.replace('class="sbuy', 'class="sbuy sbp')}</div>`;
     });
-    if (shopTab === 'ramuan') POTIONS.forEach(it => {
-      h += `<div class="scard"><div class="im"><img class="pt" src="${V2}${it.img}.png" alt="">${seedBdg(S.potions[it.key])}</div><h4>${it.name}</h4><p>${it.perk}</p>
-        <button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
-    });
-    if (shopTab === 'pot') POTS.forEach(it => {
-      const own = S.potsOwned[it.id], used = S.potUse === it.id;
-      const btn = used ? '<button class="sbuy used" disabled>Dipakai</button>'
-        : own ? `<button class="sbuy own" data-use="${it.id}">Pakai</button>`
-        : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
-      h += `<div class="scard">${used ? aktifChip : ''}<div class="im"><img src="src/assets/images/pot_${it.id}.png" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
-    });
-    if (shopTab === 'bibit') SEEDS.forEach(it => {
-      if (it.active) h += `<div class="scard"><div class="im"><img src="${it.img}" alt="">${seedBdg(S.seeds[it.key])}</div><h4>${it.name}</h4><p>${it.perk}</p>
-        <button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
-      else h += `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p>
-        <button class="sbuy poor" disabled>Terkunci</button></div>`;
-    });
-    if (shopTab === 'alat' || shopTab === 'hias') TOOLS.filter(t => (t.tab || 'alat') === shopTab).forEach(it => {
-      const own = S.toolsOwned[it.id];
-      const btn = own ? '<button class="sbuy used" disabled>Dimiliki</button>'
-        : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
-      h += `<div class="scard">${own ? aktifChip : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
-    });
-    if (shopTab === 'paket') {
-      let open = false;
-      const shut = () => { if (open) { h += '</div>'; open = false; } };
-      PACKS.forEach(it => {
-        if (it.head) { shut(); h += `<div class="shead">${it.head}</div>`; if (it.head !== 'Penawaran') { h += '<div class="pgrid">'; open = true; } return; }
-        const done = it.once && S.packBought[it.id];
-        const btn = done ? '<button class="sbuy used" disabled>Dimiliki</button>'
-          : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
-        if (it.ban) { h += `<div class="sban${it.hero ? ' hero' : ''}${done ? ' done' : ''}"><img src="${it.ban}" alt="${it.name}"><p>${it.perk}</p>${btn.replace('class="sbuy', 'class="sbuy sbp')}</div>`; return; }
+    if (shopTab === 'koin' || shopTab === 'gem') {
+      h += '<div class="pgrid">';
+      PACKS.filter(it => it.id && it.id[0] === (shopTab === 'koin' ? 'g' : 'm')).forEach(it => {
         const ic = it.give.gem ? '<i class="gemi"></i>' : '<i class="coin"></i>';
-        h += `<div class="pcard">${it.tag ? `<span class="ptag ${it.tag === 'Terbaik' ? 'best' : ''}">${it.tag}</span>` : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${ic}${it.amt}</h4><p>${it.bonus || '&nbsp;'}</p>${btn}</div>`;
+        h += `<div class="pcard">${it.tag ? `<span class="ptag ${it.tag === 'Terbaik' ? 'best' : ''}">${it.tag}</span>` : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${ic}${it.amt}</h4><p>${it.bonus || '&nbsp;'}</p><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
       });
-      shut();
+      h += '</div>';
     }
     g.innerHTML = h; g.scrollTop = 0;
+    const F = $('shopFeat'); F.hidden = shopTab !== 'item';
+    F.innerHTML = `<img class="fr" src="${SH}ribbon_pilihan.png" alt=""><b class="ft">Item Pilihan</b><span class="fb"><img src="${SH}ribbon_terbatas.png" alt=""><b>Terbatas!</b></span><img class="fi" src="${SH}bundle.png" alt=""><div class="fx"><h4>${FEAT.name}</h4><p>Paket lengkap untuk merawat kebunmu!</p></div><button class="fbuy ${canPay(FEAT) ? '' : 'poor'}" data-buy="${FEAT.id}"><i class="gemi"></i>${fmt(FEAT.gem)}</button>`;
   }
   function openShop() { $('shop').hidden = false; renderShop(); }
   function closeShop() { $('shop').hidden = true; $('modal').hidden = true; }
@@ -371,7 +374,7 @@
     const q = p.stack ? p.qty : 1;
     if (!canPay(p.it, q)) { toast('Saldo tidak cukup'); return; }
     pay(p.it, q);
-    if (p.kind === 'fert') { S.ferts[p.it.type] += p.it.give * q; toast('+' + p.it.give * q + ' ' + (p.it.give > 1 ? 'Pupuk Tanah' : p.it.name) + ' masuk tas (total ' + S.ferts[p.it.type] + ')'); }
+    if (p.kind === 'fert') { S.ferts[p.it.type] += p.it.give * q; toast('+' + p.it.give * q + ' ' + p.it.name + ' masuk tas (total ' + S.ferts[p.it.type] + ')'); }
     if (p.kind === 'seed') { S.seeds[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.seeds[p.it.key] + ')'); }
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
@@ -390,7 +393,7 @@
     }
     bump($(p.it.gem ? 'curGem' : 'curGold')); render(); renderShop();
   });
-  $('shopGrid').addEventListener('click', e => {
+  [$('shopGrid'), $('shopFeat')].forEach(el => el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.use) { S.potUse = b.dataset.use; applyPot(); toast('Pakai ' + POT.name); renderShop(); return; }
     if (b.dataset.buy) {
@@ -401,7 +404,7 @@
       const t = TOOLS.find(x => x.id === b.dataset.buy); if (t) return ask(t, 'tool');
       const pk = PACKS.find(x => x.id === b.dataset.buy); if (pk) return ask(pk, 'pack');
     }
-  });
+  }));
 
 
   // ================= KOLEKSI =================
