@@ -145,10 +145,10 @@ html:not(.ready) body{overflow:hidden}
       <div class="wood shop-panel"><div class="shop-head"><b class="gt">Pilih Pupuk</b><button id="fpClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
       <div class="shop-grid" id="fpGrid"></div></div>
     </section>
-  <div class="kov" id="kovDetail" hidden><div class="kbox tall" style="background-image:url(src/assets/images/kit/panel_tall_a.webp)">
-    <b class="ktitle">Detail Lokasi</b><button class="kx" data-act="close" aria-label="Tutup"></button><div class="kbody" id="kdBody"></div></div></div>
-  <div class="kov" id="kovConfirm" hidden><input type="hidden" id="kcKind"><div class="kbox wide" style="background-image:url(src/assets/images/kit/panel_wide_a.webp)">
-    <b class="ktitle" id="kcTitle">Konfirmasi</b><button class="kx" data-act="cancel" aria-label="Tutup"></button><div class="kbody" id="kcBody"></div></div></div>
+  <div class="kov" id="kovDetail" hidden><div class="wood shop-panel kmodal"><div class="shop-head"><b class="gt">Detail Lokasi</b><button data-act="close" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+    <div class="kbody" id="kdBody"></div></div></div>
+  <div class="kov" id="kovConfirm" hidden><input type="hidden" id="kcKind"><div class="wood shop-panel kmodal"><div class="shop-head"><b class="gt" id="kcTitle">Konfirmasi</b><button data-act="cancel" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+    <div class="kbody" id="kcBody"></div></div></div>
   <div class="toast" id="toast"></div>
 
   <div class="ly ly-bot">
