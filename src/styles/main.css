@@ -966,3 +966,9 @@
 #pTitle { left:calc(235*var(--u)); top:calc(112*var(--u)); width:calc(475*var(--u)); height:calc(105*var(--u)); pointer-events:none; }
 #pTitle img { position:absolute; inset:0; width:100%; height:100%; }
 #pTitle b { position:absolute; inset:0; display:grid; place-items:center; padding-bottom:calc(10*var(--u)); font-size:calc(50*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(8*var(--u)) #7a3d12; paint-order:stroke fill; text-shadow:0 calc(4*var(--u)) 0 rgba(90,46,14,.5); }
+
+/* ================= SHOP & INVENTORI: tab layar penuh (bukan modal) ================= */
+.screen:has(#shop:not([hidden]), #inv:not([hidden])) { background:linear-gradient(#86d4ff 0%, #5db8f5 45%, #86d36c 100%); }
+.screen:has(#shop:not([hidden]), #inv:not([hidden])) :is(.plate, #plant, #bigw, .daisy, .grass, #hit, #bdttl, .krow, #island, #timer, #tgpanel, #tgapple, #tgttl, #tgtrack, #tggift) { display:none; }
+.screen:has(#shop:not([hidden]), #inv:not([hidden])) #dim { opacity:0; pointer-events:none; }
+#shop, #inv { left:1.5cqw; right:1.5cqw; top:calc(300*var(--u) + var(--st)); bottom:calc(252*var(--u) + var(--sb)); animation:none; }
