@@ -359,7 +359,7 @@
   ];
   S.gifts = { gDaily: 1, gQuest: 2, gPetani: 1, gSpec: 1 };
   // hasil panen masuk Inventori sebagai batch bertanggal; buah membusuk seiring waktu
-  const FRESH_MS = 10 * 60000, ROT_MS = 20 * 60000, WILT_PRICE = .6;   // segar 10 mnt, layu sampai 20 mnt (harga 60%), lalu busuk & hilang
+  const FRESH_MS = 30 * 60000, ROT_MS = 60 * 60000, WILT_PRICE = .6;   // segar 30 mnt, layu sampai 60 mnt (harga 60%), lalu busuk & hilang
   S.fruitB = [];
   const addFruit = (id, n) => { if (n > 0) S.fruitB.push({ id, n, t: now() }); };
   function rotCheck() {
