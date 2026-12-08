@@ -850,3 +850,7 @@
 #shop .sh-bld { bottom:calc(100% - 40*var(--u)); }
 #shop .shop-panel { padding-top:calc(30*var(--u)); }
 #shop .shop-tabs { flex:none; }
+#shop .sh-feat .fx { top:calc(28*var(--u)); }
+#shop .sh-feat .fx h4 { font-size:calc(36*var(--u)); }
+#shop .sh-feat .fx ul { list-style:none; margin:calc(6*var(--u)) 0 0; padding:0; font-size:calc(25*var(--u)); font-weight:800; color:#7a3d12; line-height:1.25; }
+#shop .sh-feat .fx li b { color:#2b8a17; }
