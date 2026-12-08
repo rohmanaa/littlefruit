@@ -261,7 +261,7 @@
   ];
   S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 };
   const potTotal = () => Object.values(S.potions).reduce((a, b) => a + b, 0);
-  S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'item';
+  S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'pupuk';
   const potImg = potEls;
   function applyPot() {
     const p = POTS.find(x => x.id === S.potUse), c = CARE_ON ? p.care : { water: 1, soil: 1, fert: 1 };
@@ -295,19 +295,20 @@
   const FEAT = { id: 'bP4', feat: true, name: 'Paket Petani', gem: 150, give: { ferts: { soil: 5, crystal: 5 }, potions: { water: 3 } }, perk: '5 Pupuk Tanah, 5 Pupuk Kristal, 3 Ramuan Air' };
   PACKS.push(FEAT);
   const byId = (arr, id) => arr.find(x => x.id === id);
-  const itemsAll = () => {
+  const SPECIAL_F = ['fFast', 'fTime', 'fMagic', 'fPack'];
+  const shopList = tab => {
     const L = [], f = id => byId(FERTS, id), t = id => byId(TOOLS, id);
-    ['fSoil', 'fCoal', 'fGold', 'fCrystal'].forEach(id => L.push([f(id), 'fert']));
-    ['can', 'pruners'].forEach(id => L.push([t(id), 'tool']));
-    ['fFast', 'fTime'].forEach(id => L.push([f(id), 'fert']));
-    POTIONS.filter(x => !x.gem).forEach(x => L.push([x, 'potion']));
-    POTS.forEach(x => L.push([x, 'pot']));
-    SEEDS.forEach(x => L.push([x, 'seed']));
-    TOOLS.filter(x => !x.gem && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
+    if (tab === 'pupuk') ['fSoil', 'fCoal', 'fGold', 'fCrystal'].forEach(id => L.push([f(id), 'fert']));
+    if (tab === 'bibit') SEEDS.forEach(x => L.push([x, 'seed']));
+    if (tab === 'alat') {
+      ['can', 'pruners'].forEach(id => L.push([t(id), 'tool']));
+      POTS.forEach(x => L.push([x, 'pot']));
+      TOOLS.filter(x => (x.tab || 'alat') === 'alat' && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
+    }
+    if (tab === 'spesial') { POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert'])); }
+    if (tab === 'hias') TOOLS.filter(x => x.tab === 'hias').forEach(x => L.push([x, 'tool']));
     return L;
   };
-  const itemsSpecial = () => [].concat(
-    FERTS.filter(x => x.gem).map(x => [x, 'fert']), POTIONS.filter(x => x.gem).map(x => [x, 'potion']), TOOLS.filter(x => x.gem).map(x => [x, 'tool']));
   function shopCard(it, kind) {
     if (kind === 'seed' && !it.active) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p><button class="sbuy poor" disabled>Terkunci</button></div>`;
     const own = kind === 'tool' && S.toolsOwned[it.id];
@@ -321,9 +322,9 @@
   function renderShop() {
     document.querySelectorAll('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === shopTab));
     const g = $('shopGrid'); let h = ''; g.parentNode.appendChild($('shopFeat'));
-    if (shopTab === 'item') itemsAll().forEach(([it, k]) => { h += shopCard(it, k); });
-    if (shopTab === 'spesial') itemsSpecial().forEach(([it, k]) => { h += shopCard(it, k); });
-    if (shopTab === 'paket') PACKS.filter(it => it.ban || it.feat).forEach(it => {
+    shopList(shopTab).forEach(([it, k]) => { h += shopCard(it, k); });
+    if (shopTab === 'koin') h += '<div class="shead">Paket</div>';
+    if (shopTab === 'koin') PACKS.filter(it => it.ban || it.feat).forEach(it => {
       const done = it.once && S.packBought[it.id];
       const btn = done ? '<button class="sbuy used" disabled>Dimiliki</button>' : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
       if (it.ban) h += `<div class="sban hero${done ? ' done' : ''}"><img src="${it.ban}" alt="${it.name}"><p>${it.perk}</p>${btn.replace('class="sbuy', 'class="sbuy sbp')}</div>`;
@@ -337,7 +338,7 @@
       h += '</div>';
     });
     g.innerHTML = h; g.scrollTop = 0;
-    const F = $('shopFeat'); F.hidden = shopTab !== 'item';
+    const F = $('shopFeat'); F.hidden = shopTab !== 'pupuk';
     if (!F.hidden) g.insertBefore(F, g.firstChild);
     F.innerHTML = `<img class="fr" src="${SH}ribbon_pilihan.png" alt=""><b class="ft">Item Pilihan</b><span class="fb"><img src="${SH}ribbon_terbatas.png" alt=""><b>Terbatas!</b></span><img class="fi" src="${SH}bundle.png" alt=""><div class="fchips"><div class="fc"><img src="${V2}ft_soil.png" alt=""><b>x5</b></div><div class="fc"><img src="${V2}ft_crystal.png" alt=""><b>x5</b></div><div class="fc"><img src="${V2}pt_water.png" alt=""><b>x3</b></div></div><div class="fbar"><h4>${FEAT.name}</h4><button class="fbuy ${canPay(FEAT) ? '' : 'poor'}" data-buy="${FEAT.id}"><i class="gemi"></i>${fmt(FEAT.gem)}</button>`;
   }
