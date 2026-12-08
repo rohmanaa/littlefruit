@@ -174,7 +174,7 @@
   // ================= PANEN =================
   function harvest(x, y) {
     const n = FRUITS[stage] + (FRUITS[stage] ? toolFx('yield') : 0) + S.pruned * pruneBonus(), earn = earnOf(n); S.pruned = 0;
-    S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; S.fruits.apple = (S.fruits.apple || 0) + n;
+    S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n);
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
     S.grow = 0; stage = 0; S.planted = false; S.prep = 0;
     toast('Panen ' + n + ' apel! Beli bibit lagi di tab Rawat untuk menanam'); bump($('curGold'));
@@ -358,7 +358,32 @@
     { id: 'gSpec',   cat: 'spesial', name: 'Peti Spesial', img: SH + 'ic_spesial.png', give: { gem: 20, ferts: { magic: 1 } },              perk: 'Hadiah event spesial' }
   ];
   S.gifts = { gDaily: 1, gQuest: 2, gPetani: 1, gSpec: 1 };
-  S.fruits = { apple: 0 };   // hasil panen (buah) masuk Inventori
+  // hasil panen masuk Inventori sebagai batch bertanggal; buah membusuk seiring waktu
+  const FRESH_MS = 10 * 60000, ROT_MS = 20 * 60000, WILT_PRICE = .6;   // segar 10 mnt, layu sampai 20 mnt (harga 60%), lalu busuk & hilang
+  S.fruitB = [];
+  const addFruit = (id, n) => { if (n > 0) S.fruitB.push({ id, n, t: now() }); };
+  function rotCheck() {
+    const t = now(), lost = {};
+    S.fruitB = S.fruitB.filter(b => { if (t - b.t >= ROT_MS) { lost[b.id] = (lost[b.id] || 0) + b.n; return false; } return true; });
+    const ids = Object.keys(lost);
+    if (ids.length) toast(ids.map(id => lost[id] + ' ' + (DEX.find(f => f.id === id) || {}).name).join(', ') + ' membusuk!');
+    return ids.length > 0;
+  }
+  function fruitStat(id) {
+    const t = now(), r = { fresh: 0, wilt: 0, n: 0, left: Infinity };
+    S.fruitB.filter(b => b.id === id).forEach(b => { const a = t - b.t; if (a < FRESH_MS) r.fresh += b.n; else r.wilt += b.n; r.n += b.n; r.left = Math.min(r.left, ROT_MS - a); });
+    return r;
+  }
+  const fmtLeft = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function sellFruit(id, q) {   // jual yang paling lama dulu; layu dihargai 60%
+    const f = DEX.find(x => x.id === id), t = now(); let gold = 0, left = q;
+    S.fruitB.filter(b => b.id === id).sort((a, b) => a.t - b.t).forEach(b => {
+      const k = Math.min(left, b.n); if (k <= 0) return;
+      gold += Math.round(k * f.sell * (t - b.t < FRESH_MS ? 1 : WILT_PRICE)); b.n -= k; left -= k;
+    });
+    S.fruitB = S.fruitB.filter(b => b.n > 0); return gold;
+  }
+  setInterval(() => { rotCheck(); if (!$('inv').hidden && invTab === 'buah' && $('invDetail').hidden && $('invConfirm').hidden) renderInv(); }, 5000);
   let invTab = 'item', invSel = null, invQty = 1;
   const ALAT_ID = it => (it.tab === 'hias' ? 'Terpasang di Home' : 'Terpasang');
   function invEntries(tab) {
@@ -370,7 +395,7 @@
       POTIONS.filter(x => !x.gem).forEach(pot);
       SEEDS.filter(x => x.active).forEach(it => { const n = S.seeds[it.key] || 0; if (n > 0) L.push({ k: 'seed', it, n, key: it.id }); });
     }
-    if (tab === 'buah') DEX.filter(f => S.fruits[f.id] > 0).forEach(f => L.push({ k: 'fruit', it: { name: f.name, img: FR + f.id + '.png', perk: 'Jual ' + fmt(f.sell) + ' Gold/buah', sell: f.sell }, n: S.fruits[f.id], key: f.id, id: f.id }));
+    if (tab === 'buah') { rotCheck(); DEX.forEach(f => { const st = fruitStat(f.id); if (st.n > 0) L.push({ k: 'fruit', it: { name: f.name, img: FR + f.id + '.png', perk: (st.wilt ? 'Layu ' + st.wilt + ' · ' : '') + 'Busuk ' + fmtLeft(st.left), sell: f.sell }, n: st.n, st, key: f.id, id: f.id }); }); }
     if (tab === 'alat') {
       TOOLS.filter(x => S.toolsOwned[x.id]).forEach(it => L.push({ k: 'tool', it, n: 1, key: it.id }));
       POTS.filter(x => S.potsOwned[x.id]).forEach(it => L.push({ k: 'pot', it, n: 1, key: it.id }));
@@ -401,7 +426,7 @@
   // item yang butuh petak (dijalankan lewat game di Rawat); sisanya langsung
   const invPlot = e => e.k === 'fert' || e.k === 'potion' || e.k === 'seed';
   const invStack = e => e.k === 'gift' || e.k === 'fruit';
-  const invHint = e => e.k === 'fruit' ? 'Hasil panen. Jual untuk dapat Gold.' : e.k === 'gift' ? 'Buka untuk menerima isinya.'
+  const invHint = e => e.k === 'fruit' ? 'Segera jual! Buah layu dihargai 60%, lalu membusuk.' : e.k === 'gift' ? 'Buka untuk menerima isinya.'
     : e.k === 'seed' ? 'Dipakai di Rawat: pilih petak, lalu tanam.'
     : e.k === 'potion' && e.it.key === 'grape' ? 'Langsung menambah XP.'
     : invPlot(e) ? 'Dipakai di petak terpilih (menu Rawat).'
@@ -413,7 +438,7 @@
     const e = invFind(key); if (!e) return;
     invSel = e; invQty = 1;
     $('idImg').src = invSrc(e); $('idName').textContent = e.it.name;
-    $('idDesc').textContent = e.it.perk + (e.k === 'gift' ? ': ' + giveText(e.it.give, 1) : '');
+    $('idDesc').textContent = (e.k === 'fruit' ? 'Segar ' + e.st.fresh + (e.st.wilt ? ', Layu ' + e.st.wilt : '') + '. Busuk dalam ' + fmtLeft(e.st.left) : e.it.perk) + (e.k === 'gift' ? ': ' + giveText(e.it.give, 1) : '');
     $('idOwn').textContent = e.k === 'tool' || e.k === 'pot' ? 'Dimiliki' : 'Dimiliki: x' + e.n;
     $('idBubTx').textContent = invHint(e);
     $('idQty').hidden = !invStack(e) || e.n < 2;
@@ -442,8 +467,8 @@
       render(); renderInv(); invToast('Berhasil dibuka! ' + giveText(g, q)); return;
     }
     if (e.k === 'fruit') {
-      if ((S.fruits[e.id] || 0) < q) return;
-      S.fruits[e.id] -= q; S.gold += e.it.sell * q; bump($('curGold')); render(); renderInv(); invToast('Terjual ' + q + ' ' + e.it.name + ': +' + fmt(e.it.sell * q) + ' Gold'); return;
+      rotCheck(); const qq = Math.min(q, fruitStat(e.id).n); if (qq <= 0) { renderInv(); return; }
+      const gold = sellFruit(e.id, qq); S.gold += gold; bump($('curGold')); render(); renderInv(); invToast('Terjual ' + qq + ' ' + e.it.name + ': +' + fmt(gold) + ' Gold'); return;
     }
     if (e.k === 'pot') { S.potUse = e.it.id; applyPot(); render(); renderInv(); invToast(e.it.name + ' dipakai!'); return; }
     // pupuk / ramuan / bibit: lanjut ke Rawat agar mengikuti aturan game (petak terpilih)
@@ -687,7 +712,7 @@
     if (p === S) harvest(x, y);
     else {
       const n = yieldOf() + p.pruned * pruneBonus(), earn = earnOf(n);
-      S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; S.fruits.apple = (S.fruits.apple || 0) + n; S.collected = Math.min(S.goal, S.collected + n);
+      S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); S.collected = Math.min(S.goal, S.collected + n);
       floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0;
       toast('Panen ' + n + ' apel! Petak kosong, beli bibit lagi'); bump($('curGold'));
     }
