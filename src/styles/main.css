@@ -972,3 +972,13 @@
 .screen:has(#shop:not([hidden]), #inv:not([hidden])) :is(.plate, #plant, #bigw, .daisy, .grass, #hit, #bdttl, .krow, #island, #timer, #tgpanel, #tgapple, #tgttl, #tgtrack, #tggift) { display:none; }
 .screen:has(#shop:not([hidden]), #inv:not([hidden])) #dim { opacity:0; pointer-events:none; }
 #shop, #inv { left:1.5cqw; right:1.5cqw; top:calc(300*var(--u) + var(--st)); bottom:calc(252*var(--u) + var(--sb)); animation:none; }
+
+/* ================= PROFIL: bar baru dari kit UI ================= */
+#hdpanel { left:calc(6*var(--u)); top:calc(8*var(--u)); width:calc(372*var(--u)); height:calc(135*var(--u)); }
+#ring { display:none; }
+#avatar { left:calc(24*var(--u)); top:calc(26*var(--u)); width:calc(100*var(--u)); height:calc(100*var(--u)); }
+.nm { left:calc(150*var(--u)); top:calc(26*var(--u)); font-size:calc(29*var(--u)); }
+.lvt { left:calc(150*var(--u)); top:calc(62*var(--u)); font-size:calc(26*var(--u)); color:#ffd23a; }
+#xpbox { left:calc(148*var(--u)); top:calc(96*var(--u)); width:calc(196*var(--u)); height:calc(28*var(--u)); }
+#xpclip { left:calc(3*var(--u)); top:calc(3*var(--u)); height:calc(22*var(--u)); }
+#xpclip img { width:calc(190*var(--u)); height:calc(22*var(--u)); }
