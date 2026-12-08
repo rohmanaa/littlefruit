@@ -1124,3 +1124,19 @@
 .screen .toast { width:calc(540*var(--u)); min-height:calc(92*var(--u)); padding:calc(6*var(--u)) calc(34*var(--u)) calc(9*var(--u)) calc(152*var(--u)); font-size:calc(27*var(--u)); line-height:1.08; filter:drop-shadow(0 calc(5*var(--u)) 0 rgba(0,0,0,.2)); }
 .screen .itoast { width:calc(540*var(--u)); min-height:calc(92*var(--u)); padding:calc(6*var(--u)) calc(34*var(--u)) calc(9*var(--u)) calc(152*var(--u)); font-size:calc(26*var(--u)); }
 .screen.peta .toast { top:calc(120*var(--u)); }
+
+/* ---------- Peta: pilih Dunia (1-4) ---------- */
+#pDunia { left:calc(319*var(--u)); top:calc(190*var(--u)); width:calc(302*var(--u)); height:calc(42*var(--u)); display:flex; overflow:hidden; border-radius:calc(21*var(--u)); border:calc(3*var(--u)) solid #4a2a10; background:linear-gradient(#8a5a2e,#6e4220); box-shadow:0 calc(3*var(--u)) 0 rgba(60,30,8,.45); }
+#pDtx { flex:0 0 calc(150*var(--u)); display:grid; place-items:center; font-size:calc(25*var(--u)); line-height:1; color:#5a2e0e; background:linear-gradient(#fff3d6,#f1d8a0); border-right:calc(3*var(--u)) solid #4a2a10; padding-bottom:calc(2*var(--u)); }
+#pDots { flex:1; display:flex; align-items:center; justify-content:space-around; padding:0 calc(6*var(--u)); pointer-events:auto; }
+#pDots i { width:calc(22*var(--u)); height:calc(22*var(--u)); border-radius:50%; background:#5c4a3a; border:calc(2*var(--u)) solid rgba(0,0,0,.3); }
+#pDots i.done { background:#f5e6c0; }
+#pDots i.cur { background:#ffd21f; box-shadow:0 0 calc(8*var(--u)) rgba(255,210,31,.95); }
+.pnode.v2 { transform:translate(-50%,0); }
+.pnode.v2:active { transform:translate(-50%,0) scale(.94); }
+#pmap.sl .pbg, #pmap.sl #pnodes { animation:dunSl .3s ease-out; }
+#pmap.sr .pbg, #pmap.sr #pnodes { animation:dunSr .3s ease-out; }
+@keyframes dunSl { from { opacity:0; transform:translateX(7%); } to { opacity:1; transform:none; } }
+@keyframes dunSr { from { opacity:0; transform:translateX(-7%); } to { opacity:1; transform:none; } }
+.pnode.v2 .lv { margin-top:calc(-22*var(--u)); position:relative; z-index:1; }
+.pnode.v2 .nmp { margin-top:calc(-10*var(--u)); }

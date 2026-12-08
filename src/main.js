@@ -657,24 +657,79 @@
     { n: 'Jungle', cx: 695, cy: 1385, lv: 11, x: 690, y: 1370, d: 'Hutan tropis lebat dengan air terjun dan buah eksotis.' },
     { n: 'Grassland', cx: 175, cy: 1460, lv: 1, x: 150, y: 1395, open: true, d: 'Area perkebunan apel yang subur dengan hasil buah melimpah.' }
   ];
-  const byLv = WORLDS.slice().sort((a, b) => a.lv - b.lv);
-  const wState = {};
-  byLv.forEach((w, i) => { w.prev = i ? byLv[i - 1].n : null; wState[w.n] = { open: !!w.open, visited: false }; });
+  // Dunia 2-4: (lx, ly) = pusat ikon gembok di gambar peta 941x1672; (cx, cy) = pusat pulau
+  const mk2 = (n, lv, lx, ly, cx, cy, d) => ({ n, lv, x: lx, y: ly - 42, cx, cy, d });
+  const DUNIA = [
+    { bg: 'src/assets/images/v2/bg_peta.webp', mw: 887, mh: 1774, sy: .888, old: true, worlds: WORLDS },
+    { bg: 'src/assets/images/v2/bg_peta2.webp', mw: 941, mh: 1672, sy: 1, worlds: [
+      mk2('Beach', 60, 337, 1250, 300, 1310, 'Pantai berpasir dengan pohon kelapa dan bintang laut yang berkilau.'),
+      mk2('Coral Reef', 65, 670, 1105, 680, 1160, 'Terumbu karang warna-warni dengan gelembung air dan buah laut langka.'),
+      mk2('Savanna', 70, 284, 982, 250, 1030, 'Padang savana kuning dengan pohon baobab raksasa dan buah tahan kering.'),
+      mk2('Canyon', 75, 664, 851, 690, 890, 'Ngarai batu merah dengan kaktus berduri dan buah tahan panas.'),
+      mk2('Highland', 80, 301, 709, 270, 740, 'Dataran tinggi berbatu dengan air terjun dan buah pegunungan yang segar.'),
+      mk2('Crystal Cave', 85, 661, 578, 680, 630, 'Gua kristal ungu yang berkilau dengan buah bercahaya.'),
+      mk2('Frozen Land', 90, 306, 438, 290, 480, 'Tanah bersalju dengan pinus beku dan kristal es.'),
+      mk2('Cloud Isle', 95, 616, 322, 610, 340, 'Pulau melayang di atas awan dengan pelangi dan istana indah.') ] },
+    { bg: 'src/assets/images/v2/bg_peta3.webp', mw: 941, mh: 1672, sy: 1, worlds: [
+      mk2('Lavender Field', 85, 294, 1235, 260, 1290, 'Ladang lavender harum dengan kincir angin dan pohon ungu.'),
+      mk2('Tropical Bay', 90, 696, 1103, 690, 1140, 'Teluk tropis dengan air terjun, bunga warna-warni, dan buah eksotis.'),
+      mk2('Autumn Valley', 95, 262, 943, 240, 980, 'Lembah musim gugur dengan pohon merah-emas dan buah manis.'),
+      mk2('Glow Forest', 100, 681, 830, 690, 860, 'Hutan jamur raksasa yang bercahaya dengan buah ajaib.'),
+      mk2('Ice Ridge', 105, 283, 688, 260, 710, 'Pegunungan es bersalju dengan kristal biru dan buah beku.'),
+      mk2('Ancient Ruins', 110, 658, 575, 680, 620, 'Reruntuhan kuno dengan portal ungu yang menyimpan rahasia.'),
+      mk2('Volcano Core', 115, 278, 428, 290, 450, 'Inti gunung berapi dengan lava menyala dan buah berapi langka.'),
+      mk2('Mystic Grove', 120, 651, 332, 650, 360, 'Hutan mistis dengan pohon ungu raksasa dan kristal bercahaya.') ] },
+    { bg: 'src/assets/images/v2/bg_peta4.webp', mw: 941, mh: 1672, sy: 1, worlds: [
+      mk2('Ancient Grove', 115, 300, 1250, 260, 1270, 'Hutan kuno dengan puing batu berlumut dan air terjun tersembunyi.'),
+      mk2('Frozen Cave', 120, 689, 1110, 700, 1130, 'Gua es biru dengan kristal raksasa dan cahaya misterius.'),
+      mk2('Luminous Woods', 125, 291, 975, 240, 1010, 'Hutan bercahaya dengan jamur raksasa dan lentera ajaib.'),
+      mk2('Ember Forest', 130, 688, 853, 700, 880, 'Hutan bara berdaun merah muda dengan lentera menyala dan lava.'),
+      mk2('Bone Valley', 135, 298, 715, 290, 740, 'Lembah tulang raksasa dengan fosil naga purba.'),
+      mk2('Crystal Peak', 140, 689, 600, 700, 620, 'Puncak kristal emas yang berkilau dengan air terjun jernih.'),
+      mk2('Shadow Castle', 145, 298, 492, 290, 500, 'Kastil bayangan ungu di bawah bulan purnama penuh kelelawar.'),
+      mk2('Sky Realm', 150, 607, 362, 610, 380, 'Kerajaan langit dengan gerbang portal dan kristal melayang.') ] }
+  ];
+  // urutan buka: per dunia dari level terendah, dunia berikutnya menyambung dari area terakhir dunia sebelumnya
+  const ALLW = [], wState = {};
+  let prevName = null;
+  DUNIA.forEach((D, di) => D.worlds.slice().sort((a, b) => a.lv - b.lv).forEach(w => {
+    w.prev = prevName; w.di = di; prevName = w.n; ALLW.push(w); wState[w.n] = { open: !!w.open, visited: false };
+  }));
   const reqOf = w => { const lvOk = S.lv >= w.lv, prevOk = !w.prev || wState[w.prev].visited; return { lvOk, prevOk, all: lvOk && prevOk }; };
 
+  let curD = 0;
   function renderNodes() {
-    $('pnodes').innerHTML = WORLDS.map(w => `<button class="pnode ${wState[w.n].open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / 887 * 100).toFixed(2)}%;top:${(w.y / 1774 * 100).toFixed(2)}%">` +
+    const D = DUNIA[curD];
+    $('pnodes').innerHTML = D.worlds.map(w => `<button class="pnode ${D.old ? '' : 'v2'} ${wState[w.n].open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / D.mw * 100).toFixed(2)}%;top:${(w.y / D.mh * 100).toFixed(2)}%">` +
       (wState[w.n].open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""></span>' : `<img class="lk" src="src/assets/images/pack/map_lock.webp" alt="">`) +
       `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.webp" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span></button>`).join('');
   }
-  renderNodes();
+  function setDunia(i) {
+    i = Math.max(0, Math.min(DUNIA.length - 1, i)); if (i === curD && $('pnodes').children.length) return;
+    const dir = i > curD ? 1 : -1; curD = i;
+    $('pbgImg').src = DUNIA[i].bg; renderNodes();
+    $('pDtx').textContent = 'Dunia ' + (i + 1) + '/' + DUNIA.length;
+    $('pDots').innerHTML = DUNIA.map((_, k) => `<i data-d="${k}" class="${k < i ? 'done' : k === i ? 'cur' : ''}"></i>`).join('');
+    const m = $('pmap'); m.classList.remove('sl', 'sr'); void m.offsetWidth; m.classList.add(dir > 0 ? 'sl' : 'sr');
+  }
+  curD = -1; setDunia(0);
+  $('pDots').addEventListener('click', e => { const d = e.target.closest('[data-d]'); if (d) setDunia(+d.dataset.d); });
+  // geser kiri/kanan untuk pindah dunia
+  let sx = 0, sy0 = 0, swAt = 0;
+  screenEl.addEventListener('pointerdown', e => { sx = e.clientX; sy0 = e.clientY; });
+  screenEl.addEventListener('pointerup', e => {
+    if (!screenEl.classList.contains('peta') || !$('kovDetail').hidden || !$('kovConfirm').hidden) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { swAt = Date.now(); setDunia(curD + (dx < 0 ? 1 : -1)); }
+  });
+  screenEl.addEventListener('click', e => { if (Date.now() - swAt < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   // potongan gambar pulau dari peta untuk kartu Detail Lokasi (dipusatkan di pulau, mengikuti peregangan peta di layar)
   const thumbStyle = (w, ar) => {
-    const W = 430, sy = .888;                              // lebar potongan (satuan peta) & rasio regang vertikal peta
-    const px = (.5 - w.cx / W) / (1 - 887 / W) * 100;
-    const py = (ar / 2 - (w.cy + 28) * sy / W) / (ar - 1774 * sy / W) * 100;
-    return `background-image:url(src/assets/images/v2/bg_peta.webp);background-size:${(887 / W * 100).toFixed(1)}% ${(1774 * sy / (W * ar) * 100).toFixed(1)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%`;
+    const D = DUNIA[w.di], k = D.mw / 887, W = 430 * k, sy = D.sy;   // lebar potongan (satuan peta) & rasio regang vertikal peta
+    const px = (.5 - w.cx / W) / (1 - D.mw / W) * 100;
+    const py = (ar / 2 - (w.cy + 28 * k) * sy / W) / (ar - D.mh * sy / W) * 100;
+    return `background-image:url(${D.bg});background-size:${(D.mw / W * 100).toFixed(1)}% ${(D.mh * sy / (W * ar) * 100).toFixed(1)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%`;
   };
   const CHECK = '<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
   let curW = null;
@@ -698,7 +753,7 @@
       <button class="kbtn ${enter ? '' : 'y'}" data-act="go"><b>${enter ? 'Masuk' : 'Buka'}</b></button></div>`;
     showK('kovConfirm', true);
   }
-  $('pnodes').addEventListener('click', e => { const b = e.target.closest('.pnode'); if (b) openDetail(WORLDS.find(x => x.n === b.dataset.w)); });
+  $('pnodes').addEventListener('click', e => { const b = e.target.closest('.pnode'); if (b) openDetail(ALLW.find(x => x.n === b.dataset.w)); });
   $('kovDetail').addEventListener('click', e => {
     const a = e.target.closest('[data-act]'), act = a ? a.dataset.act : (e.target.id === 'kovDetail' ? 'close' : '');
     if (act === 'close') showK('kovDetail', false);
