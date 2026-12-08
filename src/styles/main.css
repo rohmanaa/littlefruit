@@ -1057,3 +1057,37 @@
 .ibtn.r { background-image:url("../assets/images/kit/btn_red.png"); }
 .ibtns .ibtn { min-width:calc(290*var(--u)); height:calc(104*var(--u)); }
 .ibtn:disabled, .ibtn.used { background-image:url("../assets/images/kit/btn_gray.png"); filter:none; }
+
+/* ================= PETA: rapikan agar mirip mockup (Detail Lokasi, konfirmasi, toast, node) ================= */
+/* Detail Lokasi: isi mengisi panel, gambar pulau menyerap sisa tinggi */
+.tall .kbody { top:14%; bottom:5.2%; left:8.5%; right:8.5%; gap:calc(12*var(--u)); }
+.kthumb { flex:1 1 auto; height:auto; min-height:calc(200*var(--u)); border-radius:calc(34*var(--u)); }
+.kname { width:calc(430*var(--u)); height:calc(118*var(--u)); margin-top:calc(-70*var(--u)); margin-bottom:calc(-6*var(--u)); z-index:2; }
+.kname b { font-size:calc(48*var(--u)); }
+.kdesc { font-size:calc(36*var(--u)); line-height:1.22; padding:calc(18*var(--u)) calc(26*var(--u)); border-radius:calc(32*var(--u)); }
+.krib { width:calc(340*var(--u)); height:calc(104*var(--u)); }
+.krib b { font-size:calc(44*var(--u)); }
+.kreq { padding:calc(14*var(--u)) calc(16*var(--u)) calc(16*var(--u)); }
+.kreq h5 { font-size:calc(36*var(--u)); margin-bottom:calc(6*var(--u)); }
+.kr2 { font-size:calc(30*var(--u)); padding:calc(10*var(--u)) calc(16*var(--u)); margin-top:calc(8*var(--u)); }
+.kr2 img { height:calc(68*var(--u)); }
+.kr2 em { font-size:calc(34*var(--u)); font-weight:800; }
+.tall .kbtn { width:calc(470*var(--u)); height:calc(140*var(--u)); margin-top:calc(2*var(--u)); }
+.tall .kbtn b { font-size:calc(58*var(--u)); }
+/* Konfirmasi */
+.wide .kbody { top:27%; bottom:8%; }
+.kcrow { flex:1; gap:calc(36*var(--u)); }
+.kcrow img { height:calc(200*var(--u)); }
+.kcrow p { font-size:calc(42*var(--u)); }
+.kbtns { gap:calc(28*var(--u)); }
+.kbtns .kbtn { width:calc(320*var(--u)); height:calc(112*var(--u)); }
+/* Toast: teks di tengah, muncul di atas modal supaya tidak menutupi syarat */
+.screen .toast { justify-content:center; text-align:center; }
+.screen.peta .toast { top:calc(112*var(--u)); }
+/* Node peta: gembok, level, nama tidak saling menimpa */
+.pnode .lv { margin-top:calc(6*var(--u)); font-size:calc(30*var(--u)); }
+.pnode .nmp { margin-top:calc(4*var(--u)); }
+.pnode .nmp b.long { font-size:calc(21*var(--u)); }
+.tall .kbody { bottom:7%; }
+.tall .kbtn { width:calc(400*var(--u)); height:calc(128*var(--u)); }
+.tall .kbtn b { font-size:calc(54*var(--u)); }

@@ -660,7 +660,7 @@
   function renderNodes() {
     $('pnodes').innerHTML = WORLDS.map(w => `<button class="pnode ${wState[w.n].open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / 887 * 100).toFixed(2)}%;top:${(w.y / 1774 * 100).toFixed(2)}%">` +
       (wState[w.n].open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.png" alt=""></span>' : `<img class="lk" src="src/assets/images/pack/map_lock.png" alt="">`) +
-      `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.png" alt=""><b>${w.n}</b></span></button>`).join('');
+      `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.png" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span></button>`).join('');
   }
   renderNodes();
 
