@@ -854,3 +854,5 @@
 #shop .sh-feat .fx h4 { font-size:calc(36*var(--u)); }
 #shop .sh-feat .fx ul { list-style:none; margin:calc(6*var(--u)) 0 0; padding:0; font-size:calc(25*var(--u)); font-weight:800; color:#7a3d12; line-height:1.25; }
 #shop .sh-feat .fx li b { color:#2b8a17; }
+#shop .sh-feat .fb { transform:none; left:calc(-20*var(--u)); top:calc(-8*var(--u)); }
+#shop .sh-feat .fb b { transform:rotate(-13deg); padding-bottom:calc(4*var(--u)); }
