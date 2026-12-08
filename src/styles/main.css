@@ -1119,3 +1119,8 @@
 .kname { margin-top:calc(-36*var(--u)); }
 .tall .kbtn { width:calc(392*var(--u)); height:calc(112*var(--u)); }
 .tall .kbtn b { font-size:calc(56*var(--u)); }
+
+/* Toast lebih kecil (±75%) */
+.screen .toast { width:calc(540*var(--u)); min-height:calc(92*var(--u)); padding:calc(6*var(--u)) calc(34*var(--u)) calc(9*var(--u)) calc(152*var(--u)); font-size:calc(27*var(--u)); line-height:1.08; filter:drop-shadow(0 calc(5*var(--u)) 0 rgba(0,0,0,.2)); }
+.screen .itoast { width:calc(540*var(--u)); min-height:calc(92*var(--u)); padding:calc(6*var(--u)) calc(34*var(--u)) calc(9*var(--u)) calc(152*var(--u)); font-size:calc(26*var(--u)); }
+.screen.peta .toast { top:calc(120*var(--u)); }
