@@ -982,3 +982,53 @@
 #xpbox { left:calc(148*var(--u)); top:calc(96*var(--u)); width:calc(196*var(--u)); height:calc(28*var(--u)); }
 #xpclip { left:calc(3*var(--u)); top:calc(3*var(--u)); height:calc(22*var(--u)); }
 #xpclip img { width:calc(190*var(--u)); height:calc(22*var(--u)); }
+
+/* ================= KIT UI BARU: toast + modal interaktif ================= */
+.screen .toast { width:calc(720*var(--u)); max-width:96%; min-height:calc(123*var(--u)); padding:calc(10*var(--u)) calc(40*var(--u)) calc(10*var(--u)) calc(205*var(--u)); display:flex; align-items:center;
+  border:0; border-radius:0; background:transparent center/100% 100% no-repeat; color:#5a2e0e; font-size:calc(31*var(--u)); line-height:1.1; font-weight:800; white-space:normal; z-index:90;
+  filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(0,0,0,.2)); }
+.toast.t-ok { background-image:url("../assets/images/kit/toast_ok.png"); color:#1f5a10; }
+.toast.t-err { background-image:url("../assets/images/kit/toast_err.png"); color:#7a1010; }
+.toast.t-info { background-image:url("../assets/images/kit/toast_info.png"); color:#123a7a; }
+.toast.t-star { background-image:url("../assets/images/kit/toast_star.png"); color:#7a4a00; }
+.screen .itoast { width:calc(720*var(--u)); max-width:96%; min-height:calc(123*var(--u)); padding:calc(10*var(--u)) calc(40*var(--u)) calc(10*var(--u)) calc(205*var(--u)); border:0; border-radius:0; box-shadow:none;
+  background:url("../assets/images/kit/toast_ok.png") center/100% 100% no-repeat; color:#1f5a10; font-size:calc(30*var(--u)); font-weight:800; line-height:1.1; z-index:90; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(0,0,0,.2)); }
+.itoast img { display:none; }
+
+.kov { position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(15,10,4,.5); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
+#kovConfirm { z-index:61; background:rgba(15,10,4,.35); }
+.kbox { position:relative; background:center/100% 100% no-repeat; animation:kpop .22s ease-out; filter:drop-shadow(0 calc(10*var(--u)) 0 rgba(0,0,0,.25)); }
+@keyframes kpop { from { transform:scale(.9); opacity:0; } }
+.kbox.tall { width:calc(700*var(--u)); height:calc(1092*var(--u)); }
+.kbox.wide { width:calc(790*var(--u)); height:calc(560*var(--u)); }
+.ktitle { position:absolute; left:14%; right:17%; display:grid; place-items:center; text-align:center; color:#fff; font-weight:800; line-height:1.05; -webkit-text-stroke:calc(8*var(--u)) #6b3a14; paint-order:stroke fill; text-shadow:0 calc(3*var(--u)) 0 rgba(0,0,0,.25); }
+.tall .ktitle { top:calc(32*var(--u)); height:calc(105*var(--u)); font-size:calc(50*var(--u)); }
+.wide .ktitle { top:calc(28*var(--u)); height:calc(100*var(--u)); font-size:calc(34*var(--u)); }
+.kx { position:absolute; background:none; }
+.tall .kx { left:80%; top:5.5%; width:17%; height:11%; }
+.wide .kx { left:83%; top:12%; width:16%; height:22%; }
+.kbody { position:absolute; display:flex; flex-direction:column; align-items:center; gap:calc(14*var(--u)); }
+.tall .kbody { left:9%; right:9%; top:14.5%; bottom:8.5%; }
+.wide .kbody { left:8%; right:8%; top:28%; bottom:9%; justify-content:space-between; }
+.kthumb { width:100%; height:calc(235*var(--u)); flex:none; position:relative; border-radius:calc(30*var(--u)); border:calc(6*var(--u)) solid #e9b676; box-shadow:inset 0 0 0 calc(3*var(--u)) #fff3d0; background-color:#5db8f5; }
+.klock { position:absolute; left:50%; top:50%; width:calc(150*var(--u)); transform:translate(-50%,-50%); filter:drop-shadow(0 calc(5*var(--u)) 0 rgba(0,0,0,.3)); }
+.kname { position:relative; width:calc(400*var(--u)); height:calc(112*var(--u)); margin-top:calc(-62*var(--u)); flex:none; }
+.kname img, .krib img { position:absolute; inset:0; width:100%; height:100%; }
+.kname b, .krib b { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-weight:800; line-height:1; paint-order:stroke fill; }
+.kname b { font-size:calc(46*var(--u)); -webkit-text-stroke:calc(8*var(--u)) #6b3a14; padding-bottom:calc(8*var(--u)); }
+.krib { position:relative; width:calc(300*var(--u)); height:calc(94*var(--u)); flex:none; }
+.krib b { font-size:calc(40*var(--u)); -webkit-text-stroke:calc(7*var(--u)) #1e6a0a; padding-bottom:calc(8*var(--u)); }
+.kdesc { width:100%; flex:none; background:rgba(255,236,200,.8); border:calc(4*var(--u)) solid #edc48a; border-radius:calc(28*var(--u)); padding:calc(14*var(--u)) calc(22*var(--u)); text-align:center; font-weight:800; font-size:calc(31*var(--u)); line-height:1.2; color:#5a2e0e; }
+.kreq { width:100%; flex:none; background:rgba(240,200,140,.55); border:calc(4*var(--u)) solid #e3b274; border-radius:calc(26*var(--u)); padding:calc(12*var(--u)) calc(14*var(--u)); }
+.kreq h5 { text-align:center; font-size:calc(32*var(--u)); font-weight:800; color:#4a2408; margin-bottom:calc(4*var(--u)); }
+.kr2 { display:flex; align-items:center; gap:calc(14*var(--u)); background:rgba(255,246,222,.85); border-radius:calc(18*var(--u)); padding:calc(8*var(--u)) calc(14*var(--u)); margin-top:calc(6*var(--u)); font-weight:800; font-size:calc(28*var(--u)); color:#4a2408; }
+.kr2 img { height:calc(62*var(--u)); width:auto; flex:none; } .kr2 span { flex:1; line-height:1.1; } .kr2 em { font-style:normal; } .kr2 em.ok { color:#1f8a1f; } .kr2 em.no { color:#c4261c; }
+.kbtn { width:calc(430*var(--u)); height:calc(130*var(--u)); flex:none; background:center/100% 100% no-repeat; display:grid; place-items:center; transition:transform .1s; filter:drop-shadow(0 calc(5*var(--u)) 0 rgba(0,0,0,.2)); }
+.kbtn:active { transform:scale(.95); }
+.kbtn b { font-size:calc(54*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(9*var(--u)) #1e6a0a; paint-order:stroke fill; padding-bottom:calc(6*var(--u)); }
+.kbtn b.yl { -webkit-text-stroke-color:#b86a00; } .kbtn b.rd { -webkit-text-stroke-color:#8a1010; } .kbtn b.gy { -webkit-text-stroke-color:#666; }
+.kcrow { display:flex; align-items:center; justify-content:center; gap:calc(30*var(--u)); width:100%; }
+.kcrow img { height:calc(190*var(--u)); width:auto; }
+.kcrow p { font-weight:800; font-size:calc(40*var(--u)); line-height:1.15; text-align:center; color:#4a2408; }
+.kbtns { display:flex; gap:calc(26*var(--u)); width:100%; justify-content:center; }
+.kbtns .kbtn { width:calc(300*var(--u)); height:calc(104*var(--u)); } .kbtns .kbtn b { font-size:calc(44*var(--u)); }

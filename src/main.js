@@ -141,9 +141,15 @@
 
   // ================= UTIL =================
   let tt;
-  function toast(msg) {
-    const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1500);
+  function toastType(m) {
+    if (/kurang|gagal|tidak dapat|terkunci|belum terpenuhi|belum cukup|habis|layu|penuh/i.test(m)) return 'err';
+    if (/naik level|target tercapai|koleksi lengkap|perjalanan dimulai|selamat/i.test(m)) return 'star';
+    if (/^\+|panen|berhasil|terjual|dibeli|masuk tas|klaim|dipakai|terpasang|hadiah/i.test(m)) return 'ok';
+    return 'info';
+  }
+  function toast(msg, type) {
+    const t = $('toast'); t.textContent = msg; t.className = 'toast show t-' + (type || toastType(msg));
+    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800);
   }
   document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
   function floatText(txt, cls, x, y) {
@@ -629,21 +635,76 @@
   document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
 
   // ================= PETA: dunia-dunia (Grassland = dunia pertama) =================
+  const KIT = 'src/assets/images/kit/';
   const WORLDS = [
-    { n: '??? Biome', lv: 56, x: 170, y: 330 }, { n: 'Volcanic', lv: 51, x: 515, y: 330 },
-    { n: 'Pale Garden', lv: 46, x: 715, y: 570 }, { n: 'Dappled Forest', lv: 36, x: 410, y: 590 },
-    { n: 'Sakura', lv: 31, x: 150, y: 740 }, { n: 'Mangrove', lv: 41, x: 690, y: 770 },
-    { n: 'Snow', lv: 26, x: 430, y: 890 }, { n: 'Desert', lv: 21, x: 210, y: 1100 },
-    { n: 'Mushroom', lv: 16, x: 640, y: 1090 }, { n: 'Forest', lv: 6, x: 410, y: 1370 },
-    { n: 'Jungle', lv: 11, x: 690, y: 1370 }, { n: 'Grassland', lv: 1, x: 150, y: 1395, open: true }
+    { n: '??? Biome', cx: 170, cy: 300, lv: 56, x: 170, y: 330, d: 'Wilayah misterius yang diselimuti awan gelap dan penuh rahasia.' },
+    { n: 'Volcanic', cx: 515, cy: 300, lv: 51, x: 515, y: 330, d: 'Pulau gunung berapi dengan buah berapi yang sangat langka.' },
+    { n: 'Pale Garden', cx: 740, cy: 520, lv: 46, x: 715, y: 570, d: 'Taman misterius berbunga ungu dengan kristal yang bercahaya.' },
+    { n: 'Dappled Forest', cx: 410, cy: 590, lv: 36, x: 410, y: 590, d: 'Hutan musim gugur berdaun emas dengan panen berlimpah.' },
+    { n: 'Sakura', cx: 160, cy: 700, lv: 31, x: 150, y: 740, d: 'Area spesial dengan buah langka dan tanaman unik.' },
+    { n: 'Mangrove', cx: 690, cy: 770, lv: 41, x: 690, y: 770, d: 'Rawa bakau dengan akar raksasa dan buah dari air.' },
+    { n: 'Snow', cx: 430, cy: 890, lv: 26, x: 430, y: 890, d: 'Dataran bersalju dengan kristal es dan buah beku.' },
+    { n: 'Desert', cx: 205, cy: 1080, lv: 21, x: 210, y: 1100, d: 'Gurun luas dengan kaktus dan buah yang tahan panas.' },
+    { n: 'Mushroom', cx: 640, cy: 1090, lv: 16, x: 640, y: 1090, d: 'Taman jamur raksasa penuh warna dengan buah ajaib.' },
+    { n: 'Forest', cx: 405, cy: 1365, lv: 6, x: 410, y: 1370, d: 'Hutan pinus yang rindang dengan kayu dan buah hutan.' },
+    { n: 'Jungle', cx: 695, cy: 1385, lv: 11, x: 690, y: 1370, d: 'Hutan tropis lebat dengan air terjun dan buah eksotis.' },
+    { n: 'Grassland', cx: 175, cy: 1460, lv: 1, x: 150, y: 1395, open: true, d: 'Area perkebunan apel yang subur dengan hasil buah melimpah.' }
   ];
-  $('pnodes').innerHTML = WORLDS.map(w => `<button class="pnode ${w.open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / 887 * 100).toFixed(2)}%;top:${(w.y / 1774 * 100).toFixed(2)}%">` +
-    (w.open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.png" alt=""></span>' : '<img class="lk" src="src/assets/images/pack/map_lock.png" alt="">') +
-    `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.png" alt=""><b>${w.n}</b></span></button>`).join('');
-  $('pnodes').addEventListener('click', e => {
-    const b = e.target.closest('.pnode'); if (!b) return;
-    const w = WORLDS.find(x => x.n === b.dataset.w);
-    if (w.open) { showTab('Home'); toast('Selamat datang di Grassland!'); } else toast(w.n + ' masih terkunci (segera hadir)');
+  const byLv = WORLDS.slice().sort((a, b) => a.lv - b.lv);
+  const wState = {};
+  byLv.forEach((w, i) => { w.prev = i ? byLv[i - 1].n : null; wState[w.n] = { open: !!w.open, visited: false }; });
+  const reqOf = w => { const lvOk = S.lv >= w.lv, prevOk = !w.prev || wState[w.prev].visited; return { lvOk, prevOk, all: lvOk && prevOk }; };
+
+  function renderNodes() {
+    $('pnodes').innerHTML = WORLDS.map(w => `<button class="pnode ${wState[w.n].open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / 887 * 100).toFixed(2)}%;top:${(w.y / 1774 * 100).toFixed(2)}%">` +
+      (wState[w.n].open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.png" alt=""></span>' : `<img class="lk" src="src/assets/images/pack/map_lock.png" alt="">`) +
+      `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.png" alt=""><b>${w.n}</b></span></button>`).join('');
+  }
+  renderNodes();
+
+  // potongan gambar pulau dari peta untuk kartu Detail Lokasi
+  const thumbStyle = w => {
+    const px = Math.max(0, Math.min(100, (w.cx - 280) / (887 - 560) * 100)), py = Math.max(0, Math.min(100, (w.cy - 122) / (1774 - 244) * 100));
+    return `background-image:url(src/assets/images/v2/bg_peta.jpg);background-size:${(887 / 560 * 100).toFixed(1)}% auto;background-position:${px.toFixed(1)}% ${py.toFixed(1)}%`;
+  };
+  let curW = null;
+  const showK = (id, on) => { $(id).hidden = !on; };
+  function openDetail(w) {
+    curW = w; const open = wState[w.n].open, rq = reqOf(w);
+    let h = `<div class="kthumb" style="${thumbStyle(w)}">${open ? '' : `<img class="klock" src="${KIT}lock.png" alt="">`}</div>
+      <div class="kname"><img src="${KIT}plank_b.png" alt=""><b>${w.n}</b></div><div class="kdesc">${w.d}</div>`;
+    if (open) h += `<div class="krib"><img src="${KIT}ribbon_green.png" alt=""><b>&#10003; Terbuka</b></div><button class="kbtn" data-act="enter" style="background-image:url(${KIT}btn_green.png)"><b class="gr">Masuk</b></button>`;
+    else h += `<div class="kreq"><h5>Syarat Membuka:</h5>
+      <div class="kr2"><img src="${KIT}star.png" alt=""><span>Level ${w.lv}</span><em class="${rq.lvOk ? 'ok' : 'no'}">(${S.lv} / ${w.lv})</em></div>
+      <div class="kr2"><img src="${KIT}island.png" alt=""><span>Kunjungi Area ${w.prev}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
+      <button class="kbtn" data-act="unlock" style="background-image:url(${KIT}${rq.all ? 'btn_yellow' : 'btn_gray'}.png)"><b class="${rq.all ? 'yl' : 'gy'}">Buka</b></button>`;
+    $('kdBody').innerHTML = h; showK('kovDetail', true);
+  }
+  function openConfirm(kind) {
+    const w = curW, enter = kind === 'enter'; $('kcKind').value = kind;
+    $('kcTitle').textContent = enter ? 'Konfirmasi Perjalanan' : 'Konfirmasi Buka Area';
+    $('kcBody').innerHTML = `<div class="kcrow"><img src="${KIT}${enter ? 'signpost' : 'lock'}.png" alt=""><p>${enter ? 'Pergi ke lokasi<br>' + w.n + '?' : 'Buka area<br>' + w.n + '<br>sekarang?'}</p></div>
+      <div class="kbtns"><button class="kbtn" data-act="cancel" style="background-image:url(${KIT}btn_red.png)"><b class="rd">Batal</b></button>
+      <button class="kbtn" data-act="go" style="background-image:url(${KIT}${enter ? 'btn_green2' : 'btn_yellow'}.png)"><b class="${enter ? 'gr' : 'yl'}">${enter ? 'Masuk' : 'Buka'}</b></button></div>`;
+    showK('kovConfirm', true);
+  }
+  $('pnodes').addEventListener('click', e => { const b = e.target.closest('.pnode'); if (b) openDetail(WORLDS.find(x => x.n === b.dataset.w)); });
+  $('kovDetail').addEventListener('click', e => {
+    const a = e.target.closest('[data-act]'), act = a ? a.dataset.act : (e.target.id === 'kovDetail' ? 'close' : '');
+    if (act === 'close') showK('kovDetail', false);
+    else if (act === 'enter') openConfirm('enter');
+    else if (act === 'unlock') { if (!reqOf(curW).all) toast('Syarat pembukaan belum terpenuhi!', 'info'); else openConfirm('unlock'); }
+  });
+  $('kovConfirm').addEventListener('click', e => {
+    const a = e.target.closest('[data-act]'), act = a ? a.dataset.act : (e.target.id === 'kovConfirm' ? 'cancel' : '');
+    if (act === 'cancel') showK('kovConfirm', false);
+    else if (act === 'go') {
+      const w = curW; showK('kovConfirm', false); showK('kovDetail', false);
+      if ($('kcKind').value === 'enter') {
+        wState[w.n].visited = true;
+        if (w.n === 'Grassland') { toast('Perjalanan dimulai!', 'star'); showTab('Home'); } else toast(w.n + ' masih dalam pengembangan', 'info');
+      } else { wState[w.n].open = true; renderNodes(); toast('Area berhasil dibuka!', 'ok'); }
+    }
   });
   $('pBack').addEventListener('click', () => showTab('Home'));
   ['tggift','klaim'].forEach(id => $(id).addEventListener('click', () => {
