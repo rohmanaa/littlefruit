@@ -1140,9 +1140,8 @@
 #pmap .pold #pnodes, #pmap .pold > div { position:absolute; inset:0; }
 
 /* tombol panah pindah dunia */
-.pnav { top:calc(790*var(--u)); width:calc(92*var(--u)); transition:transform .12s, opacity .2s; z-index:5; }
+.pnav { top:calc(785*var(--u)); width:calc(110*var(--u)); transition:transform .12s, opacity .2s; z-index:5; }
 #pPrev { left:calc(8*var(--u)); } #pNext { right:calc(8*var(--u)); }
-#pNext img { transform:scaleX(-1); }
 .pnav img { width:100%; filter:drop-shadow(0 calc(4*var(--u)) 0 rgba(0,0,0,.3)); }
 .pnav:active:not(:disabled) { transform:scale(.92); }
 .pnav:disabled { opacity:.35; pointer-events:none; }
