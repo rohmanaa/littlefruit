@@ -856,13 +856,13 @@
 #shop .sh-feat .fx li b { color:#2b8a17; }
 #shop .sh-feat .fb { transform:none; left:calc(-20*var(--u)); top:calc(-8*var(--u)); }
 #shop .sh-feat .fb b { transform:rotate(-13deg); padding-bottom:calc(4*var(--u)); }
-/* Paket Petani: layout ala kartu penawaran (ikon kiri, chip isi, bar nama + harga) */
+/* Paket Petani: layout ala kartu penawaran, hanya pakai sprite yang ada (panel, slot, pill gem) */
 #shop .sh-feat { height:calc(262*var(--u)); margin-top:calc(34*var(--u)); }
 #shop .sh-feat .fi { left:calc(22*var(--u)); top:calc(34*var(--u)); height:calc(142*var(--u)); }
-#shop .sh-feat .fchips { position:absolute; left:calc(296*var(--u)); right:calc(26*var(--u)); top:calc(40*var(--u)); height:calc(124*var(--u)); display:flex; gap:calc(8*var(--u)); padding:calc(8*var(--u)); border-radius:calc(24*var(--u)); background:rgba(232,150,42,.28); box-shadow:inset 0 0 0 calc(3*var(--u)) rgba(200,120,30,.45); }
-#shop .sh-feat .fc { flex:1; min-width:0; position:relative; display:grid; place-items:center; border-radius:calc(18*var(--u)); background:linear-gradient(#fff6dc,#f6dca4); box-shadow:0 calc(3*var(--u)) 0 rgba(150,90,20,.35); }
-#shop .sh-feat .fc img { max-width:78%; max-height:calc(78*var(--u)); margin-bottom:calc(20*var(--u)); }
-#shop .sh-feat .fc b { position:absolute; bottom:calc(6*var(--u)); left:0; right:0; text-align:center; font-size:calc(30*var(--u)); line-height:1; color:#5a2a0a; -webkit-text-stroke:calc(5*var(--u)) #fff6dc; paint-order:stroke fill; }
-#shop .sh-feat .fbar { position:absolute; left:calc(16*var(--u)); right:calc(16*var(--u)); bottom:calc(14*var(--u)); height:calc(78*var(--u)); border-radius:calc(24*var(--u)); background:linear-gradient(#f7b84a,#e48a1c); box-shadow:inset 0 calc(3*var(--u)) 0 rgba(255,230,160,.7), 0 calc(3*var(--u)) 0 rgba(150,80,10,.4); }
-#shop .sh-feat .fbar h4 { position:absolute; left:calc(30*var(--u)); top:50%; transform:translateY(-54%); font-size:calc(40*var(--u)); color:#fff; -webkit-text-stroke:calc(8*var(--u)) #7a3d12; paint-order:stroke fill; }
-#shop .sh-feat .fbar .fbuy { right:calc(12*var(--u)); top:calc(4*var(--u)); }
+#shop .sh-feat .fchips { position:absolute; left:calc(296*var(--u)); right:calc(30*var(--u)); top:calc(34*var(--u)); height:calc(130*var(--u)); display:flex; gap:calc(6*var(--u)); }
+#shop .sh-feat .fc { flex:1; min-width:0; position:relative; display:grid; place-items:center; border:calc(18*var(--u)) solid transparent; border-image:url("../assets/images/v2/rw_slot.png") 62 fill / calc(18*var(--u)) stretch; }
+#shop .sh-feat .fc img { max-width:80%; max-height:calc(64*var(--u)); margin-bottom:calc(22*var(--u)); }
+#shop .sh-feat .fc b { position:absolute; bottom:calc(0*var(--u)); left:0; right:0; text-align:center; font-size:calc(28*var(--u)); line-height:1; color:#5a2a0a; }
+#shop .sh-feat .fbar { position:absolute; left:calc(30*var(--u)); right:calc(30*var(--u)); bottom:calc(18*var(--u)); height:calc(78*var(--u)); }
+#shop .sh-feat .fbar h4 { position:absolute; left:calc(4*var(--u)); top:50%; transform:translateY(-50%); font-size:calc(42*var(--u)); font-weight:800; color:#5a2a0a; }
+#shop .sh-feat .fbar .fbuy { right:0; top:0; }
