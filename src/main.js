@@ -626,7 +626,12 @@
   });
 
   // navigasi bawah: Shop membuka toko, tab lain menutupnya
-  function showTab(name) {
+  // ---- routing SPA berbasis hash: #/home #/peta #/rawat #/inventori #/shop (tombol Back & refresh ikut bekerja) ----
+  const ROUTE = { Home: 'home', Peta: 'peta', Rawat: 'rawat', Inventori: 'inventori', Shop: 'shop' };
+  const TAB_OF = Object.fromEntries(Object.entries(ROUTE).map(([k, v]) => [v, k]));
+  const routeTab = () => TAB_OF[location.hash.replace(/^#\/?/, '')] || 'Home';
+  function showTab(name, fromRoute) {
+    if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
     $('koleksi').hidden = true; closeInv();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
@@ -1007,3 +1012,8 @@
   updateDeco();
   applyPot();
   render();
+
+  // rute awal & tombol Back/Forward browser
+  history.replaceState({ tab: routeTab() }, '', '#/' + ROUTE[routeTab()]);
+  if (routeTab() !== 'Home') showTab(routeTab(), true);
+  window.addEventListener('popstate', () => { ['kovDetail', 'kovConfirm'].forEach(id => showK(id, false)); showTab(routeTab(), true); });

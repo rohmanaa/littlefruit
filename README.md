@@ -66,3 +66,9 @@ Calon komponen Vue: `components/care/PlotGrid`, `PlotInfoPanel`, `ActionButtons`
 1. `npm create vite@latest` (Vue) dan pasang Pinia + Vue Router.
 2. Pecah `index.html` jadi komponen di `src/components/*`.
 3. Pindahkan state & konstanta di `src/main.js` ke `stores/` dan `constants/`.
+
+## Loading & routing
+
+- Layar loading (`#loader` di `index.html`, logika di `src/preload.js`) memuat semua gambar dari `src/manifest.json` sebelum game tampil.
+- Setelah menambah/mengganti gambar di `src/assets`, jalankan: `node scripts/gen-manifest.mjs`, lalu commit `src/manifest.json`.
+- Navigasi tab memakai routing hash (`#/home`, `#/peta`, `#/rawat`, `#/inventori`, `#/shop`): tombol Back bekerja dan refresh tetap di tab yang sama.

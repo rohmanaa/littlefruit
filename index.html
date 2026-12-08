@@ -4,7 +4,20 @@
 <title>Aku Ingin Banyak Buah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lilita+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/styles/main.css"></head><body>
+<link rel="stylesheet" href="src/styles/main.css">
+<style>
+#loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(#86d4ff 0%,#5db8f5 48%,#86d36c 100%);font-family:"Lilita One","Baloo 2",system-ui,sans-serif;transition:opacity .4s}
+#loader.out{opacity:0;pointer-events:none}
+#loader .ldlogo{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff3a0,#ffc928 60%,#f29a12);border:7px solid #8a4a1c;box-shadow:0 6px 0 rgba(70,35,8,.45);display:grid;place-items:center;font-size:46px;animation:ldb 1.2s ease-in-out infinite}
+@keyframes ldb{50%{transform:translateY(-8px) scale(1.05)}}
+#loader h1{margin:0;font-weight:400;font-size:34px;line-height:1.05;text-align:center;color:#fff;-webkit-text-stroke:7px #7a3d12;paint-order:stroke fill;text-shadow:0 4px 0 rgba(90,46,14,.5);padding:0 24px}
+#loader .ldtrack{width:min(70vw,360px);height:30px;border-radius:18px;background:#6d3d16;border:4px solid #4a2509;overflow:hidden;box-shadow:inset 0 4px 0 rgba(0,0,0,.3),0 5px 0 rgba(70,35,8,.4)}
+#loader .ldbar{height:100%;width:0;border-radius:14px;background:linear-gradient(#b4f55c,#4cc417 55%,#2fa80f);box-shadow:inset 0 4px 0 rgba(255,255,255,.5);transition:width .15s}
+#loader .ldtxt{color:#fff;font-size:20px;-webkit-text-stroke:5px #4a2509;paint-order:stroke fill;letter-spacing:.02em}
+html:not(.ready) body{overflow:hidden}
+</style>
+</head><body>
+<div id="loader" role="status" aria-live="polite"><div class="ldlogo">🍎</div><h1>Aku Ingin<br>Banyak Buah</h1><div class="ldtrack"><div class="ldbar" id="ldBar"></div></div><div class="ldtxt"><span id="ldMsg">Memuat gambar…</span> <span id="ldPct">0%</span></div></div>
 
 <main class="screen" id="screen">
   <div class="bg" aria-hidden="true"></div>
@@ -163,5 +176,6 @@
 </div>
 </main>
 
+<script src="src/preload.js"></script>
 <script src="src/main.js"></script>
 </body></html>
