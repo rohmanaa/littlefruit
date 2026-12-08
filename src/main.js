@@ -715,6 +715,7 @@
     curD = i; bg.src = DUNIA[i].bg; renderNodes();
     $('pDtx').textContent = 'Dunia ' + (i + 1) + '/' + DUNIA.length;
     $('pDots').innerHTML = DUNIA.map((_, k) => `<i data-d="${k}" class="${k < i ? 'done' : k === i ? 'cur' : ''}"></i>`).join('');
+    $('pPrev').disabled = i === 0; $('pNext').disabled = i === DUNIA.length - 1;
     if (!old) return;
     // halaman lama geser ke kiri, halaman baru masuk dari kanan (kebalikannya saat mundur); tanpa celah di antaranya
     sliding = true;
@@ -724,6 +725,8 @@
     Promise.all(done).catch(() => {}).then(() => { old.remove(); sliding = false; });
   }
   curD = -1; setDunia(0);
+  $('pPrev').addEventListener('click', () => setDunia(curD - 1));
+  $('pNext').addEventListener('click', () => setDunia(curD + 1));
   $('pDots').addEventListener('click', e => { const d = e.target.closest('[data-d]'); if (d) setDunia(+d.dataset.d); });
   // geser kiri/kanan untuk pindah dunia
   let sx = 0, sy0 = 0, swAt = 0;

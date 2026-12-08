@@ -1138,3 +1138,11 @@
 #pmap .pold { position:absolute; inset:0; pointer-events:none; }
 #pmap .pold .pbg { position:absolute; inset:0; width:100%; height:100%; }
 #pmap .pold #pnodes, #pmap .pold > div { position:absolute; inset:0; }
+
+/* tombol panah pindah dunia */
+.pnav { top:calc(125*var(--u)); width:calc(100*var(--u)); transition:transform .12s, opacity .2s; z-index:5; }
+#pPrev { left:calc(15*var(--u)); } #pNext { right:calc(15*var(--u)); }
+#pNext img { transform:scaleX(-1); }
+.pnav img { width:100%; filter:drop-shadow(0 calc(4*var(--u)) 0 rgba(0,0,0,.3)); }
+.pnav:active:not(:disabled) { transform:scale(.92); }
+.pnav:disabled { opacity:.35; pointer-events:none; }
