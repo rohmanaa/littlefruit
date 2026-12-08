@@ -621,13 +621,31 @@
   function showTab(name) {
     $('koleksi').hidden = true; closeInv();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
-    screenEl.classList.toggle('rawat', name === 'Rawat'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
+    screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Shop') { openShop(); return; }
     closeShop();
     if (name === 'Inventori') { openInv(); return; }
-    if (name === 'Peta') toast('Menu: ' + name + ' (segera hadir)');
   }
   document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+
+  // ================= PETA: dunia-dunia (Grassland = dunia pertama) =================
+  const WORLDS = [
+    { n: '??? Biome', lv: 56, x: 170, y: 330 }, { n: 'Volcanic', lv: 51, x: 515, y: 330 },
+    { n: 'Pale Garden', lv: 46, x: 715, y: 570 }, { n: 'Dappled Forest', lv: 36, x: 410, y: 590 },
+    { n: 'Sakura', lv: 31, x: 150, y: 740 }, { n: 'Mangrove', lv: 41, x: 690, y: 770 },
+    { n: 'Snow', lv: 26, x: 430, y: 890 }, { n: 'Desert', lv: 21, x: 210, y: 1100 },
+    { n: 'Mushroom', lv: 16, x: 640, y: 1090 }, { n: 'Forest', lv: 6, x: 410, y: 1370 },
+    { n: 'Jungle', lv: 11, x: 690, y: 1370 }, { n: 'Grassland', lv: 1, x: 150, y: 1395, open: true }
+  ];
+  $('pnodes').innerHTML = WORLDS.map(w => `<button class="pnode ${w.open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / 887 * 100).toFixed(2)}%;top:${(w.y / 1774 * 100).toFixed(2)}%">` +
+    (w.open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.png" alt=""></span>' : '<img class="lk" src="src/assets/images/pack/map_lock.png" alt="">') +
+    `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.png" alt=""><b>${w.n}</b></span></button>`).join('');
+  $('pnodes').addEventListener('click', e => {
+    const b = e.target.closest('.pnode'); if (!b) return;
+    const w = WORLDS.find(x => x.n === b.dataset.w);
+    if (w.open) { showTab('Home'); toast('Selamat datang di Grassland!'); } else toast(w.n + ' masih terkunci (segera hadir)');
+  });
+  $('pBack').addEventListener('click', () => showTab('Home'));
   ['tggift','klaim'].forEach(id => $(id).addEventListener('click', () => {
     if (S.collected < S.goal) { toast('Kumpulkan ' + (S.goal - S.collected) + ' apel lagi'); return; }
     S.collected = 0; S.gem += 50; bump($('curGem')); render(); toast('Target tercapai! +50 Gem');
