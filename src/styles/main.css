@@ -961,8 +961,6 @@
 .pnode .nmp { position:relative; width:calc(190*var(--u)); height:calc(56*var(--u)); margin-top:calc(3*var(--u)); }
 .pnode .nmp img { position:absolute; inset:0; width:100%; height:100%; }
 .pnode .nmp b { position:absolute; inset:0; display:grid; place-items:center; font-size:calc(25*var(--u)); line-height:1; color:#fff; padding-bottom:calc(3*var(--u)); white-space:nowrap; }
-#pBack { left:calc(15*var(--u)); top:calc(125*var(--u)); width:calc(100*var(--u)); transition:transform .12s; } #pBack:active { transform:scale(.92); }
-#pBack img { width:100%; filter:drop-shadow(0 calc(4*var(--u)) 0 rgba(0,0,0,.3)); }
 #pTitle { left:calc(235*var(--u)); top:calc(112*var(--u)); width:calc(475*var(--u)); height:calc(105*var(--u)); pointer-events:none; }
 #pTitle img { position:absolute; inset:0; width:100%; height:100%; }
 #pTitle b { position:absolute; inset:0; display:grid; place-items:center; padding-bottom:calc(10*var(--u)); font-size:calc(50*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(8*var(--u)) #7a3d12; paint-order:stroke fill; text-shadow:0 calc(4*var(--u)) 0 rgba(90,46,14,.5); }
@@ -1134,9 +1132,9 @@
 #pDots i.cur { background:#ffd21f; box-shadow:0 0 calc(8*var(--u)) rgba(255,210,31,.95); }
 .pnode.v2 { transform:translate(-50%,0); }
 .pnode.v2:active { transform:translate(-50%,0) scale(.94); }
-#pmap.sl .pbg, #pmap.sl #pnodes { animation:dunSl .3s ease-out; }
-#pmap.sr .pbg, #pmap.sr #pnodes { animation:dunSr .3s ease-out; }
-@keyframes dunSl { from { opacity:0; transform:translateX(7%); } to { opacity:1; transform:none; } }
-@keyframes dunSr { from { opacity:0; transform:translateX(-7%); } to { opacity:1; transform:none; } }
 .pnode.v2 .lv { margin-top:calc(-22*var(--u)); position:relative; z-index:1; }
 .pnode.v2 .nmp { margin-top:calc(-10*var(--u)); }
+#pmap { overflow:hidden; }
+#pmap .pold { position:absolute; inset:0; pointer-events:none; }
+#pmap .pold .pbg { position:absolute; inset:0; width:100%; height:100%; }
+#pmap .pold #pnodes, #pmap .pold > div { position:absolute; inset:0; }

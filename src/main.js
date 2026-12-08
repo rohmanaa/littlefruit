@@ -704,13 +704,24 @@
       (wState[w.n].open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""></span>' : `<img class="lk" src="src/assets/images/pack/map_lock.webp" alt="">`) +
       `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.webp" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span></button>`).join('');
   }
+  let sliding = false;
   function setDunia(i) {
     i = Math.max(0, Math.min(DUNIA.length - 1, i)); if (i === curD && $('pnodes').children.length) return;
-    const dir = i > curD ? 1 : -1; curD = i;
-    $('pbgImg').src = DUNIA[i].bg; renderNodes();
+    if (sliding) return;
+    const first = curD < 0, dir = i > curD ? 1 : -1, m = $('pmap'), bg = $('pbgImg'), nd = $('pnodes');
+    // salin halaman lama sebagai lapisan sementara, supaya bisa ikut bergeser keluar
+    let old = null;
+    if (!first) { old = document.createElement('div'); old.className = 'pold'; old.append(bg.cloneNode(), nd.cloneNode(true)); old.firstChild.removeAttribute('id'); old.lastChild.removeAttribute('id'); m.append(old); }
+    curD = i; bg.src = DUNIA[i].bg; renderNodes();
     $('pDtx').textContent = 'Dunia ' + (i + 1) + '/' + DUNIA.length;
     $('pDots').innerHTML = DUNIA.map((_, k) => `<i data-d="${k}" class="${k < i ? 'done' : k === i ? 'cur' : ''}"></i>`).join('');
-    const m = $('pmap'); m.classList.remove('sl', 'sr'); void m.offsetWidth; m.classList.add(dir > 0 ? 'sl' : 'sr');
+    if (!old) return;
+    // halaman lama geser ke kiri, halaman baru masuk dari kanan (kebalikannya saat mundur); tanpa celah di antaranya
+    sliding = true;
+    const opt = { duration: 320, easing: 'ease-out', fill: 'both' };
+    old.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-100 * dir}%)` }], opt);
+    const done = [bg, nd].map(el => el.animate([{ transform: `translateX(${100 * dir}%)` }, { transform: 'translateX(0)' }], opt).finished);
+    Promise.all(done).catch(() => {}).then(() => { old.remove(); sliding = false; });
   }
   curD = -1; setDunia(0);
   $('pDots').addEventListener('click', e => { const d = e.target.closest('[data-d]'); if (d) setDunia(+d.dataset.d); });
@@ -771,7 +782,6 @@
       } else { wState[w.n].open = true; renderNodes(); toast('Area berhasil dibuka!', 'ok'); }
     }
   });
-  $('pBack').addEventListener('click', () => showTab('Home'));
   ['tggift','klaim'].forEach(id => $(id).addEventListener('click', () => {
     if (S.collected < S.goal) { toast('Kumpulkan ' + (S.goal - S.collected) + ' apel lagi'); return; }
     S.collected = 0; S.gem += 50; bump($('curGem')); render(); toast('Target tercapai! +50 Gem');
