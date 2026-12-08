@@ -500,6 +500,8 @@
     $('invConfirm').hidden = false;
   });
   $('icNo').addEventListener('click', () => { $('invConfirm').hidden = true; });
+  $('icX').addEventListener('click', () => $('icNo').click());
+  $('mX').addEventListener('click', () => $('mNo').click());
   $('icYes').addEventListener('click', invRun);
 
   let pending = null;

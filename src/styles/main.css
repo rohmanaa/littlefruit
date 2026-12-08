@@ -1032,3 +1032,28 @@
 .kcrow p { font-weight:800; font-size:calc(40*var(--u)); line-height:1.15; text-align:center; color:#4a2408; }
 .kbtns { display:flex; gap:calc(26*var(--u)); width:100%; justify-content:center; }
 .kbtns .kbtn { width:calc(300*var(--u)); height:calc(104*var(--u)); } .kbtns .kbtn b { font-size:calc(44*var(--u)); }
+
+/* ================= MODAL SHOP & INVENTORI: bingkai kit UI ================= */
+#invDetail .ibox { width:calc(860*var(--u)); padding:calc(10*var(--u)) 0 0; border-style:solid; border-color:transparent; border-width:calc(215*var(--u)) calc(80*var(--u)) calc(70*var(--u)) calc(80*var(--u));
+  border-image:url("../assets/images/kit/panel_wide_a.png") 105 70 45 40 fill / calc(213*var(--u)) calc(142*var(--u)) calc(91*var(--u)) calc(81*var(--u)) stretch; background:none; border-radius:0; filter:drop-shadow(0 calc(10*var(--u)) 0 rgba(0,0,0,.25)); }
+#invDetail .irib { display:none; }
+#invDetail .irt { top:calc(-170*var(--u)); height:calc(100*var(--u)); padding-bottom:calc(6*var(--u)); -webkit-text-stroke:calc(9*var(--u)) #6b3a14; }
+#invDetail .ix { right:calc(-74*var(--u)); top:calc(-136*var(--u)); width:calc(130*var(--u)); height:calc(130*var(--u)); } #invDetail .ix img { display:none; }
+#invConfirm .ibox.sm { width:calc(760*var(--u)); padding:0; gap:calc(34*var(--u)); border-style:solid; border-color:transparent; border-width:calc(190*var(--u)) calc(60*var(--u)) calc(64*var(--u)) calc(60*var(--u));
+  border-image:url("../assets/images/kit/panel_wide_a.png") 105 70 45 40 fill / calc(189*var(--u)) calc(126*var(--u)) calc(81*var(--u)) calc(72*var(--u)) stretch; background:none; border-radius:0; filter:drop-shadow(0 calc(10*var(--u)) 0 rgba(0,0,0,.25)); }
+#invConfirm .irib { display:none; }
+#invConfirm .irt.s { top:calc(-150*var(--u)); height:calc(90*var(--u)); font-size:calc(40*var(--u)); padding-bottom:calc(6*var(--u)); -webkit-text-stroke:calc(8*var(--u)) #6b3a14; }
+#invConfirm .ix.s { right:calc(-64*var(--u)); top:calc(-120*var(--u)); width:calc(115*var(--u)); height:calc(115*var(--u)); }
+.modal .mbox { width:calc(790*var(--u)); padding:0; border-style:solid; border-color:transparent; border-width:calc(195*var(--u)) calc(66*var(--u)) calc(64*var(--u)) calc(66*var(--u));
+  border-image:url("../assets/images/kit/panel_wide_a.png") 105 70 45 40 fill / calc(196*var(--u)) calc(131*var(--u)) calc(84*var(--u)) calc(75*var(--u)) stretch; background:none; border-radius:0; box-shadow:none;
+  filter:drop-shadow(0 calc(10*var(--u)) 0 rgba(0,0,0,.25)); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:calc(130*var(--u)); }
+.modal .mplank { left:50%; top:calc(-155*var(--u)); width:auto; height:calc(100*var(--u)); transform:translateX(-50%); background:none; display:grid; place-items:center; }
+.modal .mbox h3 { font-size:calc(40*var(--u)); -webkit-text-stroke:calc(9*var(--u)) #6b3a14; padding-bottom:calc(6*var(--u)); }
+.mx { position:absolute; right:calc(-65*var(--u)); top:calc(-122*var(--u)); width:calc(120*var(--u)); height:calc(120*var(--u)); background:none; }
+.modal .mbtns button { width:calc(300*var(--u)); height:calc(104*var(--u)); flex:none; border:0; border-image:none; background:center/100% 100% no-repeat; padding:0 0 calc(8*var(--u)); filter:drop-shadow(0 calc(5*var(--u)) 0 rgba(0,0,0,.2)); }
+.modal .mbtns .yes { background-image:url("../assets/images/kit/btn_green2.png"); }
+.modal .mbtns .no { background-image:url("../assets/images/kit/btn_red.png"); }
+.ibtn { border:0; border-image:none; background:url("../assets/images/kit/btn_green.png") center/100% 100% no-repeat; height:calc(120*var(--u)); min-width:calc(360*var(--u)); padding:0 calc(10*var(--u)) calc(8*var(--u)); filter:drop-shadow(0 calc(5*var(--u)) 0 rgba(0,0,0,.2)); }
+.ibtn.r { background-image:url("../assets/images/kit/btn_red.png"); }
+.ibtns .ibtn { min-width:calc(290*var(--u)); height:calc(104*var(--u)); }
+.ibtn:disabled, .ibtn.used { background-image:url("../assets/images/kit/btn_gray.png"); filter:none; }
