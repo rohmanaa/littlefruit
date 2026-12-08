@@ -805,7 +805,10 @@
     $('dpTitle').textContent = title; $('dpTitle').classList.toggle('two', title.length > 14); $('dpBody').innerHTML = html; $('dPop').hidden = false;
   }
   const dPopClose = () => { $('dPop').hidden = true; };
-  const dItems = r => '<div class="ditems">' + Object.keys(r).map(k => `<div class="ditem"><img src="${DIT[k].img}" alt="${DIT[k].n}"><b>×${fmt(r[k])}</b></div>`).join('') + '</div>';
+  // tier tinggi (Peti, Penyiram, bonus streak) diberi cahaya berputar di belakangnya
+  const dRare = r => !!(r.chest || r.can);
+  const dRays = html => '<div class="drare"><img class="drays" src="' + DI + 'daily/rays.webp" alt="">' + html + '</div>';
+  const dItems = (r, rare = dRare(r)) => { const h = '<div class="ditems">' + Object.keys(r).map(k => `<div class="ditem"><img src="${DIT[k].img}" alt="${DIT[k].n}"><b>×${fmt(r[k])}</b></div>`).join('') + '</div>'; return rare ? dRays(h) : h; };
   function dDetail(r, note) {
     const keys = Object.keys(r), one = keys.length === 1;
     dPop('Detail Hadiah', `<div class="ditems">${keys.map(k => `<div class="ditem"><img src="${DIT[k].img}" alt="">${one ? '' : '<b>×' + fmt(r[k]) + '</b>'}</div>`).join('')}</div>
@@ -823,7 +826,7 @@
     try { localStorage.setItem(DKEY, JSON.stringify(D)); } catch (e) {}
     dGive(r); if (m) dGive(m);
     render(); renderDaily();
-    dPop('Kamu Mendapatkan!', dItems(r) + (m ? `<h4>Bonus ${day} hari berturut-turut!</h4>` + dItems(m) : '') + '<button class="dbtn" data-d="close">OK</button>');
+    dPop('Kamu Mendapatkan!', dItems(r) + (m ? `<h4>Bonus ${day} hari berturut-turut!</h4>` + dItems(m, true) : '') + '<button class="dbtn" data-d="close">OK</button>');
   }
   function dUpdate() {
     $('dailyBadge').style.display = dClaimed() ? 'none' : '';

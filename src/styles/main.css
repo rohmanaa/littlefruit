@@ -1239,7 +1239,8 @@
 .dday img.ck { position:absolute; right:-1.4cqw; bottom:-1.8cqw; width:5cqw; height:5cqw; }
 .dbtn { height:10cqw; min-width:28cqw; padding:0 3cqw .8cqw; display:grid; place-items:center; flex:none; background:url("../assets/images/btn/pill_g.webp") center/100% 100% no-repeat; font-weight:800; font-size:4.4cqw; line-height:1; color:#fff; -webkit-text-stroke:.8cqw #1f5a10; paint-order:stroke fill; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.3)); }
 .dbtn.b { background-image:url("../assets/images/btn/pill_b.webp"); -webkit-text-stroke-color:#123f8c; }
-.dbtn.big { align-self:center; width:52cqw; height:12.5cqw; font-size:5.6cqw; }
+.dbtn.big { align-self:center; width:37cqw; min-width:0; height:13.2cqw; padding:0 1cqw .9cqw; font-size:5.4cqw; }
+.dbtn.big:disabled { font-size:3.8cqw; }
 .dbtn:disabled { background-image:url("../assets/images/btn/pill_cream.webp"); color:#8a6a45; -webkit-text-stroke:0; filter:none; }
 .kov .dmodal { width:82cqw; }
 .kov .kmodal .dpbody { color:var(--ink); text-align:center; border-radius:3cqw; background:linear-gradient(#fff4d6,#f6dba3); padding:3cqw; gap:2.4cqw; }
@@ -1250,3 +1251,9 @@
 .ditem { display:flex; flex-direction:column; align-items:center; } .ditem img { width:21cqw; height:21cqw; object-fit:contain; } .ditem b { font-size:6cqw; font-weight:800; line-height:1.1; }
 .dbig { width:23cqw; height:23cqw; object-fit:contain; }
 .dbtns { display:flex; gap:3cqw; }
+
+/* cahaya berputar untuk hadiah tier tinggi */
+.drare { position:relative; width:100%; min-height:44cqw; display:flex; align-items:center; justify-content:center; isolation:isolate; overflow:hidden; }
+.drare .ditems { background:none; }
+.drays { position:absolute; left:50%; top:50%; width:54cqw; height:54cqw; margin:-27cqw 0 0 -27cqw; z-index:-1; pointer-events:none; animation:drspin 9s linear infinite; }
+@keyframes drspin { to { transform:rotate(360deg); } }
