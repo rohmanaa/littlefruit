@@ -8,7 +8,7 @@
     partly: { n: 'Berawan Tipis', ic: 'i_partly', big: 'w_partly',   w: 26, amb: 'garden',  d: 'Matahari malu-malu di balik awan. Cuaca paling santai untuk berkebun.', fx: ['Tidak ada pengaruh'], drain: 1, grow: 1, rain: 0 },
     cloud:  { n: 'Mendung',      ic: 'i_cloud',  big: 'w_partly',    w: 12, amb: 'garden',  d: 'Langit abu-abu, udara sejuk. Tanah lebih lambat kering.', fx: ['Tanah mengering 20% lebih lambat'], drain: .8, grow: 1, rain: 0 },
     rain:   { n: 'Hujan',        ic: 'i_rain',   big: 'w_rain',      w: 20, amb: 'rain',    d: 'Hujan turun. Air tanah terisi sendiri, tidak perlu menyiram.', fx: ['Air tanah +0,12%/detik', 'Tanah tidak cepat kering'], drain: .5, grow: 1.05, rain: .12 },
-    storm:  { n: 'Badai',        ic: 'i_storm',  big: 'w_storm',     w: 10, amb: 'thunder', d: 'Hujan deras dan petir! Air tanah terisi cepat, tanaman tumbuh lebih cepat.', fx: ['Air tanah +0,25%/detik', 'Tumbuh +15%'], drain: .3, grow: 1.15, rain: .25 },
+    storm:  { n: 'Badai',        ic: 'i_storm',  big: 'w_storm',     w: 10, amb: 'rain', d: 'Hujan deras dan petir! Air tanah terisi cepat, tanaman tumbuh lebih cepat.', fx: ['Air tanah +0,25%/detik', 'Tumbuh +15%'], drain: .3, grow: 1.15, rain: .25 },
   };
   const KEYS = Object.keys(TYPES), TOTAL = KEYS.reduce((a, k) => a + TYPES[k].w, 0);
   const hash = n => { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
@@ -48,6 +48,7 @@
     if (cur === 'storm' && t > nextBolt) {
       nextBolt = t + 3500 + Math.random() * 6000;
       flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+      if (fx.offsetParent && window.Snd) setTimeout(() => { if (cur === 'storm') Snd.sfx('thunder', 500); }, 250 + Math.random() * 600);   // petir menyusul tepat setelah kilat
     }
     raf = requestAnimationFrame(loop);
   }

@@ -2,14 +2,14 @@
 (() => {
   const D = 'src/assets/audio/';
   const BGM = { garden: 'bgm-main-garden.ogg', relax: 'bgm-relaxing.ogg', acoustic: 'bgm-acoustic.ogg' };
-  const SFX = { click: 'sfx-button-click.mp3', water: 'sfx-watering.mp3', dig: 'sfx-shovel.mp3', grow: 'sfx-plant-grow.mp3', harvest: 'sfx-harvest.mp3', buy: 'sfx-purchase.mp3', coin: 'sfx-coin.mp3' };
-  const AMB = { garden: 'ambience-garden.mp3', rain: 'ambience-rain.mp3', thunder: 'ambience-thunder.mp3' };
+  const SFX = { click: 'sfx-button-click.mp3', water: 'sfx-watering.mp3', dig: 'sfx-shovel.mp3', grow: 'sfx-plant-grow.mp3', harvest: 'sfx-harvest.mp3', buy: 'sfx-purchase.mp3', coin: 'sfx-coin.mp3', thunder: 'sfx-thunder.mp3' };
+  const AMB = { garden: 'ambience-garden.mp3', rain: 'ambience-rain.mp3' };
   let cfg = { music: true, sfx: true };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('lf_snd') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('lf_snd', JSON.stringify(cfg)); } catch (e) {} };
   let unlocked = false, bgmKey = null, ambKey = null, ambOn = true, bgmEl = null, ambEl = null;
   const VOL = { bgm: .35, amb: .5, sfx: .9 };
-  const KV = { click: .55, coin: .7, water: .85 };   // penyeimbang per efek
+  const KV = { click: .8, coin: .7, water: .85, dig: 1.15, thunder: 1 };   // penyeimbang per efek
   const mk = (src, loop, vol) => { const a = new Audio(D + src); a.loop = loop; a.volume = vol; a.preload = 'auto'; return a; };
   const cache = {}, last = {};
 
@@ -46,7 +46,7 @@
       if (!cfg.sfx || !unlocked || !SFX[key]) return;
       const t = performance.now(); if (last[key] && t - last[key] < gap) return; last[key] = t;
       const base = cache[key] || (cache[key] = mk(SFX[key], false, VOL.sfx));
-      const a = base.cloneNode(); a.volume = VOL.sfx * (KV[key] || 1); a.play().catch(() => {});
+      const a = base.cloneNode(); a.volume = Math.min(1, VOL.sfx * (KV[key] || 1)); a.play().catch(() => {});
     },
     set(k, v) { cfg[k] = !!v; save(); if (k === 'music') { applyBgm(); applyAmb(); } },
   };
