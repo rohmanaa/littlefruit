@@ -1,0 +1,34 @@
+/* UI kit reusable: tab, tombol, chip, switch, slider, bar.
+   Skala: 1 satuan "k" = 1/1086 lebar layar. Dalam sebuah panel boleh override: .panel { --k: calc(94cqw/1086); }
+   Pakai:  <div class="ui-tabs"><button class="ui-tab on">..</button></div>
+           <button class="ui-btn">Ya</button>  varian: .r merah  .g hijau  .n krem  .sq kotak(ikon)  .lg besar
+           <button class="ui-switch on"></button>  <input class="ui-range" type="range" style="--v:60%">
+           <span class="ui-chip">Judul</span>  <div class="ui-bar"><i style="width:40%"></i><b>40%</b></div> (i.b biru, i.p ungu) */
+.screen { --k:calc(100cqw/1086); }
+.ui-tabs { display:flex; gap:calc(10*var(--k)); }
+.ui-tab { flex:1; min-width:0; height:calc(112*var(--k)); border-radius:calc(26*var(--k)) calc(26*var(--k)) calc(14*var(--k)) calc(14*var(--k)); background:linear-gradient(#fcebd0,#ecc88f); border:calc(4*var(--k)) solid #c98a45; box-shadow:0 calc(5*var(--k)) 0 #a86a2e, inset 0 calc(3*var(--k)) 0 rgba(255,255,255,.7); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(2*var(--k)); color:#5b2a14; font-size:calc(29*var(--k)); line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.ui-tab svg, .ui-tab img { width:calc(56*var(--k)); height:calc(50*var(--k)); object-fit:contain; }
+.ui-tab.on { background:linear-gradient(#ffe95e,#f9b800); border-color:#e08a00; box-shadow:0 calc(5*var(--k)) 0 #b86a00, inset 0 calc(3*var(--k)) 0 rgba(255,255,255,.75); }
+.ui-tab.sm { height:calc(96*var(--k)); border-radius:calc(22*var(--k)); font-size:calc(28*var(--k)); gap:calc(4*var(--k)); } .ui-tab.sm svg { width:calc(46*var(--k)); height:calc(42*var(--k)); } .ui-tab.sm img { height:calc(42*var(--k)); width:auto; }
+.ui-tab:active { transform:translateY(calc(2*var(--k))); }
+.ui-btn { display:inline-flex; align-items:center; justify-content:center; gap:calc(10*var(--k)); height:calc(64*var(--k)); padding:0 calc(34*var(--k)); border-radius:calc(22*var(--k)); background:linear-gradient(#ffe45a,#f8b200); border:calc(4*var(--k)) solid #d98400; box-shadow:0 calc(5*var(--k)) 0 #a86100, inset 0 calc(3*var(--k)) 0 rgba(255,255,255,.7); font-size:calc(32*var(--k)); line-height:1; color:#5b2a14; white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.ui-btn:active { transform:translateY(calc(3*var(--k))); box-shadow:0 calc(2*var(--k)) 0 #a86100, inset 0 calc(3*var(--k)) 0 rgba(255,255,255,.7); }
+.ui-btn.r { background:linear-gradient(#ff6b5e,#d8281f); border-color:#8c1d12; box-shadow:0 calc(5*var(--k)) 0 #7a170e, inset 0 calc(3*var(--k)) 0 rgba(255,255,255,.4); color:#fff; }
+.ui-btn.g { background:linear-gradient(#8de04a,#3fa81a); border-color:#2d8e12; box-shadow:0 calc(5*var(--k)) 0 #1f6b0a, inset 0 calc(3*var(--k)) 0 rgba(255,255,255,.45); color:#fff; }
+.ui-btn.n { background:linear-gradient(#fff3da,#f2d9aa); border-color:#d6a460; box-shadow:0 calc(5*var(--k)) 0 #c08a46, inset 0 calc(3*var(--k)) 0 rgba(255,255,255,.7); }
+.ui-btn.sq { width:calc(76*var(--k)); height:calc(62*var(--k)); padding:0; border-radius:calc(18*var(--k)); } .ui-btn.sq img { width:calc(42*var(--k)); }
+.ui-btn.lg { height:calc(84*var(--k)); font-size:calc(30*var(--k)); } .ui-btn.lg img { width:calc(44*var(--k)); }
+.ui-btn:disabled { filter:grayscale(.9); opacity:.55; pointer-events:none; }
+.ui-chip { max-width:100%; display:inline-flex; align-items:center; gap:calc(8*var(--k)); height:calc(62*var(--k)); padding:0 calc(24*var(--k)) 0 calc(12*var(--k)); border-radius:calc(16*var(--k)); background:linear-gradient(#b8722f,#8a4a1c); border:calc(4*var(--k)) solid #5b2a14; font-size:calc(34*var(--k)); color:#fff; -webkit-text-stroke:calc(5*var(--k)) #4a2008; paint-order:stroke fill; box-shadow:0 calc(4*var(--k)) 0 rgba(60,25,5,.5); white-space:nowrap; }
+.ui-chip img { width:calc(46*var(--k)); height:calc(44*var(--k)); object-fit:contain; }
+.ui-switch { position:relative; flex:none; width:calc(94*var(--k)); height:calc(50*var(--k)); border-radius:calc(25*var(--k)); background:linear-gradient(#7a786c,#98968a); border:calc(3*var(--k)) solid #5e5c52; box-shadow:inset 0 calc(4*var(--k)) 0 rgba(0,0,0,.25); transition:.15s; cursor:pointer; padding:0; }
+.ui-switch::after { content:""; position:absolute; left:calc(3*var(--k)); top:calc(2*var(--k)); width:calc(40*var(--k)); height:calc(40*var(--k)); border-radius:50%; background:#fff; border:calc(3*var(--k)) solid #cfcabd; box-shadow:0 calc(3*var(--k)) 0 rgba(0,0,0,.25); transition:.15s; }
+.ui-switch.on { background:linear-gradient(#41b81c,#74dd3d); border-color:#2d8e12; } .ui-switch.on::after { left:calc(45*var(--k)); }
+.ui-range { -webkit-appearance:none; appearance:none; width:calc(290*var(--k)); max-width:100%; height:calc(30*var(--k)); border-radius:calc(15*var(--k)); border:calc(3*var(--k)) solid #4d4a40; outline:0; margin:0; background:linear-gradient(90deg,#43b01a 0,#8fe04a var(--v,50%),#7b7a70 var(--v,50%)); box-shadow:inset 0 calc(4*var(--k)) 0 rgba(0,0,0,.2); }
+.ui-range::-webkit-slider-thumb { -webkit-appearance:none; width:calc(46*var(--k)); height:calc(46*var(--k)); border-radius:50%; background:#fff; border:calc(4*var(--k)) solid #d0c8b4; box-shadow:0 calc(3*var(--k)) 0 rgba(0,0,0,.25); }
+.ui-range::-moz-range-thumb { width:calc(38*var(--k)); height:calc(38*var(--k)); border-radius:50%; background:#fff; border:calc(4*var(--k)) solid #d0c8b4; }
+.ui-bar { position:relative; height:calc(44*var(--k)); border-radius:calc(22*var(--k)); background:#6e6a5e; border:calc(4*var(--k)) solid #4d4a40; overflow:hidden; box-shadow:inset 0 calc(5*var(--k)) 0 rgba(0,0,0,.25); }
+.ui-bar i { position:absolute; left:0; top:0; bottom:0; border-radius:calc(20*var(--k)); background:linear-gradient(#9ae84a,#43b01a); box-shadow:inset 0 calc(5*var(--k)) 0 rgba(255,255,255,.4); min-width:calc(22*var(--k)); }
+.ui-bar i.b { background:linear-gradient(#69cdfc,#1a7fd8); } .ui-bar i.p { background:linear-gradient(#c58bff,#8a3fd6); }
+.ui-bar b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(27*var(--k)); color:#fff; -webkit-text-stroke:calc(5*var(--k)) rgba(30,50,10,.85); paint-order:stroke fill; }
+.ui-bar.sm { height:calc(30*var(--k)); border-width:calc(3*var(--k)); }

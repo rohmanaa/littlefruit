@@ -140,7 +140,7 @@
   const body = $('pfBody');
 
   const nameNow = () => { const e = $('nm'); return (P.name || (e && e.textContent) || 'PetaniBuah'); };
-  const bar = (pct, txt, c) => '<div class="pf-bar"><i class="' + (c || '') + '" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i>' + (txt ? '<b>' + txt + '</b>' : '') + '</div>';
+  const bar = (pct, txt, c) => '<div class="ui-bar"><i class="' + (c || '') + '" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i>' + (txt ? '<b>' + txt + '</b>' : '') + '</div>';
   const plaque = (t, ic) => '<div class="pf-plq">' + im('bar_' + t.bar) + (ic ? im(ic, 'ic') : '') + '<b>' + esc(t.n) + '</b></div>';
 
   // ---------- tab: Profil ----------
@@ -148,15 +148,15 @@
     const t = tget(P.title), pct = s.exp / s.max * 100;
     return '<div class="pf-pane">' +
       '<div class="pf-card pf-who">' +
-        '<div class="pf-av">' + im('av_boy') + '<button class="pf-edit" data-a="soon" aria-label="Ubah avatar">' + im('ic_pencil') + '</button></div>' +
+        '<div class="pf-av">' + im('av_boy') + '<button class="ui-btn sq pf-edit" data-a="soon" aria-label="Ubah avatar">' + im('ic_pencil') + '</button></div>' +
         '<div class="pf-right">' + im('il_house', 'pf-home') +
-          '<div class="pf-nrow">' + (edName ? '<input class="pf-nm-in" id="pfNm" maxlength="14" value="' + esc(nameNow()) + '">' : '<span class="pf-nm lil">' + esc(nameNow()) + '</span>') + '<button class="pf-sq" data-a="name" aria-label="Ubah nama">' + im('ic_pencil') + '</button></div>' +
+          '<div class="pf-nrow">' + (edName ? '<input class="pf-nm-in" id="pfNm" maxlength="14" value="' + esc(nameNow()) + '">' : '<span class="pf-nm lil">' + esc(nameNow()) + '</span>') + '<button class="ui-btn sq pf-sq" data-a="name" aria-label="Ubah nama">' + im('ic_pencil') + '</button></div>' +
           '<div class="pf-id">ID : ' + P.id + '<button data-a="copy" aria-label="Salin ID">' + im('ic_copy') + '</button></div>' +
           '<div class="pf-lv"><div class="sh">' + im('lv_shield') + '<span>Lv</span><b class="lil">' + s.lv + '</b></div>' + bar(pct, fmt(s.exp) + ' / ' + fmt(s.max) + ' XP') + '</div>' +
         '</div>' +
-        '<div class="pf-ttl">' + plaque(t) + '<button class="pf-ybtn" data-a="tab:gelar">Ganti Gelar</button></div>' +
+        '<div class="pf-ttl">' + plaque(t) + '<button class="ui-btn pf-ybtn" data-a="tab:gelar">Ganti Gelar</button></div>' +
       '</div>' +
-      '<div class="pf-card"><div class="pf-bhead"><span class="pf-chip">' + im('il_star') + 'Badge Pilihan</span><button class="pf-ghost" data-a="edbadge">' + im('ic_pencil') + '<span>' + (edBadge ? 'Selesai' : 'Ubah<br>Tampilan') + '</span></button></div>' +
+      '<div class="pf-card"><div class="pf-bhead"><span class="ui-chip pf-chip">' + im('il_star') + 'Badge Pilihan</span><button class="ui-btn n lg pf-ghost" data-a="edbadge">' + im('ic_pencil') + '<span>' + (edBadge ? 'Selesai' : 'Ubah<br>Tampilan') + '</span></button></div>' +
         '<div class="pf-badges">' + P.badges.map((b, i) => '<button class="' + (edBadge ? 'ed' : '') + '" data-a="badge:' + i + '">' + im(b) + '</button>').join('') + '</div></div>' +
       '<div class="pf-card pf-grow"><span class="pf-h">' + im('ic_leaves') + 'Ringkasan Perkembangan</span><div class="pf-sum">' +
         tile('st_pot', 'Tanaman Aktif', s.aktif) + tile('st_apple', 'Total Panen', fmt(s.panen)) + tile('st_coins', 'Total Penjualan', fmt(s.jual)) + tile('st_plot', 'Petak Kebun', s.aktif + ' / ' + Math.max(12, s.slots)) + tile('st_flower', 'Dekorasi Terpasang', s.deco) + '</div></div>' +
@@ -186,7 +186,7 @@
           prg('ac_sprout', 'Pengembangan Kebun', Math.round(s.slots / Math.max(12, s.slots) * 100), '') + prg('wb_book', 'Eksplorasi Pulau', s.explore, 'b') + prg('ic_crown2', 'Pencapaian', s.ach, 'p') + '</div></div></div>' +
       '</div>';
   }
-  const prg = (i, l, v, c) => im(i) + '<div><small>' + l + '</small>' + bar(v, '', c).replace('class="pf-bar"', 'class="pf-bar sm"') + '</div><b>' + v + '%</b>';
+  const prg = (i, l, v, c) => im(i) + '<div><small>' + l + '</small>' + bar(v, '', c).replace('class="ui-bar"', 'class="ui-bar sm"') + '</div><b>' + v + '%</b>';
 
   // ---------- tab: Gelar ----------
   function vGelar(s) {
@@ -196,7 +196,7 @@
     const FB = [['semua', 'Semua', SV.semua], ['diperoleh', 'Diperoleh', SV.cek], ['terkunci', 'Terkunci', SV.kunci], ['spesial', 'Spesial', im('il_star')]];
     return '<div class="pf-pane">' +
       '<div class="pf-card pf-act">' + im('il_char_point', 'ch') + '<div class="c"><span class="pf-lbl lil">Gelar Aktif</span>' + plaque(a) + '<p>' + esc(a.long).replace(/ (dalam|di) /, '<br>$1 ') + '</p></div></div>' +
-      '<div class="pf-fil">' + FB.map(f => '<button class="pf-fb' + (gFil === f[0] ? ' on' : '') + '" data-a="gf:' + f[0] + '">' + f[2] + f[1] + '</button>').join('') + '<div class="pf-tot">' + im('ic_crown2') + '<div>Total Gelar<b>' + n + ' / ' + TITLES.length + '</b></div></div></div>' +
+      '<div class="pf-fil">' + FB.map(f => '<button class="ui-tab sm pf-fb' + (gFil === f[0] ? ' on' : '') + '" data-a="gf:' + f[0] + '">' + f[2] + f[1] + '</button>').join('') + '<div class="pf-tot">' + im('ic_crown2') + '<div>Total Gelar<b>' + n + ' / ' + TITLES.length + '</b></div></div></div>' +
       '<div class="pf-tg pf-grow">' + (shown.length ? shown.map(x => {
         const t = x.t, on = x.e && P.title === t.id, [p, g] = t.p(s);
         return '<button class="pf-tc' + (on ? ' on' : x.e ? '' : ' lk') + '" data-a="title:' + t.id + '">' + (on ? '<span class="st">Aktif</span>' : x.e ? '<span class="st">Diperoleh</span>' : '<span class="st"></span>') +
@@ -215,18 +215,18 @@
     aPg = Math.min(aPg, pages - 1);
     return '<div class="pf-pane">' +
       '<div class="pf-card pf-ah">' + im('av_boy', 'ch') + '<div><h2 class="lil">Riwayat Aktivitas</h2><p>Catatan kegiatan kamu di ' + GAME_NAME + '.</p></div>' + im('ac_calendar', 'ic') + '</div>' +
-      '<div class="pf-fil">' + CATS.map(f => '<button class="pf-fb' + (aFil === f[0] ? ' on' : '') + '" style="font-size:calc(25*var(--p))" data-a="af:' + f[0] + '">' + f[2] + f[1] + '</button>').join('') + '</div>' +
+      '<div class="pf-fil">' + CATS.map(f => '<button class="ui-tab sm pf-fb' + (aFil === f[0] ? ' on' : '') + '" style="font-size:calc(25*var(--p))" data-a="af:' + f[0] + '">' + f[2] + f[1] + '</button>').join('') + '</div>' +
       '<div class="pf-lst pf-grow">' + (all.length ? all.slice(aPg * 6, aPg * 6 + 6).map(l => '<div class="pf-ar">' + im(l.i) + '<div><b>' + esc(l.t) + '</b><span>' + esc(l.d) + '</span></div><div class="tm">' + SV.cal + '<span>' + when(l.ts) + '</span></div></div>').join('') : '<div class="pf-empty">Belum ada aktivitas.</div>') + '</div>' +
-      '<div class="pf-card pf-pg"><button data-a="pg:-1"' + (aPg === 0 ? ' disabled' : '') + '>' + SV.kiri + '</button><div>Halaman ' + (aPg + 1) + ' / ' + pages + '</div><button data-a="pg:1"' + (aPg >= pages - 1 ? ' disabled' : '') + '>' + SV.kanan + '</button></div>' +
+      '<div class="pf-card pf-pg"><button class="nv" data-a="pg:-1"' + (aPg === 0 ? ' disabled' : '') + '>' + SV.kiri + '</button><div>Halaman ' + (aPg + 1) + ' / ' + pages + '</div><button class="nv" data-a="pg:1"' + (aPg >= pages - 1 ? ' disabled' : '') + '>' + SV.kanan + '</button></div>' +
       '</div>';
   }
 
   // ---------- tab: Pengaturan ----------
-  const sw = k => '<button class="pf-sw' + (P.set[k] ? ' on' : '') + '" data-a="sw:' + k + '" role="switch" aria-checked="' + !!P.set[k] + '"></button>';
-  const rg = k => '<input class="pf-rg" type="range" min="0" max="100" value="' + P.set[k] + '" style="--v:' + P.set[k] + '%" data-rg="' + k + '">';
+  const sw = k => '<button class="ui-switch pf-sw' + (P.set[k] ? ' on' : '') + '" data-a="sw:' + k + '" role="switch" aria-checked="' + !!P.set[k] + '"></button>';
+  const rg = k => '<input class="ui-range pf-rg" type="range" min="0" max="100" value="' + P.set[k] + '" style="--v:' + P.set[k] + '%" data-rg="' + k + '">';
   const row = (i, l, c) => '<div class="pf-row">' + (i.startsWith('<') ? i : im(i)) + '<span>' + l + '</span>' + c + '</div>';
   const nav = (i, l, a) => '<button class="pf-row nav" data-a="' + a + '">' + im(i) + '<span>' + l + '</span>' + SV.cv + '</button>';
-  const grp = (t, ti, ill, rows) => '<div class="pf-card pf-sg"><div class="l"><span class="pf-chip">' + im(ti) + t + '</span>' + im(ill) + '</div><div class="r">' + rows + '</div></div>';
+  const grp = (t, ti, ill, rows) => '<div class="pf-card pf-sg"><div class="l"><span class="ui-chip pf-chip">' + im(ti) + t + '</span>' + im(ill) + '</div><div class="r">' + rows + '</div></div>';
   function vSet() {
     return '<div class="pf-pane">' +
       '<div class="pf-card pf-sh" >' + im('il_char_point', 'home') + '<div class="mid" style="align-items:flex-start"><h2 class="lil">Pengaturan Profil</h2><div style="font-size:calc(26*var(--p));line-height:1.2">Atur tampilan, privasi, dan preferensi akun kamu di ' + GAME_NAME + '.</div></div>' + im('il_gears', 'home') + '</div>' +
@@ -241,7 +241,7 @@
   function render() {
     if (!open_ || !G()) return;
     const keep = body.scrollTop;
-    $('pfTabs').innerHTML = TABS.map(t => '<button class="pf-tab' + (tab === t[0] ? ' on' : '') + '" data-a="tab:' + t[0] + '">' + t[2] + t[1] + '</button>').join('');
+    $('pfTabs').innerHTML = TABS.map(t => '<button class="ui-tab pf-tab' + (tab === t[0] ? ' on' : '') + '" data-a="tab:' + t[0] + '">' + t[2] + t[1] + '</button>').join('');
     const s = stat();
     body.innerHTML = { profil: vProfil, statistik: vStat, gelar: vGelar, aktivitas: vAkt, pengaturan: vSet }[tab](s);
     body.scrollTop = keep;
