@@ -1368,3 +1368,9 @@
 
 /* Dekor Home tidak ikut tampil di layar Rawat/Peta (Rawat punya dekor sendiri: lentera, sumur, orang-orangan) */
 .screen.rawat .deco, .screen.peta .deco { display:none; }
+
+/* Panel info pohon: turun sedikit (tidak menutup avatar), tanpa kotak Hasil, bar progres diperlebar */
+#ipanel { top:calc(184*var(--u)); }
+#itrack { width:calc(700*var(--u)); }
+#ifclip img { width:calc(694*var(--u)); }
+#idet { height:calc(300*var(--u)); }

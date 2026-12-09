@@ -1062,7 +1062,6 @@
     $('dGrow').style.width = g + '%'; $('dGrowT').textContent = p.planted ? g + '%' : 'Menanam';
     $('dFert').textContent = now() < p.fertEnd ? 'Aktif ' + mmss(p.fertEnd - now()) : 'Tidak aktif';
     $('dPrune').textContent = p.pruned ? 'Sudah (+' + pruneBonus() * p.pruned + ' apel)' : 'Belum dipangkas';
-    $('dYield').textContent = (p.planted || prepping(p) ? yieldOf() + p.pruned * pruneBonus() : 0) + ' apel';
   }
   function renderPlots() {
     if (!screenEl.classList.contains('rawat')) return;
@@ -1088,8 +1087,7 @@
     $('iname').textContent = pr ? 'Menanam Apel' : p.planted ? 'Pohon Apel' : 'Petak Kosong';
     $('istxt').textContent = statusOf(p);
     $('itime').textContent = pr ? st.t + ' · ' + p.prep + '/6' : !p.planted ? '--:--:--' : p.dead ? 'Layu' : p.grow >= 100 ? 'Siap Panen!' : hms((100 - p.grow) / pRate(p));
-    $('ifclip').style.width = 'calc(' + (pr ? p.prep / 6 * 100 : p.planted ? Math.max(4, Math.min(100, p.grow)) : 0) + ' * 579 * var(--u) / 100)';
-    $('ihx').textContent = 'x' + (p.planted || pr ? yieldOf() + p.pruned * pruneBonus() : 0);
+    $('ifclip').style.width = 'calc(' + (pr ? p.prep / 6 * 100 : p.planted ? Math.max(4, Math.min(100, p.grow)) : 0) + ' * 694 * var(--u) / 100)';
     const hb = pr ? st.btn : null;
     $('bSekop').classList.toggle('off', !(pr && [1, 3, 4].includes(p.prep)));
     $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || p.moist >= 95));
@@ -1323,10 +1321,6 @@
       $('potpick').hidden = true;
       ask({ title: 'Percepat tumbuh +25%?', name: 'Percepat', gem: 5, yes: 'Percepat' }, 'boost', sel);
     }
-  });
-  $('ihasil').addEventListener('click', e => {
-    const p = PL[sel]; if (p.planted && !p.dead && p.grow >= 100) harvestAt(sel, e.clientX, e.clientY);
-    else toast(p.planted ? 'Hasil panen: ' + (yieldOf() + p.pruned * pruneBonus()) + ' apel' : 'Petak kosong');
   });
   $('iinfo').addEventListener('click', () => {
     const p = PL[sel]; toast(p.planted ? 'Air ' + Math.round(p.moist) + '% · ' + statusOf(p) + ' · Pangkas = hasil +' + pruneBonus() : 'Menanam: pilih bibit, gali, taruh bibit, timbun, ratakan, pupuk, siram');
