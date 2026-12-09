@@ -827,7 +827,7 @@
     const c = aChain(id); if (!c || aState(c) !== 'claim') return;
     const r = ASTG[aSt(c)], stg = aSt(c); S.aSt[id] = stg + 1; aGive(r); render(); renderAch(); qUpdate();
     $('acDet').hidden = true;
-    const list = [r.gold && ['Gold', QV + 'hd_coin.webp', r.gold], r.gem && ['Gem', QV + 'hd_gem.webp', r.gem], r.soil && ['Pupuk Tanah', QV + 'ft_soil.webp', r.soil], r.xp && ['XP', QI + 'res_star.webp', r.xp], ['Peti Hadiah', ACHEST, r.chest]].filter(Boolean);
+    const list = [r.gold && ['Gold', QV + 'hd_coin.webp', r.gold], r.gem && ['Gem', QV + 'hd_gem.webp', r.gem], r.soil && ['Pupuk Tanah', QV + 'ft_soil.webp', r.soil], r.xp && ['XP', QI + 'btn/ic_star.webp', r.xp], ['Peti Hadiah', ACHEST, r.chest]].filter(Boolean);
     $('agBody').innerHTML = `<img class="acbig" src="${ACHEST}" alt=""><small>${c.t} • Stage ${ROM[stg]}</small><div class="acgot">${list.map(x => `<span><img src="${x[1]}" alt=""><b>x${fmt(x[2])}</b></span>`).join('')}</div><p>Peti masuk ke Inventori.</p><button class="ubtn" id="agOk">OK</button>`;
     $('acGot').hidden = false; $('agOk').onclick = () => { $('acGot').hidden = true; };
   }
