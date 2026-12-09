@@ -950,6 +950,7 @@
   });
 
   function showTab(name, fromRoute) {
+    Prof.close(true);
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
     $('koleksi').hidden = true; $('quest').hidden = true; closeInv(); closeDaily();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));

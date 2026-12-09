@@ -1,7 +1,6 @@
 /* Profil Pemain. Satuan "Np" = N piksel pada mockup selebar 1086 (dikompilasi ke calc(N*var(--p))). */
 #profbtn { left:0; top:0; width:calc(350*var(--u)); height:calc(140*var(--u)); background:none; border:0; padding:0; cursor:pointer; z-index:5; -webkit-tap-highlight-color:transparent; }
-#profile { --p:calc(100cqw/1086); --ink:#5b2a14; left:0; right:0; top:0; bottom:0; z-index:25; display:flex; flex-direction:column;
-  background:#7cc4ff url("../../assets/images/v2/bg.webp") center/cover no-repeat; color:var(--ink); animation:pfIn .22s ease-out; }
+#profile { --p:calc(94cqw/1086); --ink:#5b2a14; left:3cqw; right:3cqw; top:calc(336*var(--u) + var(--st)); bottom:calc(252*var(--u) + var(--sb)); z-index:12; display:flex; flex-direction:column; color:var(--ink); animation:pfIn .22s ease-out; }
 #profile[hidden] { display:none; }
 @keyframes pfIn { from { opacity:0; transform:translateY(2cqw); } to { opacity:1; transform:none; } }
 #profile, #profile * { font-family:"Baloo 2","Baloo Bhai 2",system-ui,sans-serif !important; font-weight:800 !important; box-sizing:border-box; }
@@ -10,7 +9,7 @@
 #profile img { display:block; max-width:none; pointer-events:none; user-select:none; }
 
 /* ---- bingkai kayu ---- */
-.pf-frame { flex:1; min-height:0; margin:0; border-radius:0 0 calc(40*var(--p)) calc(40*var(--p)); background:linear-gradient(#e7a850,#c9822f); border:calc(6*var(--p)) solid #8a4a1c; border-top:0; box-shadow:0 calc(10*var(--p)) 0 #5b2a14, 0 calc(18*var(--p)) calc(24*var(--p)) rgba(0,0,0,.3), inset 0 0 0 calc(5*var(--p)) #f4c97c; padding:calc(10*var(--p) + var(--st)) calc(18*var(--p)) calc(18*var(--p) + var(--sb)); display:flex; flex-direction:column; gap:calc(14*var(--p)); }
+.pf-frame { flex:1; min-height:0; margin:0; border-radius:calc(44*var(--p)); background:linear-gradient(#e7a850,#c9822f); border:calc(6*var(--p)) solid #8a4a1c; box-shadow:0 calc(10*var(--p)) 0 #5b2a14, 0 calc(18*var(--p)) calc(24*var(--p)) rgba(0,0,0,.3), inset 0 0 0 calc(5*var(--p)) #f4c97c; padding:calc(16*var(--p)) calc(14*var(--p)) calc(14*var(--p)); display:flex; flex-direction:column; gap:calc(14*var(--p)); }
 .pf-tabs { flex:none; display:flex; gap:calc(10*var(--p)); }
 .pf-tab { flex:1; height:calc(112*var(--p)); border-radius:calc(26*var(--p)) calc(26*var(--p)) calc(14*var(--p)) calc(14*var(--p)); background:linear-gradient(#fcebd0,#ecc88f); border:calc(4*var(--p)) solid #c98a45; box-shadow:0 calc(5*var(--p)) 0 #a86a2e, inset 0 calc(3*var(--p)) 0 rgba(255,255,255,.7); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(2*var(--p)); color:var(--ink); font-size:calc(29*var(--p)); line-height:1; }
 .pf-tab svg, .pf-tab img { width:calc(56*var(--p)); height:calc(50*var(--p)); object-fit:contain; }
@@ -192,10 +191,7 @@
 .pf-tile { justify-content:center; }
 .pf-pane > .pf-sg { flex:1 1 auto; }
 
-.pf-hd { flex:none; position:relative; height:calc(84*var(--p)); display:flex; align-items:center; justify-content:center; }
-.pf-hd b { font-size:calc(50*var(--p)); color:#fff; -webkit-text-stroke:calc(8*var(--p)) #5b2a14; paint-order:stroke fill; text-shadow:0 calc(4*var(--p)) 0 #5b2a14; }
-.pf-bk { position:absolute; left:0; top:50%; transform:translateY(-50%); width:calc(84*var(--p)); height:calc(76*var(--p)); border-radius:calc(24*var(--p)); background:linear-gradient(#ff6b5e,#d8281f); border:calc(4*var(--p)) solid #fff0c4; box-shadow:0 0 0 calc(3*var(--p)) #8c1d12, 0 calc(6*var(--p)) 0 calc(3*var(--p)) #8c1d12; display:flex; align-items:center; justify-content:center; }
-.pf-bk svg { width:calc(26*var(--p)); } .pf-bk:active { transform:translateY(calc(-50% + 3*var(--p))); }
 
-.pf-sum { align-items:center; } .pf-sum .pf-tile { min-height:calc(240*var(--p)); }
-.pf-who { padding-bottom:calc(30*var(--p)); }
+.pf-frame .shop-head { flex:none; } .pf-sum .pf-tile { min-height:calc(210*var(--p)); } .pf-who { padding-bottom:calc(24*var(--p)); }
+.pf-card.pf-grow, .pf-grow { flex:0 0 auto; } .pf-ch.pf-grow, .pf-tg.pf-grow, .pf-lst.pf-grow { flex:1 1 auto; }
+.pf-tile { justify-content:center; }
