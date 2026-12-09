@@ -1496,7 +1496,6 @@
 #wxchip .wt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 /* Home: Target Panen pindah ke papan 'Kondisi Kebun'; ikon samping naik */
-.krow { display:none !important; }
 #tgpanel { display:none; }
 #tgapple { left:calc(52*var(--u)); top:calc(925*var(--u)); width:calc(100*var(--u)); }
 #tgttl { left:calc(160*var(--u)); top:calc(950*var(--u)); font-size:calc(32*var(--u)); }
@@ -1506,3 +1505,21 @@
 #tgnum { font-size:calc(26*var(--u)); -webkit-text-stroke:calc(5*var(--u)) var(--navy); }
 #tggift { left:calc(256*var(--u)); top:calc(930*var(--u)); width:calc(74*var(--u)); }
 #timer { top:calc(150*var(--u)); }
+
+/* ===== Target Panen: dihapus dari Home, pindah ke panel Rawat (ganti tombol X) ===== */
+#tgpanel, #tgapple, #tgttl, #tgtrack, #tggift { display:none !important; }
+#rwtg { left:calc(14*var(--u)); top:calc(-46*var(--u)); z-index:5; display:flex; align-items:center; gap:calc(8*var(--u)); height:calc(54*var(--u)); padding:0 calc(20*var(--u)) 0 calc(8*var(--u)); border-radius:calc(27*var(--u)); background:linear-gradient(#ffefc8,#f6d08a); border:calc(4*var(--u)) solid #7a4310; box-shadow:0 calc(5*var(--u)) 0 rgba(70,35,8,.4); font-weight:800; color:#5a2e0e; font-size:calc(23*var(--u)); line-height:1; white-space:nowrap; }
+#rwtg .tga { height:calc(40*var(--u)); width:auto; }
+#rwtg b { color:#1f6a10; font-size:calc(25*var(--u)); }
+#rwtg.full { animation:ping 1.4s infinite; background:linear-gradient(#fff2a8,#ffc83a); }
+#rwtg.full b { color:#c0392b; }
+#rwtg:active { transform:translateY(calc(3*var(--u))); }
+
+/* ===== Genangan saat hujan ===== */
+#plots .plot::before { content:""; position:absolute; left:9%; right:9%; top:calc(var(--gt) + var(--gh) * .50); height:calc(var(--gh) * .36); border-radius:50%; pointer-events:none; z-index:0;
+  background:radial-gradient(ellipse at 38% 32%, rgba(225,245,255,.95) 0, rgba(120,195,255,.85) 32%, rgba(60,140,225,.7) 64%, rgba(50,120,210,0) 76%);
+  opacity:calc(var(--pud, 0) * 1.1); transform:scale(calc(.45 + var(--pud, 0) * .55)); transition:opacity 1.5s, transform 1.5s; mix-blend-mode:normal; animation:pudr 2.2s ease-out infinite; }
+@keyframes pudr { 0% { box-shadow:0 0 0 0 rgba(220,240,255,.45); } 100% { box-shadow:0 0 0 calc(26*var(--u)) rgba(220,240,255,0); } }
+
+/* ===== Toast lebih kecil ===== */
+.screen .toast { width:calc(470*var(--u)); min-height:calc(80*var(--u)); padding:calc(4*var(--u)) calc(26*var(--u)) calc(6*var(--u)) calc(118*var(--u)); font-size:calc(23*var(--u)) !important; line-height:1.1; }
