@@ -1350,3 +1350,12 @@
 .psheet .sdp { padding:calc(3*var(--u)) calc(14*var(--u)); font-size:calc(23*var(--u)); margin-bottom:0; }
 .psheet #fpGrid .sd small { font-size:calc(16*var(--u)); }
 .psheet #fpGrid .sd, .psheet #fpGrid .sd { width:calc(168*var(--u)); height:calc(228*var(--u)); } .psheet #fpGrid .sd small { flex:none; line-height:1.15; }
+/* chip jumlah di pojok kiri atas kartu, sama seperti kartu Shop/Inventori */
+.psheet .sd { position:relative; }
+.psheet #spGrid .sdi, .psheet #fpGrid .sdi { position:static; }
+.psheet #spGrid .sdi > img, .psheet #fpGrid .sdi > img { position:static; }
+.psheet #spGrid .sdi .seed-bdg, .psheet #fpGrid .sdi .seed-bdg { left:calc(-10*var(--u)); right:auto; top:calc(-9*var(--u)); z-index:2; }
+.psheet #spGrid, .psheet #fpGrid { padding-left:calc(14*var(--u)); scroll-padding-left:calc(14*var(--u)); }
+.psheet #fpGrid .sd, .psheet #spGrid .sd { overflow:visible; }
+.psheet #spGrid .sdi, .psheet #fpGrid .sdi { display:flex; align-items:center; justify-content:center; }
+.psheet #spGrid .sdi > img, .psheet #fpGrid .sdi > img { flex:none; width:calc(88*var(--u)); height:calc(88*var(--u)); max-width:none; max-height:none; }
