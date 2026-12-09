@@ -753,67 +753,89 @@
     dUpdate();
   };
 
-  // ================= PENCAPAIAN =================
-  // angka contoh; progres dihitung dari statistik sejak game dibuka (sama seperti Quest). Hadiah = Peti Hadiah (masuk Inventori).
+  // ================= PENCAPAIAN (berjenjang Stage I-V, mengacu Fruvia_Tales_Achievement_System.md) =================
+  // Hanya chain yang fiturnya sudah ada di game. Progres dihitung sejak game dibuka (belum disimpan permanen).
+  const ROM = ['I', 'II', 'III', 'IV', 'V'];
+  const ASTG = [ { gold: 100, xp: 20, chest: 1 }, { gold: 250, xp: 40, soil: 1, chest: 1 }, { gold: 500, gem: 10, chest: 1 }, { gold: 1000, gem: 20, chest: 2 }, { gold: 3000, gem: 50, chest: 3 } ];
+  const ACAT = { plant: 'Berkebun', harvest: 'Panen Buah', koleksi: 'Koleksi', ekonomi: 'Ekonomi', jelajah: 'Eksplorasi' };
+  const ACAT_GIFT = { gem: 100, gold: 2000 };
+  const ownCount = o => Object.keys(o || {}).filter(k => o[k]).length;
   const ACH = {
     plant: [
-      { id: 'a1', t: 'Petani Pemula',    d: 'Tanam 10 tanaman.',         ic: 'seed',   st: 'plant', goal: 10, chest: 1 },
-      { id: 'a2', t: 'Kebun Teratur',    d: 'Miliki 6 petak kebun aktif.', ic: 'plot', fn: () => PL.filter(x => x.planted).length, goal: 6, chest: 1 },
-      { id: 'a3', t: 'Perawat Andal',    d: 'Siram tanaman 50 kali.',    ic: 'can',    st: 'water', goal: 50, chest: 1 },
-      { id: 'a4', t: 'Pupuk Berkualitas', d: 'Gunakan pupuk 20 kali.',   ic: 'soil',   st: 'fert',  goal: 20, chest: 1 },
-      { id: 'a5', t: 'Tukang Pangkas',   d: 'Pangkas tanaman 10 kali.',  ic: 'prune',  st: 'prune', goal: 10, chest: 1 }
+      { id: 'p1', t: 'Petani Pemula',    ic: 'seed',   st: 'plant',   g: [1, 5, 15, 30, 50],          d: n => `Tanam ${fmt(n)} tanaman.`, go: 'Rawat' },
+      { id: 'p2', t: 'Tangan Penyiram',  ic: 'can',    st: 'water',   g: [10, 50, 150, 500, 1000],    d: n => `Siram tanaman ${fmt(n)} kali.`, go: 'Rawat' },
+      { id: 'p3', t: 'Ahli Pemupukan',   ic: 'soil',   st: 'fert',    g: [5, 25, 75, 200, 500],       d: n => `Gunakan pupuk ${fmt(n)} kali.`, go: 'Rawat' },
+      { id: 'p4', t: 'Tukang Pangkas',   ic: 'prune',  st: 'prune',   g: [5, 20, 60, 150, 300],       d: n => `Pangkas tanaman ${fmt(n)} kali.`, go: 'Rawat' },
+      { id: 'p5', t: 'Kebun Luas',       ic: 'plot',   fn: () => PL.filter(x => x.planted).length, g: [1, 2, 3, 5, 6], d: n => `Isi ${n} petak kebun dengan tanaman.`, go: 'Rawat' },
+      { id: 'p6', t: 'Master Berkebun',  ic: 'crown',  fn: () => aDoneIn('plant', 'p6'), g: [5, 10, 15, 20, 25], d: n => `Selesaikan ${n} stage pencapaian Berkebun.`, go: 'Rawat' }
     ],
     harvest: [
-      { id: 'b1', t: 'Panen Pertama',    d: 'Panen 5 buah.',             ic: 'basket', st: 'harvest', goal: 5,   chest: 1 },
-      { id: 'b2', t: 'Pemetik Rajin',    d: 'Panen 50 buah.',            ic: 'apple',  st: 'harvest', goal: 50,  chest: 1 },
-      { id: 'b3', t: 'Juragan Apel',     d: 'Panen 200 buah.',           ic: 'tree',   st: 'harvest', goal: 200, chest: 2 },
-      { id: 'b4', t: 'Raja Panen',       d: 'Panen 1.000 buah.',         ic: 'basket', st: 'harvest', goal: 1000, chest: 3 }
+      { id: 'h1', t: 'Panen Melimpah',   ic: 'basket', st: 'harvest', g: [10, 50, 150, 400, 1000],    d: n => `Panen ${fmt(n)} buah.`, go: 'Rawat' },
+      { id: 'h2', t: 'Ahli Panen',       ic: 'apple',  st: 'harvest', g: [25, 100, 300, 750, 1500],   d: n => `Panen ${fmt(n)} buah apa saja.`, go: 'Rawat' },
+      { id: 'h3', t: 'Legenda Panen',    ic: 'tree',   st: 'harvest', g: [100, 500, 1500, 3000, 5000], d: n => `Kumpulkan ${fmt(n)} buah dari panen.`, go: 'Rawat' },
+      { id: 'h4', t: 'Keranjang Penuh',  ic: 'target', st: 'tclaim',  g: [10, 30, 75, 150, 300],      d: n => `Capai Target Panen ${fmt(n)} kali.`, go: 'Home' }
     ],
     koleksi: [
-      { id: 'c1', t: 'Kolektor Pemula',  d: 'Kumpulkan 3 jenis buah.',   ic: 'book',   fn: () => dexOwned(), goal: 3,  chest: 1 },
-      { id: 'c2', t: 'Kolektor Handal',  d: 'Kumpulkan 6 jenis buah.',   ic: 'book',   fn: () => dexOwned(), goal: 6,  chest: 1 },
-      { id: 'c3', t: 'Ahli Buah',        d: 'Kumpulkan 10 jenis buah.',  ic: 'book',   fn: () => dexOwned(), goal: 10, chest: 2 }
+      { id: 'k1', t: 'Kolektor Buah',    ic: 'book',   fn: () => dexOwned(), g: [3, 6, 10, 15, 20],   d: n => `Temukan ${n} jenis buah di Koleksi.`, go: 'Koleksi' },
+      { id: 'k2', t: 'Kolektor Pot',     ic: 'pot',    fn: () => ownCount(S.potsOwned), g: [2, 4, 6, 10, 15], d: n => `Miliki ${n} jenis pot.`, go: 'Shop' },
+      { id: 'k3', t: 'Kolektor Alat',    ic: 'deco',   fn: () => ownCount(S.toolsOwned), g: [2, 5, 8, 12, 18], d: n => `Miliki ${n} jenis alat.`, go: 'Shop' }
     ],
     ekonomi: [
-      { id: 'd1', t: 'Pembeli Baru',     d: 'Belanja di Toko 3 kali.',   ic: 'shop',   st: 'buy',    goal: 3,  chest: 1 },
-      { id: 'd2', t: 'Langganan Toko',   d: 'Belanja di Toko 20 kali.',  ic: 'shop',   st: 'buy',    goal: 20, chest: 2 },
-      { id: 'd3', t: 'Pot Baru',         d: 'Beli 1 pot baru.',          ic: 'pot',    st: 'potbuy', goal: 1,  chest: 1 },
-      { id: 'd4', t: 'Dekorator Kebun',  d: 'Beli 3 alat atau dekorasi.', ic: 'deco',  st: 'deco',   goal: 3,  chest: 1 }
+      { id: 'e1', t: 'Pembeli Rajin',    ic: 'shop',   st: 'buy',     g: [5, 20, 50, 150, 300],       d: n => `Belanja di Toko ${fmt(n)} kali.`, go: 'Shop' },
+      { id: 'e2', t: 'Pembeli Pot',      ic: 'pot',    st: 'potbuy',  g: [2, 5, 10, 20, 40],          d: n => `Beli ${n} pot di Toko.`, go: 'Shop' },
+      { id: 'e3', t: 'Pembeli Dekorasi', ic: 'deco',   st: 'deco',    g: [2, 10, 25, 50, 100],        d: n => `Beli ${n} alat atau dekorasi.`, go: 'Shop' },
+      { id: 'e4', t: 'Dompet Tebal',     ic: 'gold',   fn: () => S.gold, g: [500, 2500, 10000, 50000, 100000], d: n => `Punya ${fmt(n)} Gold dalam satu saldo.`, go: 'Home' }
     ],
     jelajah: [
-      { id: 'e1', t: 'Penjelajah',       d: 'Buka Peta 3 kali.',         ic: 'map',    st: 'peta',   goal: 3,   chest: 1 },
-      { id: 'e2', t: 'Pengetuk Pohon',   d: 'Tap pohon di Home 100 kali.', ic: 'apple', st: 'tap',   goal: 100, chest: 1 },
-      { id: 'e3', t: 'Target Tercapai',  d: 'Klaim Target Panen 1 kali.', ic: 'target', st: 'tclaim', goal: 1,  chest: 1 }
+      { id: 'j1', t: 'Petualang Rajin',  ic: 'map',    st: 'peta',    g: [5, 15, 30, 60, 100],        d: n => `Kunjungi Peta ${n} kali.`, go: 'Peta' },
+      { id: 'j2', t: 'Pengetuk Pohon',   ic: 'apple',  st: 'tap',     g: [50, 200, 600, 1500, 4000],  d: n => `Tap pohon di Home ${fmt(n)} kali.`, go: 'Home' }
     ]
   };
-  const ACI = Object.assign({}, QIC, { prune: QI + 'tools/pruners.webp', map: QV + 'nv_ic_map.webp' });
+  const ACI = Object.assign({}, QIC, { prune: QI + 'tools/pruners.webp', map: QV + 'nv_ic_map.webp', gold: QV + 'hd_coin.webp', crown: QV + 'sd_ic_crown.webp' });
   const ACHEST = QI + 'daily/chest_red.webp';
-  S.aDone = {}; let aTab = 'plant';
-  const aAll = () => Object.values(ACH).flat();
-  const aVal = a => Math.min(a.goal, a.fn ? a.fn() : QS[a.st]);
-  const aState = a => S.aDone[a.id] ? 'done' : aVal(a) >= a.goal ? 'claim' : 'go';
-  const aClaimable = k => ACH[k].filter(a => aState(a) === 'claim').length;
-  function acRowBtn(a) { const st = aState(a); return st === 'claim' ? `<button class="qbtn claim" data-aclaim="${a.id}">Klaim</button>` : st === 'done' ? '<button class="qbtn done" disabled>Selesai</button>' : `<button class="qbtn go" data-adet="${a.id}">Lihat</button>`; }
+  S.aSt = {}; S.aCatGift = {}; let aTab = 'plant';
+  const aSt = c => S.aSt[c.id] || 0;
+  const aDoneIn = (cat, skip) => ACH[cat].reduce((s, c) => s + (c.id === skip ? 0 : aSt(c)), 0);
+  const aChain = id => Object.values(ACH).flat().find(c => c.id === id);
+  const aGoal = c => c.g[Math.min(aSt(c), 4)];
+  const aVal = c => Math.min(aGoal(c), c.fn ? c.fn() : QS[c.st]);
+  const aState = c => aSt(c) >= 5 ? 'done' : aVal(c) >= aGoal(c) ? 'claim' : 'go';
+  const aClaimable = k => ACH[k].filter(c => aState(c) === 'claim').length;
+  const aCatTot = k => ACH[k].length * 5, aCatDone = k => ACH[k].reduce((s, c) => s + aSt(c), 0);
+  const aRewardHtml = r => { const cur = r.gem ? ['gem', QV + 'hd_gem.webp', r.gem] : ['gold', QV + 'hd_coin.webp', r.gold];
+    return `<span><img src="${cur[1]}" alt=""><b>x${fmt(cur[2])}</b></span><span><img class="ch" src="${ACHEST}" alt=""><b>x${r.chest}</b></span>`; };
   function renderAch() {
-    const all = aAll(), n = all.filter(a => S.aDone[a.id]).length, pct = Math.round(n / all.length * 100);
-    $('acSum').innerHTML = `<img class="acmed" src="${QI}btn/ic_star.webp" alt=""><div class="acst"><small>Total Pencapaian</small><b>${n} / ${all.length}</b></div><div class="qbar acbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>`;
+    const keys = Object.keys(ACH), tot = keys.reduce((s, k) => s + aCatTot(k), 0), n = keys.reduce((s, k) => s + aCatDone(k), 0), pct = Math.round(n / tot * 100);
+    $('acSum').innerHTML = `<img class="acmed" src="${QI}btn/ic_star.webp" alt=""><div class="acst"><small>Total Pencapaian</small><b>${n} / ${tot}</b></div><div class="qbar acbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>`;
     document.querySelectorAll('#acTabs button').forEach(b => { b.classList.toggle('on', b.dataset.at === aTab); b.querySelector('.qdot').hidden = !aClaimable(b.dataset.at); });
     const ord = { claim: 0, go: 1, done: 2 };
-    $('acBody').innerHTML = ACH[aTab].map((a, i) => [a, i]).sort((x, y) => ord[aState(x[0])] - ord[aState(y[0])] || x[1] - y[1]).map(([a]) => {
-      const v = aVal(a), st = aState(a);
-      return `<div class="qrow main acrow ${st}" data-adet="${a.id}"><img class="qi" src="${ACI[a.ic]}" alt=""><div class="qm"><b>${a.t}</b><p>${a.d}</p><div class="qbar"><i style="width:${v / a.goal * 100}%"></i><span>${fmt(v)} / ${fmt(a.goal)}</span></div></div><div class="qrw acrw"><img src="${ACHEST}" alt=""><b>x${a.chest}</b></div>${acRowBtn(a)}</div>`;
+    $('acBody').innerHTML = ACH[aTab].map((c, i) => [c, i]).sort((x, y) => ord[aState(x[0])] - ord[aState(y[0])] || x[1] - y[1]).map(([c]) => {
+      const st = aState(c), s = aSt(c), v = aVal(c), g = aGoal(c), r = ASTG[Math.min(s, 4)];
+      const btn = st === 'claim' ? `<button class="qbtn claim" data-aclaim="${c.id}">Klaim</button>` : st === 'done' ? '<button class="qbtn done" disabled>Selesai</button>' : `<button class="qbtn go" data-ago="${c.go}">Lanjut</button>`;
+      return `<div class="qrow main acrow ${st}" data-adet="${c.id}"><img class="qi" src="${ACI[c.ic]}" alt=""><div class="qm"><b>${c.t}<em>${st === 'done' ? 'Tamat' : 'Stage ' + ROM[s]}</em></b><p>${c.d(st === 'done' ? c.g[4] : g)}</p><div class="qbar"><i style="width:${st === 'done' ? 100 : v / g * 100}%"></i><span>${fmt(st === 'done' ? c.g[4] : v)} / ${fmt(st === 'done' ? c.g[4] : g)}</span></div></div><div class="acrw"><small>Hadiah</small><div class="acr">${aRewardHtml(r)}</div></div>${btn}</div>`;
     }).join('');
+    const k = aTab, d = aCatDone(k), t = aCatTot(k), ready = d >= t && !S.aCatGift[k];
+    $('acCat').innerHTML = `<img class="acci" src="${ACI[{ plant: 'seed', harvest: 'basket', koleksi: 'book', ekonomi: 'gold', jelajah: 'map' }[k]]}" alt=""><div class="acct"><small>Progress Kategori</small><b>${ACAT[k]}</b></div><div class="qbar"><i style="width:${d / t * 100}%"></i><span>${d} / ${t}</span></div><button class="acgift ${ready ? 'ready' : ''}" data-acgift="${k}"><img src="${QV}tg_gift.webp" alt="">${S.aCatGift[k] ? '<i class="ck"></i>' : ''}</button>`;
+  }
+  function aGive(r) {
+    if (r.gold) S.gold += r.gold; if (r.gem) S.gem += r.gem; if (r.soil) S.ferts.soil += r.soil;
+    if (r.xp) { S.exp += r.xp; levelCheck(); }
+    if (r.chest) S.gifts.gChest = (S.gifts.gChest || 0) + r.chest;
+    bump($('curGem')); bump($('curGold'));
   }
   function aClaim(id) {
-    const a = aAll().find(x => x.id === id); if (!a || aState(a) !== 'claim') return;
-    S.aDone[id] = true; S.gifts.gChest = (S.gifts.gChest || 0) + a.chest; render(); renderAch(); qUpdate();
-    $('adBody').closest('.kov').hidden = true;
-    $('agBody').innerHTML = `<img class="acbig" src="${ACHEST}" alt=""><div class="acx"><img src="${ACHEST}" alt=""><b>x${a.chest}</b></div><p>Masuk ke Inventori.</p><button class="ubtn" id="agOk">OK</button>`;
+    const c = aChain(id); if (!c || aState(c) !== 'claim') return;
+    const r = ASTG[aSt(c)], stg = aSt(c); S.aSt[id] = stg + 1; aGive(r); render(); renderAch(); qUpdate();
+    $('acDet').hidden = true;
+    const list = [r.gold && ['Gold', QV + 'hd_coin.webp', r.gold], r.gem && ['Gem', QV + 'hd_gem.webp', r.gem], r.soil && ['Pupuk Tanah', QV + 'ft_soil.webp', r.soil], r.xp && ['XP', QI + 'res_star.webp', r.xp], ['Peti Hadiah', ACHEST, r.chest]].filter(Boolean);
+    $('agBody').innerHTML = `<img class="acbig" src="${ACHEST}" alt=""><small>${c.t} • Stage ${ROM[stg]}</small><div class="acgot">${list.map(x => `<span><img src="${x[1]}" alt=""><b>x${fmt(x[2])}</b></span>`).join('')}</div><p>Peti masuk ke Inventori.</p><button class="ubtn" id="agOk">OK</button>`;
     $('acGot').hidden = false; $('agOk').onclick = () => { $('acGot').hidden = true; };
   }
   function aDetail(id) {
-    const a = aAll().find(x => x.id === id), v = aVal(a), st = aState(a);
-    $('adBody').innerHTML = `<img class="acbig sm" src="${ACI[a.ic]}" alt=""><h4>${a.t}</h4><p>${a.d}</p><div class="qbar"><i style="width:${v / a.goal * 100}%"></i><span>${fmt(v)} / ${fmt(a.goal)}</span></div><small>Hadiah</small><div class="acx"><img src="${ACHEST}" alt=""><b>x${a.chest}</b></div>${st === 'claim' ? `<button class="ubtn" data-aclaim="${a.id}">Klaim</button>` : st === 'done' ? '<button class="ubtn off" disabled>Selesai</button>' : '<button class="ubtn b" id="adOk">OK</button>'}`;
+    const c = aChain(id), s = aSt(c), st = aState(c), v = c.fn ? c.fn() : QS[c.st];
+    const stages = c.g.map((g, i) => `<div class="acs ${i < s ? 'got' : i === s ? 'cur' : ''}"><b>${ROM[i]}</b><span>${fmt(g)}</span>${i < s ? '<i class="ck"></i>' : ''}</div>`).join('');
+    const r = ASTG[Math.min(s, 4)], g = aGoal(c);
+    $('adBody').innerHTML = `<img class="acbig sm" src="${ACI[c.ic]}" alt=""><h4>${c.t}</h4><p>${c.d(st === 'done' ? c.g[4] : g)}</p><div class="acstages">${stages}</div><div class="qbar"><i style="width:${st === 'done' ? 100 : Math.min(v, g) / g * 100}%"></i><span>${fmt(st === 'done' ? c.g[4] : Math.min(v, g))} / ${fmt(st === 'done' ? c.g[4] : g)}</span></div>${st === 'done' ? '' : `<small>Hadiah Stage ${ROM[s]}</small><div class="acr big">${aRewardHtml(r)}</div>`}${st === 'claim' ? `<button class="ubtn" data-aclaim="${c.id}">Klaim</button>` : st === 'done' ? '<button class="ubtn off" disabled>Selesai</button>' : '<button class="ubtn b" id="adOk">OK</button>'}`;
     $('acDet').hidden = false; const ok = $('adOk'); if (ok) ok.onclick = () => { $('acDet').hidden = true; };
   }
   $('achBtn').addEventListener('click', () => { renderAch(); $('ach').hidden = false; $('acBody').scrollTop = 0; });
@@ -822,7 +844,10 @@
   $('agX').addEventListener('click', () => { $('acGot').hidden = true; });
   $('acTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { aTab = b.dataset.at; renderAch(); $('acBody').scrollTop = 0; } });
   document.addEventListener('click', e => {
+    const gf = e.target.closest('[data-acgift]');
+    if (gf) { const k = gf.dataset.acgift; if (S.aCatGift[k]) toast('Hadiah kategori sudah diklaim'); else if (aCatDone(k) < aCatTot(k)) toast('Selesaikan semua stage ' + ACAT[k] + ' dulu'); else { S.aCatGift[k] = true; aGive(ACAT_GIFT); toast('Hadiah kategori! +' + ACAT_GIFT.gem + ' Gem, +' + fmt(ACAT_GIFT.gold) + ' Gold'); renderAch(); } return; }
     const c = e.target.closest('[data-aclaim]'); if (c) { e.stopPropagation(); aClaim(c.dataset.aclaim); return; }
+    const go = e.target.closest('[data-ago]'); if (go) { const g = go.dataset.ago; $('ach').hidden = true; if (g === 'Koleksi') openKoleksi(); else showTab(g); return; }
     const d = e.target.closest('#acBody [data-adet]'); if (d) aDetail(d.dataset.adet);
   });
   const qUpdate0 = qUpdate; qUpdate = () => { qUpdate0(); const dt = $('achDot'); if (dt) dt.hidden = !Object.keys(ACH).reduce((s, k) => s + aClaimable(k), 0); };
