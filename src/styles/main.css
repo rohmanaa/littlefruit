@@ -1385,5 +1385,5 @@
 .dcspk[hidden] { display:none; }
 .dcspk i { position:absolute; left:var(--x); top:var(--y); width:calc(30*var(--u)); height:calc(30*var(--u)); background:#fff8c0; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); filter:drop-shadow(0 0 calc(6*var(--u)) #ffe24a); opacity:0; animation:dcTw 2.4s var(--d) ease-in-out infinite; }
 @keyframes dcTw { 0%,100% { opacity:0; transform:scale(.2) rotate(0); } 40% { opacity:1; transform:scale(1.15) rotate(45deg); } 70% { opacity:.4; transform:scale(.6) rotate(90deg); } }
-.screen .toast { top:calc(1350*var(--u) + var(--a, 0px)); }
+.screen .toast { top:calc(1280*var(--u) + var(--a, 0px)); }
 .fxl .fglow { width:calc(300*var(--u)); height:calc(150*var(--u)); margin-left:calc(-150*var(--u)); top:calc(4*var(--u)); }
