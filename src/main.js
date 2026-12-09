@@ -70,6 +70,8 @@
   const drainMult = () => Math.max(.2, 1 - toolFx('drain')) * Wx.drain();
   Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + b, 0); } });
   const tier = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
+  const raining = () => Wx.rain() > 0;            // hujan/badai: tanaman disiram otomatis
+  const wetGain = () => raining() ? 4 : 0;
   const WATER_M = { ok: 1, dry: 0.5, wilt: 0.15 };
   const SOIL_M  = { ok: 1, dry: 0.8, wilt: 0.5 };
   let POT = { water: 1, soil: 1, fert: 1 };
@@ -212,7 +214,7 @@
   // ================= TICK 1 DETIK =================
   setInterval(() => {
     const t = now();
-    S.moist = Math.min(100, Math.max(0, S.moist - DRAIN * POT.water * drainMult()) + (S.planted ? Wx.rain() : 0)); S.soil = Math.max(0, S.soil - SOIL_DRAIN * POT.soil);
+    S.moist = Math.min(100, Math.max(0, S.moist - DRAIN * POT.water * drainMult()) + (S.planted ? wetGain() : 0)); S.soil = Math.max(0, S.soil - SOIL_DRAIN * POT.soil);
     const wl = waterLv();
     if (wl !== lastWater) {
       if (wl === 'dry' && lastWater === 'ok') toast('Tanaman mulai haus. Siram yuk!');
@@ -1147,7 +1149,7 @@
   const prepping = p => !p.planted && p.prep > 0;
   const setSrc = (img, src) => { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } };
   const statusOf = p => prepping(p) ? PREP[p.prep].h : !p.planted ? 'Tap + untuk menanam' : p.dead ? 'Pohon Layu' : p.grow >= 100 ? 'Siap Dipanen!'
-    : tier(p.moist) !== 'ok' ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : (now() >= p.nextFert && S.fertStock > 0) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
+    : raining() ? 'Disiram Hujan' : tier(p.moist) !== 'ok' ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : (now() >= p.nextFert && S.fertStock > 0) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
   const ROWY = [680, 835, 990, 1145];   // tengah tiap baris petak (u)
   const sheetOpen = () => !$('seedpick').hidden || !$('fertpick').hidden;
   function updatePop(showInfo) {   // popover alat melayang tepat di bawah petak terpilih
@@ -1175,7 +1177,7 @@
       if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + SP[s][1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
       let b = null;
       if (prepping(p)) b = PREP[p.prep].b;
-      else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : tier(p.moist) !== 'ok' ? 'water' : (p.grow < 90 && now() >= p.nextFert && now() >= p.fertEnd && S.fertStock > 0) ? 'bag' : null;
+      else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : tier(p.moist) !== 'ok' && !raining() ? 'water' : (p.grow < 90 && now() >= p.nextFert && now() >= p.fertEnd && S.fertStock > 0) ? 'bag' : null;
       bub.hidden = !b;
       if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? 'src/assets/images/soil/shovel.webp' : V2 + BUB[b][1] + '.webp'); }
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
@@ -1193,7 +1195,7 @@
     const hb = pr ? st.btn : null;
     $('bSekop').classList.toggle('off', !(pr && [1, 3, 4].includes(p.prep)));
     $('bBibit').classList.toggle('off', !(pr && p.prep === 2));
-    $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || p.moist >= 95));
+    $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || p.moist >= 95 || raining()));
     $('bPupuk').classList.toggle('off', pr ? p.prep !== 5 : (!on || S.fertStock <= 0 || now() < p.fertEnd));
     $('bPangkas').classList.toggle('off', !on || p.grow < 30 || !!p.pruned);
     $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
@@ -1343,6 +1345,7 @@
       return;
     }
     if (p.dead) { toast('Pohon sudah layu'); return; }
+    if (raining()) { toast('Sedang hujan, tanaman tidak perlu disiram'); return; }
     if (p.moist >= 95) { toast('Tanah sudah basah. Tidak perlu disiram'); return; }
     pourAt(i, 'water');
     playTool('water', () => { wetFx(i); qadd('water'); p.moist = Math.min(100, p.moist + WATER + toolFx('water')); S.exp += 3; if (p === S) lastWater = waterLv();
@@ -1449,7 +1452,7 @@
   setInterval(() => {
     PL.forEach(p => {
       if (p === S || !p.planted || p.dead) return;
-      p.moist = Math.min(100, Math.max(0, p.moist - DRAIN * drainMult()) + Wx.rain());
+      p.moist = Math.min(100, Math.max(0, p.moist - DRAIN * drainMult()) + wetGain());
       p.dry = p.moist <= 0 ? p.dry + 1 : 0;
       if (p.dry >= 180 + toolFx('tough') * 120) { p.dead = true; toast('Sebuah pohon layu karena kehausan!'); }
       if (p.grow < 100) p.grow = Math.min(100, p.grow + pRate(p));

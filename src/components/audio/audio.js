@@ -25,7 +25,35 @@
     if (kind === 'bgm') bgmEl = el; else ambEl = el;
   }
   function applyBgm() { swap('bgm', bgmKey, BGM[bgmKey], VOL.bgm, cfg.music); }
-  function applyAmb() { swap('amb', ambKey, AMB[ambKey], VOL.amb * (AMBK[ambKey] || 1), cfg.music && ambOn); }
+  // Ambient: bukan loop terus-menerus. Kebun = muncul sebentar lalu hening lama (jarang-jarang); hujan = nyambung, tiap potongan saling tumpang (crossfade) supaya mulus.
+  const AMBP = {
+    garden: { len: [22, 38], gap: [40, 100], fi: 5, fo: 7, vol: VOL.amb, first: [6, 16] },
+    rain:   { len: [50, 80], gap: [0, 0],    fi: 6, fo: 8, vol: VOL.amb * AMBK.rain, first: [0, 1] }
+  };
+  const rnd = r => r[0] + Math.random() * (r[1] - r[0]);
+  let ambTimer = 0, ambEls = [];
+  function ambStopAll(ms) { clearTimeout(ambTimer); ambTimer = 0; ambEls.forEach(el => fade(el, 0, ms, () => el.pause())); ambEls = []; }
+  function ambSeg(first) {
+    clearTimeout(ambTimer);
+    if (!ambKey || !AMB[ambKey] || !cfg.music || !ambOn || !unlocked) return;
+    const key = ambKey, P = AMBP[key];
+    ambTimer = setTimeout(() => {
+      if (key !== ambKey) return;
+      const el = new Audio(D + AMB[key]); el.preload = 'auto'; el.volume = 0;
+      const go = () => {
+        if (key !== ambKey || !cfg.music || !ambOn) return;
+        const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 60;
+        const len = Math.min(rnd(P.len), Math.max(8, dur - 1));
+        try { el.currentTime = Math.random() * Math.max(0, dur - len - .5); } catch (e) {}
+        el.play().catch(() => {});
+        fade(el, P.vol, P.fi * 1000); ambEls.push(el);
+        setTimeout(() => fade(el, 0, P.fo * 1000, () => { el.pause(); ambEls = ambEls.filter(x => x !== el); }), Math.max(1000, (len - P.fo) * 1000));
+        ambTimer = setTimeout(() => ambSeg(false), (P.gap[1] ? len + rnd(P.gap) : len - P.fo * .85) * 1000);
+      };
+      if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true });
+    }, (first ? rnd(P.first) : 0) * 1000);
+  }
+  function applyAmb() { ambStopAll(3500); ambSeg(true); }
 
   function unlock() {
     if (unlocked) return; unlocked = true;
@@ -34,7 +62,7 @@
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(e => window.addEventListener(e, unlock, true));
   document.addEventListener('visibilitychange', () => {
-    [bgmEl, ambEl].forEach(a => { if (!a) return; if (document.hidden) a.pause(); else if (unlocked) a.play().catch(() => {}); });
+    [bgmEl, ...ambEls].forEach(a => { if (!a) return; if (document.hidden) a.pause(); else if (unlocked) a.play().catch(() => {}); });
   });
 
   window.Snd = {

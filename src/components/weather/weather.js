@@ -7,8 +7,8 @@
     sunny:  { n: 'Cerah',        ic: 'i_sun',    big: 'w_sun_cloud', w: 32, amb: 'garden',  d: 'Langit cerah. Tanah cepat kering, tapi tanaman tumbuh sedikit lebih cepat.', fx: ['Tanah mengering 20% lebih cepat', 'Tumbuh +10%'], drain: 1.2, grow: 1.1, rain: 0 },
     partly: { n: 'Berawan Tipis', ic: 'i_partly', big: 'w_partly',   w: 26, amb: 'garden',  d: 'Matahari malu-malu di balik awan. Cuaca paling santai untuk berkebun.', fx: ['Tidak ada pengaruh'], drain: 1, grow: 1, rain: 0 },
     cloud:  { n: 'Mendung',      ic: 'i_cloud',  big: 'w_partly',    w: 12, amb: 'garden',  d: 'Langit abu-abu, udara sejuk. Tanah lebih lambat kering.', fx: ['Tanah mengering 20% lebih lambat'], drain: .8, grow: 1, rain: 0 },
-    rain:   { n: 'Hujan',        ic: 'i_rain',   big: 'w_rain',      w: 20, amb: 'rain',    d: 'Hujan turun. Air tanah terisi sendiri, tidak perlu menyiram.', fx: ['Air tanah +0,12%/detik', 'Tanah tidak cepat kering'], drain: .5, grow: 1.05, rain: .12 },
-    storm:  { n: 'Badai',        ic: 'i_storm',  big: 'w_storm',     w: 10, amb: 'rain', d: 'Hujan deras dan petir! Air tanah terisi cepat, tanaman tumbuh lebih cepat.', fx: ['Air tanah +0,25%/detik', 'Tumbuh +15%'], drain: .3, grow: 1.15, rain: .25 },
+    rain:   { n: 'Hujan',        ic: 'i_rain',   big: 'w_rain',      w: 20, amb: 'rain',    d: 'Hujan turun. Air tanah terisi sendiri, tidak perlu menyiram.', fx: ['Tanaman disiram otomatis, tidak perlu menyiram', 'Tanah tidak cepat kering'], drain: .5, grow: 1.05, rain: .12 },
+    storm:  { n: 'Badai',        ic: 'i_storm',  big: 'w_storm',     w: 10, amb: 'rain', d: 'Hujan deras dan petir! Air tanah terisi cepat, tanaman tumbuh lebih cepat.', fx: ['Tanaman disiram otomatis, tidak perlu menyiram', 'Tumbuh +15%'], drain: .3, grow: 1.15, rain: .25 },
   };
   const KEYS = Object.keys(TYPES), TOTAL = KEYS.reduce((a, k) => a + TYPES[k].w, 0);
   const hash = n => { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
