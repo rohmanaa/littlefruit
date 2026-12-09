@@ -47,7 +47,7 @@ html:not(.ready) body{overflow:hidden}
   <img class="a grass" style="left:calc(300*var(--u));top:calc(1390*var(--u));width:calc(60*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
   <div class="a" id="hit"></div>
 
-  <div class="a gt" id="bdttl">Kondisi Kebun</div>
+  <div class="a gt" id="bdttl">Target Panen</div>
   <div class="a krow" style="top:calc(932*var(--u))"><img src="src/assets/images/v2/kd_sprout.webp" alt=""><span class="lb">Tanaman</span><b class="vl" id="kTan">1/4</b></div>
   <div class="a krow" style="top:calc(992*var(--u))"><img src="src/assets/images/v2/kd_basket.webp" alt=""><span class="lb">Siap Panen</span><b class="vl" id="kPanen">0</b></div>
   <div class="a krow" style="top:calc(1052*var(--u))"><img src="src/assets/images/v2/kd_drop.webp" alt=""><span class="lb">Perlu Rawat</span><b class="vl" id="kRawat">0</b></div>
@@ -86,7 +86,7 @@ html:not(.ready) body{overflow:hidden}
     <img class="c cico gem" src="src/assets/images/v2/hd_gem.webp" alt=""></div>
   <div class="a" id="tgpanel"><img class="fill" src="src/assets/images/v2/tg_panel.webp" alt=""></div>
   <img class="a" id="tgapple" src="src/assets/images/v2/tg_apple.webp" alt="">
-  <div class="a" id="tgttl">Target Panen: Apel</div>
+  <div class="a" id="tgttl">Apel</div>
   <div class="a" id="tgtrack"><img class="fill" style="position:absolute" src="src/assets/images/v2/tg_track.webp" alt=""><div id="tgclip"><img src="src/assets/images/v2/tg_fill.webp" alt=""></div><b class="center gb" id="tgnum">255/600</b></div>
   <button class="a" id="tggift"><img src="src/assets/images/v2/tg_gift.webp" alt=""></button>
   <div class="a" id="timer"><img class="fill" style="position:absolute" src="src/assets/images/v2/tg_timer.webp" alt=""><b class="center gb" id="timetxt">12m</b></div>
@@ -107,10 +107,10 @@ html:not(.ready) body{overflow:hidden}
     <button class="a" id="iclose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button>
   </div>
 
-  <button class="a plate" style="top:calc(300*var(--u))" id="questBtn"><img class="pl" src="src/assets/images/v2/sd_plate1.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_quest.webp" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_quest.webp" style="width:calc(82*var(--u))" alt=""><img class="badge" src="src/assets/images/v2/sd_badge.webp" alt=""><i class="qd" id="questDot" hidden></i></button>
-  <button class="a plate" style="top:calc(460*var(--u))" id="daily"><img class="pl" src="src/assets/images/v2/sd_plate2.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_reward.webp" style="top:calc(28*var(--u));width:calc(86*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_reward.webp" style="width:calc(101*var(--u))" alt=""><img class="badge" id="dailyBadge" src="src/assets/images/v2/sd_badge.webp" alt=""></button>
-  <button class="a plate" style="top:calc(618*var(--u))" id="achBtn"><img class="pl" src="src/assets/images/v2/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_crown.webp" style="top:calc(22*var(--u));width:calc(100*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_ach.webp" style="width:calc(140*var(--u))" alt=""></button>
-  <button class="a plate plate-r" id="koleksiBtn" style="top:calc(300*var(--u))"><img class="pl" src="src/assets/images/v2/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/icons/journal.webp" alt=""><span class="lb tl-k gb">Koleksi</span></button>
+  <button class="a plate" style="top:calc(175*var(--u))" id="questBtn"><img class="pl" src="src/assets/images/v2/sd_plate1.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_quest.webp" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_quest.webp" style="width:calc(82*var(--u))" alt=""><img class="badge" src="src/assets/images/v2/sd_badge.webp" alt=""><i class="qd" id="questDot" hidden></i></button>
+  <button class="a plate" style="top:calc(335*var(--u))" id="daily"><img class="pl" src="src/assets/images/v2/sd_plate2.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_reward.webp" style="top:calc(28*var(--u));width:calc(86*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_reward.webp" style="width:calc(101*var(--u))" alt=""><img class="badge" id="dailyBadge" src="src/assets/images/v2/sd_badge.webp" alt=""></button>
+  <button class="a plate" style="top:calc(493*var(--u))" id="achBtn"><img class="pl" src="src/assets/images/v2/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_crown.webp" style="top:calc(22*var(--u));width:calc(100*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_ach.webp" style="width:calc(140*var(--u))" alt=""></button>
+  <button class="a plate plate-r" id="koleksiBtn" style="top:calc(175*var(--u))"><img class="pl" src="src/assets/images/v2/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/icons/journal.webp" alt=""><span class="lb tl-k gb">Koleksi</span></button>
   <button class="a pt pnav" id="pPrev" aria-label="Dunia sebelumnya"><img src="src/assets/images/pack/nav_left.webp" alt=""></button>
   <button class="a pt pnav" id="pNext" aria-label="Dunia berikutnya"><img src="src/assets/images/pack/nav_right.webp" alt=""></button>
   <div class="a pt" id="pTitle"><img src="src/assets/images/pack/map_title.webp" alt=""><b>Peta Biome</b></div>

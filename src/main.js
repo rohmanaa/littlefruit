@@ -137,7 +137,7 @@
     const mins = Math.ceil((100 - S.grow) / (AUTO * growMult() * 60));
     $('timetxt').textContent = S.grow >= 100 ? 'Panen!' : (mins >= 60 ? Math.floor(mins / 60) + 'j ' : '') + (mins % 60) + 'm';
     $('tgnum').textContent = $('cnum').textContent = S.collected + '/' + S.goal;
-    $('tgclip').style.width = 'calc(' + Math.max(3, Math.min(100, S.collected / S.goal * 100)) + ' * (579 * var(--u)) / 100)';
+    $('tgclip').style.width = 'calc(' + Math.max(3, Math.min(100, S.collected / S.goal * 100)) + ' * (270 * var(--u)) / 100)';
     $('kTan').textContent = S.plants + '/' + S.slots;
     const ready = S.grow >= 100 ? 1 : 0, need = (wl !== 'ok' ? 1 : 0) + (sl !== 'ok' ? 1 : 0);
     $('kPanen').textContent = ready; $('kRawat').textContent = need;

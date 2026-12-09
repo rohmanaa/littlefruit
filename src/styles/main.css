@@ -1494,3 +1494,15 @@
 /* chip cuaca tidak boleh menabrak tombol suara */
 #wxchip { max-width:calc(228*var(--u)); overflow:hidden; }
 #wxchip .wt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* Home: Target Panen pindah ke papan 'Kondisi Kebun'; ikon samping naik */
+.krow { display:none !important; }
+#tgpanel { display:none; }
+#tgapple { left:calc(52*var(--u)); top:calc(925*var(--u)); width:calc(100*var(--u)); }
+#tgttl { left:calc(160*var(--u)); top:calc(950*var(--u)); font-size:calc(32*var(--u)); }
+#tgtrack { left:calc(52*var(--u)); top:calc(1038*var(--u)); width:calc(276*var(--u)); height:calc(46*var(--u)); }
+#tgclip { left:calc(3*var(--u)); top:calc(3*var(--u)); height:calc(40*var(--u)); }
+#tgclip img { width:calc(270*var(--u)); height:calc(40*var(--u)); }
+#tgnum { font-size:calc(26*var(--u)); -webkit-text-stroke:calc(5*var(--u)) var(--navy); }
+#tggift { left:calc(256*var(--u)); top:calc(930*var(--u)); width:calc(74*var(--u)); }
+#timer { top:calc(150*var(--u)); }
