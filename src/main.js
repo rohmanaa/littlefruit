@@ -48,6 +48,8 @@
     { id: 'barrel',  name: 'Tong Kayu',      img: 'src/assets/images/tools/barrel.webp',             price: 400, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [825, 985, 85] }
   ];
   function updateDeco() {
+    // dekor di Rawat (lentera, sumur, orang-orangan) hanya tampil setelah dibeli di Shop > Spesial
+    [['lantern', 'dcLantern'], ['well', 'dcWell'], ['scare', 'dcScare']].forEach(([id, el]) => { const e = document.getElementById(el); if (e) e.hidden = !S.toolsOwned[id]; });
     TOOLS.forEach(t => {
       if (!t.pos) return;
       let el = document.getElementById('dc_' + t.id);

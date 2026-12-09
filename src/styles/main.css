@@ -1150,8 +1150,8 @@
 #rwbg { position:absolute; left:0; top:0; width:100%; height:calc(1670*var(--u)); pointer-events:auto; }
 #rwworld { position:absolute; left:0; top:0; width:100%; height:calc(1670*var(--u)); pointer-events:none; }
 #rwdecor img { position:absolute; pointer-events:none; }
-#dcLantern { left:calc(199*var(--u)); top:calc(355*var(--u)); width:calc(135*var(--u)); filter:drop-shadow(0 0 calc(18*var(--u)) rgba(255,190,70,.55)); animation:lanGlow 2.6s ease-in-out infinite; }
-#dcScare { left:calc(811*var(--u)); top:calc(709*var(--u)); width:calc(128*var(--u)); transform-origin:50% 94%; animation:scSway 4.2s ease-in-out infinite; }
+#dcLantern { left:calc(199*var(--u)); top:calc(383*var(--u)); width:calc(135*var(--u)); filter:drop-shadow(0 0 calc(18*var(--u)) rgba(255,190,70,.55)); animation:lanGlow 2.6s ease-in-out infinite; }
+#dcScare { left:calc(813*var(--u)); top:calc(676*var(--u)); width:calc(122*var(--u)); transform-origin:50% 94%; animation:scSway 4.2s ease-in-out infinite; }
 #dcWell { left:calc(330*var(--u)); top:calc(1218*var(--u)); width:calc(270*var(--u)); }
 @keyframes lanGlow { 50% { filter:drop-shadow(0 0 calc(30*var(--u)) rgba(255,200,90,.9)); } }
 @keyframes scSway { 50% { transform:rotate(2.2deg); } 0%,100% { transform:rotate(-2.2deg); } }
@@ -1365,3 +1365,6 @@
 #plots .plot::after { content:""; position:absolute; left:0; right:0; top:calc(var(--gt) - 12*var(--u)); height:calc(var(--gh) + 24*var(--u)); pointer-events:auto; cursor:pointer; }
 /* gelembung baris teratas ada di luar kotak mana pun, jadi tetap bisa diketuk */
 #plots .plot.r1 .bub, #plots .plot.r1 .bub * { pointer-events:auto; }
+
+/* Dekor Home tidak ikut tampil di layar Rawat/Peta (Rawat punya dekor sendiri: lentera, sumur, orang-orangan) */
+.screen.rawat .deco, .screen.peta .deco { display:none; }
