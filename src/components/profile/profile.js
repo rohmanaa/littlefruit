@@ -293,12 +293,12 @@
   function openP(fromRoute) {
     if (open_) return;
     open_ = true; tab = 'profil'; edBadge = false; edName = false; aPg = 0;
-    root.hidden = false; render(); body.scrollTop = 0;
+    root.hidden = false; $('profscrim').hidden = false; render(); body.scrollTop = 0;
     if (!fromRoute) history.pushState({ prof: 1 }, '', '#/profil');
   }
   function close(fromRoute) {
     if (!open_) return;
-    open_ = false; root.hidden = true; save();
+    open_ = false; root.hidden = true; $('profscrim').hidden = true; save();
     if (!fromRoute) { if (history.state && history.state.prof) history.back(); else if (G()) history.replaceState({ tab: 'Home' }, '', G().homeRoute()); }
   }
   if (P.name) { const e = $('nm'); if (e) e.textContent = P.name; }

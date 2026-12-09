@@ -195,3 +195,20 @@
 .pf-frame .shop-head { flex:none; } .pf-sum .pf-tile { min-height:calc(210*var(--p)); } .pf-who { padding-bottom:calc(24*var(--p)); }
 .pf-card.pf-grow, .pf-grow { flex:0 0 auto; } .pf-ch.pf-grow, .pf-tg.pf-grow, .pf-lst.pf-grow { flex:1 1 auto; }
 .pf-tile { justify-content:center; }
+
+/* ---- tombol memakai aset yang sudah ada ---- */
+#profscrim { left:0; right:0; top:0; bottom:0; z-index:2; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); background:rgba(30,15,5,.3); animation:pfIn .22s ease-out; }
+#profscrim[hidden] { display:none; }
+.pf-tab, .pf-fb { background:url("../../assets/images/shop/tab_off.webp") center/100% 100% no-repeat; border:0; border-radius:0; box-shadow:none; padding-bottom:calc(8*var(--p)); }
+.pf-tab.on, .pf-fb.on { background:url("../../assets/images/shop/tab_on.webp") center/100% 100% no-repeat; box-shadow:none; border:0; }
+.pf-ybtn, .pf-sq, .pf-av .pf-edit { background:url("../../assets/images/kit/btn_yellow.webp") center/100% 100% no-repeat; border:0; box-shadow:none; border-radius:0; }
+.pf-ybtn { height:calc(76*var(--p)); padding:0 calc(40*var(--p)) calc(4*var(--p)); }
+.pf-sq { width:calc(76*var(--p)); height:calc(60*var(--p)); } .pf-av .pf-edit { width:calc(86*var(--p)); height:calc(66*var(--p)); }
+.pf-ghost { background:url("../../assets/images/btn/pill_cream.webp") center/100% 100% no-repeat; border:0; box-shadow:none; border-radius:0; height:calc(84*var(--p)); padding:0 calc(34*var(--p)); }
+.pf-pg button { background:center/contain no-repeat; border:0; box-shadow:none; border-radius:0; width:calc(110*var(--p)); height:calc(104*var(--p)); }
+.pf-pg button svg { display:none; }
+.pf-pg button:first-child { background-image:url("../../assets/images/pack/nav_left.webp"); } .pf-pg button:last-child { background-image:url("../../assets/images/pack/nav_right.webp"); }
+.pf-row.nav { background:url("../../assets/images/btn/pill_cream.webp") center/100% 100% no-repeat; border:0; border-radius:0; }
+
+.pf-pg { position:sticky; bottom:0; z-index:3; }
+.pf-ar { flex:0 0 auto; min-height:calc(96*var(--p)); }
