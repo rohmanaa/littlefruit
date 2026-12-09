@@ -8,7 +8,7 @@
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('lf_snd') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('lf_snd', JSON.stringify(cfg)); } catch (e) {} };
   let unlocked = false, bgmKey = null, ambKey = null, ambOn = true, bgmEl = null, ambEl = null;
-  const VOL = { bgm: .35, amb: .5, sfx: .9 };
+  const VOL = { bgm: .35, amb: .15, sfx: .9 };   // ambient dikecilkan (sebelumnya .5)
   const KV = { click: .8, coin: .7, water: .85, dig: 1.15, thunder: 1 };   // penyeimbang per efek
   const mk = (src, loop, vol) => { const a = new Audio(D + src); a.loop = loop; a.volume = vol; a.preload = 'auto'; return a; };
   const cache = {}, last = {};
