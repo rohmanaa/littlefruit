@@ -1509,3 +1509,7 @@
 /* ================= TOAST di atas, tepat di bawah profil ================= */
 .screen .toast, .screen.peta .toast, .screen .itoast { top:calc(150*var(--u) + var(--st, 0px)); transform:translate(-50%,-5cqw); }
 .screen .toast.show, .screen.peta .toast.show, .screen .itoast.show { transform:translate(-50%,0); }
+
+/* chip cuaca tidak boleh menabrak tombol suara */
+#wxchip { max-width:calc(228*var(--u)); overflow:hidden; }
+#wxchip .wt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
