@@ -23,7 +23,7 @@
 
   // statistik untuk Quest (dihitung sejak game dibuka)
   const QS = { harvest: 0, water: 0, plant: 0, fert: 0, tap: 0, buy: 0, potbuy: 0, deco: 0, tclaim: 0, prune: 0, peta: 0 };
-  const qadd = (k, n = 1) => { QS[k] += n; };
+  const qadd = (k, n = 1) => { QS[k] += n; if (window.Prof) window.Prof.log(k, n); };
   let qUpdate = () => {};   // diisi oleh modul Quest di bawah
   // tingkat 3 kondisi untuk air & tanah
   S.ferts = { soil: 3, coal: 0, gold: 0, crystal: 0, magic: 0, fast: 0, time: 0 };
@@ -157,6 +157,7 @@
     return 'info';
   }
   window.toastMsg = m => toast(m);
+  window.Game = { S, QS, TOOLS, fmt, streak: () => dStreak(), homeRoute: () => '#/' + ROUTE.Home };
   function toast(msg, type) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show t-' + (type || toastType(msg));
     clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800);
@@ -1468,4 +1469,10 @@
   // rute awal & tombol Back/Forward browser
   history.replaceState({ tab: routeTab() }, '', '#/' + ROUTE[routeTab()]);
   if (routeTab() !== 'Home') showTab(routeTab(), true);
-  window.addEventListener('popstate', () => { ['kovDetail', 'kovConfirm'].forEach(id => showK(id, false)); showTab(routeTab(), true); });
+  window.addEventListener('popstate', () => {
+    if (location.hash === '#/profil') { Prof.open(true); return; }
+    Prof.close(true);
+    ['kovDetail', 'kovConfirm'].forEach(id => showK(id, false)); showTab(routeTab(), true);
+  });
+  if (location.hash === '#/profil') Prof.open(true);
+  $('profbtn').addEventListener('click', () => Prof.open());

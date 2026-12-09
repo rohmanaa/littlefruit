@@ -4,7 +4,7 @@
   const BGM = { garden: 'bgm-main-garden.ogg', relax: 'bgm-relaxing.ogg', acoustic: 'bgm-acoustic.ogg' };
   const SFX = { click: 'sfx-button-click.mp3', water: 'sfx-watering.mp3', dig: 'sfx-shovel.mp3', grow: 'sfx-plant-grow.mp3', harvest: 'sfx-harvest.mp3', buy: 'sfx-purchase.mp3', coin: 'sfx-coin.mp3', thunder: 'sfx-thunder.mp3' };
   const AMB = { garden: 'ambience-garden.mp3', rain: 'ambience-rain.mp3' };
-  let cfg = { music: true, sfx: true };
+  let cfg = { music: true, sfx: true, mv: 1, sv: 1, vib: true };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('lf_snd') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('lf_snd', JSON.stringify(cfg)); } catch (e) {} };
   let unlocked = false, bgmKey = null, ambKey = null, ambOn = true, bgmEl = null, ambEl = null;
@@ -24,7 +24,7 @@
     if (key && on && unlocked) { el = mk(file, true, 0); el.play().catch(() => {}); fade(el, vol, kind === 'amb' ? 3500 : 900); }
     if (kind === 'bgm') bgmEl = el; else ambEl = el;
   }
-  function applyBgm() { swap('bgm', bgmKey, BGM[bgmKey], VOL.bgm, cfg.music); }
+  function applyBgm() { swap('bgm', bgmKey, BGM[bgmKey], VOL.bgm * cfg.mv, cfg.music); }
   // Ambient: bukan loop terus-menerus. Kebun = muncul sebentar lalu hening lama (jarang-jarang); hujan = nyambung, tiap potongan saling tumpang (crossfade) supaya mulus.
   const AMBP = {
     garden: { len: [22, 38], gap: [40, 100], fi: 5, fo: 7, vol: VOL.amb, first: [6, 16] },
@@ -46,7 +46,7 @@
         const len = Math.min(rnd(P.len), Math.max(8, dur - 1));
         try { el.currentTime = Math.random() * Math.max(0, dur - len - .5); } catch (e) {}
         el.play().catch(() => {});
-        fade(el, P.vol, P.fi * 1000); ambEls.push(el);
+        fade(el, P.vol * cfg.mv, P.fi * 1000); ambEls.push(el);
         setTimeout(() => fade(el, 0, P.fo * 1000, () => { el.pause(); ambEls = ambEls.filter(x => x !== el); }), Math.max(1000, (len - P.fo) * 1000));
         ambTimer = setTimeout(() => ambSeg(false), (P.gap[1] ? len + rnd(P.gap) : len - P.fo * .85) * 1000);
       };
@@ -74,13 +74,14 @@
       if (!cfg.sfx || !unlocked || !SFX[key]) return;
       const t = performance.now(); if (last[key] && t - last[key] < gap) return; last[key] = t;
       const base = cache[key] || (cache[key] = mk(SFX[key], false, VOL.sfx));
-      const a = base.cloneNode(); a.volume = Math.min(1, VOL.sfx * (KV[key] || 1)); a.play().catch(() => {});
+      const a = base.cloneNode(); a.volume = Math.min(1, VOL.sfx * cfg.sv * (KV[key] || 1)); a.play().catch(() => {});
     },
+    vol(k, v) { cfg[k] = Math.max(0, Math.min(1.25, v)); save(); if (k === 'mv') { if (bgmEl) bgmEl.volume = Math.min(1, VOL.bgm * cfg.mv); ambEls.forEach(a => { a.volume = Math.min(1, VOL.amb * cfg.mv); }); } },
     set(k, v) { cfg[k] = !!v; save(); if (k === 'music') { applyBgm(); applyAmb(); } },
   };
 
   // klik tombol / tab / item apa pun → suara klik
   document.addEventListener('click', e => {
-    if (e.target.closest('button, .tab, .ubtn, [data-act], [data-buy]')) window.Snd.sfx('click', 80);
+    if (e.target.closest('button, .tab, .ubtn, [data-act], [data-buy]')) { window.Snd.sfx('click', 80); if (cfg.vib !== false && navigator.vibrate) navigator.vibrate(8); }
   }, true);
 })();

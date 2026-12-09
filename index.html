@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="src/styles/main.css">
+<link rel="stylesheet" href="src/components/profile/profile.css">
 <link rel="preload" as="image" href="src/assets/images/loader/bg.webp"><link rel="preload" as="image" href="src/assets/images/loader/logo.webp"><link rel="preload" as="image" href="src/assets/images/loader/bar_frame.webp">
 <style>
 #loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(5vh,env(safe-area-inset-top)) 0 max(5vh,env(safe-area-inset-bottom));background:#7fd0ff url(src/assets/images/loader/bg.webp) center bottom/cover no-repeat;font-family:"Lilita One","Baloo 2",system-ui,sans-serif;transition:opacity .4s}
@@ -74,6 +75,7 @@ html:not(.ready) body{overflow:hidden}
   <div class="a" id="xpbox"><img class="tr fill" style="position:absolute" src="src/assets/images/v2/hd_xptrack.webp" alt=""><div id="xpclip"><img src="src/assets/images/v2/hd_xpfill.webp" alt=""></div><b class="center gb" id="xptxt">620/1000</b></div>
   <div class="a" id="avatar"><img src="src/assets/images/v2/hd_avatar.webp" alt=""></div>
   <img class="a" id="ring" src="src/assets/images/v2/hd_ring.webp" alt="">
+  <button class="a" id="profbtn" aria-label="Profil Pemain"></button>
 
   <div class="cw cur2" id="curGold">
     <img class="c cpill" src="src/assets/images/v2/hd_pill1.webp" alt=""><div class="c gt center cval" id="gold">12.450</div>
@@ -216,6 +218,7 @@ html:not(.ready) body{overflow:hidden}
   <div data-modal="acDet" data-title="Detail Pencapaian" data-close-id="adX"><div class="acdet" id="adBody"></div></div>
   <div data-modal="acGot" data-title="Hadiah Diterima!" data-close-id="agX"><div class="acdet" id="agBody"></div></div>
   <div data-modal="dPop" data-title="Detail Hadiah" data-title-id="dpTitle" data-body-id="dpBody" data-close-attr="data-d=close"></div>
+  <section class="a" id="profile" hidden aria-label="Profil Pemain"></section>
   <div class="toast" id="toast"></div>
 
   <div class="ly ly-bot">
@@ -233,5 +236,6 @@ html:not(.ready) body{overflow:hidden}
 <script src="src/components/common/modal.js"></script>
 <script src="src/components/audio/audio.js"></script>
 <script src="src/components/weather/weather.js"></script>
+<script src="src/components/profile/profile.js"></script>
 <script src="src/main.js"></script>
 </body></html>
