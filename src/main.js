@@ -114,7 +114,6 @@
   function checkView() {
     const v = viewIdx(); if (v === vStage) return;
     const up = v > vStage; vStage = v; setSprite(); pop();
-    if (up) toast('Pohon target makin besar!');
   }
 
   // ================= RENDER =================
@@ -158,10 +157,18 @@
   }
   window.toastMsg = m => toast(m);
   window.Game = { S, QS, TOOLS, fmt, streak: () => dStreak(), homeRoute: () => '#/' + ROUTE.Home };
+  // Aturan toast: pesan sama tidak diulang < 4 dtk; petunjuk ('info') maksimal 1 per 3 dtk; error/sukses/bintang selalu tampil.
+  const toastSeen = {}; let toastInfoAt = 0;
   function toast(msg, type) {
-    const t = $('toast'); t.textContent = msg; t.className = 'toast show t-' + (type || toastType(msg));
+    type = type || toastType(msg);
+    const n = now();
+    if (toastSeen[msg] && n - toastSeen[msg] < 4000) return;
+    toastSeen[msg] = n;
+    if (type === 'info') { if (n - toastInfoAt < 3000) return; toastInfoAt = n; }
+    const t = $('toast'); t.textContent = msg; t.className = 'toast show t-' + type;
     clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800);
   }
+  document.querySelectorAll('.shop-tabs').forEach(c => { c.classList.add('ui-tabs'); c.querySelectorAll('button').forEach(b => b.classList.add('ui-tab')); });   // semua tab pakai UI kit
   document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
   function floatText(txt, cls, x, y) {
     const f = document.createElement('div'); f.className = 'float gt ' + cls; f.textContent = txt;
@@ -175,7 +182,7 @@
 
   function checkStage(announce) {
     const s = stageOf(S.grow);
-    if (s !== stage) { stage = s; pop(); if (announce) toast('Tanaman kini: ' + STAGES[stage] + '!'); }
+    if (s !== stage) { stage = s; pop(); }
   }
 
   // ================= EFEK ALAT (siram / pupuk / skop) =================
@@ -207,9 +214,7 @@
     const m = careMult(), gain = TAP * m;
     S.grow = Math.min(100, S.grow + gain); S.exp += 2;
     floatText('+' + gain.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + '%', 'xp', e.clientX - 18, e.clientY - 40);
-    if (m < 1 && S.tapE % 5 === 4) toast(waterLv() !== 'ok' ? 'Tanaman kurang air, tap kurang efektif' : 'Tanah padat, gembur dengan skop');
     pop(); checkStage(true); levelCheck(); render();
-    if (S.grow >= 100) toast('Matang! Tap pohon untuk panen');
   });
 
   // ================= TICK 1 DETIK =================
@@ -218,7 +223,6 @@
     S.moist = Math.min(100, Math.max(0, S.moist - DRAIN * POT.water * drainMult()) + (S.planted ? wetGain() : 0)); S.soil = Math.max(0, S.soil - SOIL_DRAIN * POT.soil);
     const wl = waterLv();
     if (wl !== lastWater) {
-      if (wl === 'dry' && lastWater === 'ok') toast('Tanaman mulai haus. Siram yuk!');
       if (wl === 'wilt') toast('Tanaman layu! Pertumbuhan melambat');
       lastWater = wl;
     }
@@ -1229,7 +1233,6 @@
     if (m < 1 && S.tapE % 5 === 4) toast('Tanaman kurang air, tap kurang efektif');
     if (p === S) checkStage(true);
     popPlot(i); levelCheck(); render();
-    if (p.grow >= 100) toast('Matang! Tap petak untuk panen');
   }
   function onPlot(i, e) {
     const p = PL[i];

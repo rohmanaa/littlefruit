@@ -32,3 +32,7 @@
 .ui-bar i.b { background:linear-gradient(#69cdfc,#1a7fd8); } .ui-bar i.p { background:linear-gradient(#c58bff,#8a3fd6); }
 .ui-bar b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(27*var(--k)); color:#fff; -webkit-text-stroke:calc(5*var(--k)) rgba(30,50,10,.85); paint-order:stroke fill; }
 .ui-bar.sm { height:calc(30*var(--k)); border-width:calc(3*var(--k)); }
+
+.ui-tab { position:relative; }
+.shop-panel { --k:calc(94cqw/1086); }
+.shop-tabs .ui-tab img { filter:drop-shadow(0 2px 0 rgba(70,35,8,.25)); }
