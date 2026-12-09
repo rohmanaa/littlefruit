@@ -1068,10 +1068,8 @@
     PL.forEach((p, i) => {
       const el = plotEls[i], s = spr(p), img = el.querySelector('.pimg'), bub = el.querySelector('.bub');
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted); el.classList.toggle('prepping', prepping(p)); el.dataset.prep = prepping(p) ? p.prep : 0;
-      const inPot = s === 'seed' || s === 'sprout';
-      el.classList.toggle('inpot', inPot);
-      if (inPot) el.querySelectorAll('.ppot').forEach(q => setSrc(q, 'src/assets/images/pot_' + S.potUse + '.webp'));
-      if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + (inPot ? SP[s][1] * .72 : SP[s][1]) + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
+      el.classList.remove('inpot');   // bibit & tunas langsung di tanah, tanpa pot
+      if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + SP[s][1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
       let b = null;
       if (prepping(p)) b = PREP[p.prep].b;
       else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : tier(p.moist) !== 'ok' ? 'water' : (p.grow < 90 && now() >= p.nextFert && now() >= p.fertEnd && S.fertStock > 0) ? 'bag' : null;
