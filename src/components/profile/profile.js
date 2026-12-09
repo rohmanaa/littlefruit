@@ -55,6 +55,7 @@
   }, 1000);
   setInterval(save, 15000);
   document.addEventListener('visibilitychange', save);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && open_) close(); });
   addEventListener('pagehide', save);
 
   // ---------- log aktivitas (dipanggil dari qadd di main.js) ----------
@@ -134,10 +135,8 @@
   const root = $('profile');
   let open_ = false, tab = 'profil', gFil = 'semua', aFil = 'semua', aPg = 0, edBadge = false, edName = false;
   root.innerHTML =
-    '<div class="pf-top"><button class="pf-rnd pf-back" data-a="back" aria-label="Kembali">' + im('ic_back') + '</button>' +
-    '<div class="pf-rib"><b>Profil Pemain</b></div><div class="pf-sub">' + GAME_NAME + '</div>' +
-    '<button class="pf-rnd pf-gear" data-a="gear" aria-label="Pengaturan">' + im('ic_gear') + '</button></div>' +
-    '<div class="pf-frame"><div class="pf-tabs" id="pfTabs"></div><div class="pf-body" id="pfBody"></div></div>';
+    '<div class="pf-frame"><div class="pf-hd"><button class="pf-bk" data-a="back" aria-label="Kembali">' + SV.kiri + '</button><b class="lil">Profil Pemain</b></div>' +
+    '<div class="pf-tabs" id="pfTabs"></div><div class="pf-body" id="pfBody"></div></div>';
   const body = $('pfBody');
 
   const nameNow = () => { const e = $('nm'); return (P.name || (e && e.textContent) || 'PetaniBuah'); };
@@ -262,7 +261,6 @@
     const b = e.target.closest('[data-a]'); if (!b) return;
     const [a, v] = b.dataset.a.split(':');
     if (a === 'back') close();
-    else if (a === 'gear') { tab = 'pengaturan'; render(); body.scrollTop = 0; }
     else if (a === 'tab') { tab = v; edBadge = false; edName = false; render(); body.scrollTop = 0; }
     else if (a === 'soon') say('Segera hadir!');
     else if (a === 'copy') { try { navigator.clipboard.writeText(P.id); } catch (x) {} say('ID berhasil disalin'); }
