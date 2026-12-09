@@ -1505,3 +1505,7 @@
 .screen.rawat .plot .ptime, .screen.rawat .plot .bub { z-index:4; }
 #tpop { z-index:3; }
 #tpop { z-index:5; }
+
+/* ================= TOAST di atas, tepat di bawah profil ================= */
+.screen .toast, .screen.peta .toast, .screen .itoast { top:calc(150*var(--u) + var(--st, 0px)); transform:translate(-50%,-5cqw); }
+.screen .toast.show, .screen.peta .toast.show, .screen .itoast.show { transform:translate(-50%,0); }
