@@ -1359,3 +1359,9 @@
 .psheet #fpGrid .sd, .psheet #spGrid .sd { overflow:visible; }
 .psheet #spGrid .sdi, .psheet #fpGrid .sdi { display:flex; align-items:center; justify-content:center; }
 .psheet #spGrid .sdi > img, .psheet #fpGrid .sdi > img { flex:none; width:calc(88*var(--u)); height:calc(88*var(--u)); max-width:none; max-height:none; }
+
+/* area sentuh petak = kotak tanahnya saja (kotak .plot jauh lebih tinggi dan saling menimpa antar baris) */
+#plots .plot, #plots .plot * { pointer-events:none; }
+#plots .plot::after { content:""; position:absolute; left:0; right:0; top:calc(var(--gt) - 12*var(--u)); height:calc(var(--gh) + 24*var(--u)); pointer-events:auto; cursor:pointer; }
+/* gelembung baris teratas ada di luar kotak mana pun, jadi tetap bisa diketuk */
+#plots .plot.r1 .bub, #plots .plot.r1 .bub * { pointer-events:auto; }
