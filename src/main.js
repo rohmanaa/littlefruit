@@ -1138,7 +1138,7 @@
 
   const PREP = [null,
     { t: 'Gali tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
-    { t: 'Masukkan bibit', h: 'Tap petak untuk menaruh bibit', b: 'seed', btn: null },
+    { t: 'Masukkan bibit', h: 'Tap tombol Bibit', b: 'seed', btn: 'bBibit' },
     { t: 'Timbun tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
     { t: 'Ratakan tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
     { t: 'Beri pupuk', h: 'Tap tombol Pupuk', b: 'bag', btn: 'bPupuk' },
@@ -1153,7 +1153,7 @@
   function updatePop(showInfo) {   // popover alat melayang tepat di bawah petak terpilih
     const pop = $('tpop');
     if (!showInfo || sheetOpen()) { pop.hidden = true; return; }
-    const w = 548, cx = CX[sel], left = Math.max(12, Math.min(941 - w - 12, cx - w / 2));
+    const w = 674, cx = CX[sel], left = Math.max(12, Math.min(941 - w - 12, cx - w / 2));
     pop.style.left = 'calc(' + left + ' * var(--u))'; pop.style.top = 'calc(' + (ROWY[Math.floor(sel / 3)] + 84) + ' * var(--u))';
     pop.style.setProperty('--ax', 'calc(' + (cx - left - 16) + ' * var(--u))'); pop.hidden = false;
   }
@@ -1192,11 +1192,12 @@
     $('ifclip').style.width = 'calc(' + (pr ? p.prep / 6 * 100 : p.planted ? Math.max(4, Math.min(100, p.grow)) : 0) + ' * 694 * var(--u) / 100)';
     const hb = pr ? st.btn : null;
     $('bSekop').classList.toggle('off', !(pr && [1, 3, 4].includes(p.prep)));
+    $('bBibit').classList.toggle('off', !(pr && p.prep === 2));
     $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || p.moist >= 95));
     $('bPupuk').classList.toggle('off', pr ? p.prep !== 5 : (!on || S.fertStock <= 0 || now() < p.fertEnd));
     $('bPangkas').classList.toggle('off', !on || p.grow < 30 || !!p.pruned);
     $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
-    ['bSekop', 'bPupuk', 'bSiram'].forEach(id => $(id).classList.toggle('hint', id === hb));
+    ['bSekop', 'bBibit', 'bPupuk', 'bSiram'].forEach(id => $(id).classList.toggle('hint', id === hb));
     $('bdgP').textContent = S.fertStock; $('bdgP').hidden = S.fertStock <= 0;
   }
 
@@ -1233,8 +1234,8 @@
     $('fertpick').hidden = true;
     if (!p.planted) {
       sel = i;
-      if (p.prep === 0) { openPick(i); renderPlots(); return; }
-      if (p.prep === 2) { p.prep = 3; floatText('Bibit masuk', 'xp', ...pc(i)); toast(PREP[3].t + ': ' + PREP[3].h); }
+      if (p.prep === 0) { Object.assign(p, { prep: 1, grow: 0, pruned: 0, dead: false, dry: 0 }); toast('Mulai menanam. ' + PREP[1].t + ': ' + PREP[1].h); renderPlots(); return; }
+      if (p.prep === 2) { openPick(i); renderPlots(); return; }
       else toast(PREP[p.prep].t + ': ' + PREP[p.prep].h);
       renderPlots(); return;
     }
@@ -1283,8 +1284,8 @@
     const it = SEEDS2[0];
     if (S.seeds[it.key] > 0) S.seeds[it.key]--;
     else { if (S.gold < it.price) { toast('Gold kurang'); return; } S.gold -= it.price; Snd.sfx('buy', 200); bump($('curGold')); }
-    Object.assign(PL[pickIdx], { prep: 1, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
-    $('seedpick').hidden = true; sel = pickIdx; toast('Bibit apel dipilih. Gali tanah dengan Sekop'); render();
+    Object.assign(PL[pickIdx], { prep: 3, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
+    $('seedpick').hidden = true; sel = pickIdx; Snd.sfx('grow', 300); floatText('Bibit masuk', 'xp', ...pc(pickIdx)); toast(PREP[3].t + ': ' + PREP[3].h); render();
   });
 
   // ---- efek ----
@@ -1319,10 +1320,17 @@
   $('bSekop').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel], i = sel;
     if (p.planted) { toast('Sekop dipakai saat menanam bibit baru'); return; }
-    if (!p.prep) { toast('Tap + untuk pilih bibit dulu'); return; }
+    if (!p.prep) { toast('Tap + untuk mulai menanam'); return; }
     if (![1, 3, 4].includes(p.prep)) { stepMsg(p); return; }
     pourAt(i, 'dig');
     playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); });
+  });
+  $('bBibit').addEventListener('click', () => {
+    if (S.busy) return; const p = PL[sel];
+    if (!p || p.planted) { toast('Bibit dipakai saat menanam di petak kosong'); return; }
+    if (!p.prep) { toast('Tap + untuk mulai menanam'); return; }
+    if (p.prep !== 2) { stepMsg(p); return; }
+    openPick(sel); renderPlots();
   });
   $('bSiram').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel], i = sel;

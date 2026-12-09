@@ -8,7 +8,8 @@
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('lf_snd') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('lf_snd', JSON.stringify(cfg)); } catch (e) {} };
   let unlocked = false, bgmKey = null, ambKey = null, ambOn = true, bgmEl = null, ambEl = null;
-  const VOL = { bgm: .35, amb: .5, sfx: .8 };
+  const VOL = { bgm: .35, amb: .5, sfx: .9 };
+  const KV = { click: .55, coin: .7, water: .85 };   // penyeimbang per efek
   const mk = (src, loop, vol) => { const a = new Audio(D + src); a.loop = loop; a.volume = vol; a.preload = 'auto'; return a; };
   const cache = {}, last = {};
 
@@ -45,7 +46,7 @@
       if (!cfg.sfx || !unlocked || !SFX[key]) return;
       const t = performance.now(); if (last[key] && t - last[key] < gap) return; last[key] = t;
       const base = cache[key] || (cache[key] = mk(SFX[key], false, VOL.sfx));
-      const a = base.cloneNode(); a.volume = VOL.sfx; a.play().catch(() => {});
+      const a = base.cloneNode(); a.volume = VOL.sfx * (KV[key] || 1); a.play().catch(() => {});
     },
     set(k, v) { cfg[k] = !!v; save(); if (k === 'music') { applyBgm(); applyAmb(); } },
   };
