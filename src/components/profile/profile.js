@@ -98,18 +98,18 @@
 
   // ---------- gelar ----------
   const TITLES = [
-    { id: 'andal', n: 'Petani Andal', d: 'Merawat tanaman dengan baik.', long: 'Petani berpengalaman dalam merawat berbagai tanaman.', bar: 'purple', ic: null, p: s => [s.lv, 10] },
-    { id: 'buah', n: 'Pecinta Buah', d: 'Mengumpulkan banyak jenis buah.', long: 'Pecinta sejati segala jenis buah.', bar: 'blue', ic: 'st_apple', p: s => [1, 1] },
-    { id: 'pulau', n: 'Penjelajah Pulau', d: 'Menjelajahi berbagai area di pulau.', long: 'Berani menjelajah ke seluruh penjuru pulau.', bar: 'green', ic: 'ac_map', p: s => [3 + s.peta, 3] },
-    { id: 'dagang', n: 'Pedagang Cerdas', d: 'Melakukan banyak penjualan.', long: 'Pandai berdagang dan selalu untung.', bar: 'orange', ic: 'ac_coins', p: s => [s.jual, 10000] },
-    { id: 'juragan', n: 'Juragan Koin', d: 'Kumpulkan 10.000 Koin.', long: 'Dompetnya selalu penuh koin.', bar: 'orange', ic: 'ac_coins', p: s => [s.gold, 10000] },
-    { id: 'kolektor', n: 'Kolektor Buah', d: 'Kumpulkan 40 jenis buah.', long: 'Mengoleksi 40 jenis buah.', bar: 'blue', ic: 'st_apple', p: s => [28, 40] },
-    { id: 'rawat', n: 'Ahli Perawatan', d: 'Rawat tanaman 500 kali.', long: 'Tangan dingin perawat tanaman.', bar: 'blue', ic: 'ac_can', p: s => [s.water + s.fert, 500] },
-    { id: 'legend', n: 'Petani Legendaris', d: 'Capai Level 50.', long: 'Legenda dunia perkebunan.', bar: 'purple', ic: 'ic_crown2', sp: 1, p: s => [s.lv, 50] },
+    { id: 'andal', n: 'Petani Andal', d: 'Merawat tanaman dengan baik.', long: 'Petani berpengalaman dalam merawat berbagai tanaman.', bar: 'purple', ic: 'bd_sprout', p: s => [s.lv, 10] },
+    { id: 'buah', n: 'Pecinta Buah', d: 'Mengumpulkan banyak jenis buah.', long: 'Pecinta sejati segala jenis buah.', bar: 'blue', ic: 'bd_apple', p: s => [1, 1] },
+    { id: 'pulau', n: 'Penjelajah Pulau', d: 'Menjelajahi berbagai area di pulau.', long: 'Berani menjelajah ke seluruh penjuru pulau.', bar: 'green', ic: 'bd_map', p: s => [3 + s.peta, 3] },
+    { id: 'dagang', n: 'Pedagang Cerdas', d: 'Melakukan banyak penjualan.', long: 'Pandai berdagang dan selalu untung.', bar: 'orange', ic: 'bd_coins', p: s => [s.jual, 10000] },
+    { id: 'juragan', n: 'Juragan Koin', d: 'Kumpulkan 10.000 Koin.', long: 'Dompetnya selalu penuh koin.', bar: 'orange', ic: 'bd_crown', p: s => [s.gold, 10000] },
+    { id: 'kolektor', n: 'Kolektor Buah', d: 'Kumpulkan 40 jenis buah.', long: 'Mengoleksi 40 jenis buah.', bar: 'blue', ic: 'bd_basket', p: s => [28, 40] },
+    { id: 'rawat', n: 'Ahli Perawatan', d: 'Rawat tanaman 500 kali.', long: 'Tangan dingin perawat tanaman.', bar: 'blue', ic: 'bd_can', p: s => [s.water + s.fert, 500] },
+    { id: 'legend', n: 'Petani Legendaris', d: 'Capai Level 50.', long: 'Legenda dunia perkebunan.', bar: 'purple', ic: 'bd_crown', sp: 1, p: s => [s.lv, 50] },
     { id: 'musim', n: 'Penakluk Musim', d: 'Selesaikan 10 event musim.', long: 'Menaklukkan setiap musim.', bar: 'green', ic: 'bd_weather', sp: 1, p: s => [6, 10] },
-    { id: 'rajin', n: 'Pemanen Rajin', d: 'Panen 1.000 buah.', long: 'Rajin memanen setiap hari.', bar: 'orange', ic: 'ac_basket', p: s => [s.panen, 1000] },
-    { id: 'hias', n: 'Pecinta Dekorasi', d: 'Pasang 30 dekorasi.', long: 'Kebunnya cantik penuh hiasan.', bar: 'green', ic: 'st_flower', p: s => [s.deco + 13, 30] },
-    { id: 'setia', n: 'Tamu Setia', d: 'Bermain selama 30 hari.', long: 'Selalu kembali ke kebun.', bar: 'purple', ic: 'ac_calendar', p: s => [s.hari, 30] }
+    { id: 'rajin', n: 'Pemanen Rajin', d: 'Panen 1.000 buah.', long: 'Rajin memanen setiap hari.', bar: 'orange', ic: 'bd_basket', p: s => [s.panen, 1000] },
+    { id: 'hias', n: 'Pecinta Dekorasi', d: 'Pasang 30 dekorasi.', long: 'Kebunnya cantik penuh hiasan.', bar: 'green', ic: 'bd_sprout', p: s => [s.deco + 13, 30] },
+    { id: 'setia', n: 'Tamu Setia', d: 'Bermain selama 30 hari.', long: 'Selalu kembali ke kebun.', bar: 'purple', ic: 'bd_weather', p: s => [s.hari, 30] }
   ];
   const tget = id => TITLES.find(t => t.id === id) || TITLES[0];
   const earned = (t, s) => { const [a, b] = t.p(s); return a >= b; };
@@ -141,7 +141,7 @@
 
   const nameNow = () => { const e = $('nm'); return (P.name || (e && e.textContent) || 'PetaniBuah'); };
   const bar = (pct, txt, c) => '<div class="ui-bar"><i class="' + (c || '') + '" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i>' + (txt ? '<b>' + txt + '</b>' : '') + '</div>';
-  const plaque = (t, ic) => '<div class="pf-plq">' + im('bar_' + t.bar) + (ic ? im(ic, 'ic') : '') + '<b>' + esc(t.n) + '</b></div>';
+  const plaque = t => '<div class="pf-plq">' + im('bar_' + t.bar) + im(t.ic, 'ic') + '<b>' + esc(t.n) + '</b></div>';
 
   // ---------- tab: Profil ----------
   function vProfil(s) {
@@ -200,7 +200,7 @@
       '<div class="pf-tg pf-grow">' + (shown.length ? shown.map(x => {
         const t = x.t, on = x.e && P.title === t.id, [p, g] = t.p(s);
         return '<button class="pf-tc' + (on ? ' on' : x.e ? '' : ' lk') + '" data-a="title:' + t.id + '">' + (on ? '<span class="st">Aktif</span>' : x.e ? '<span class="st">Diperoleh</span>' : '<span class="st"></span>') +
-          plaque(t, t.ic) + '<p>' + esc(t.d) + '</p>' + (x.e ? '' : bar(p / g * 100, fmt(Math.min(p, g)) + ' / ' + fmt(g))) + '</button>';
+          plaque(t) + '<p>' + esc(t.d) + '</p>' + (x.e ? '' : bar(p / g * 100, fmt(Math.min(p, g)) + ' / ' + fmt(g))) + '</button>';
       }).join('') : '<div class="pf-empty" style="grid-column:1/-1">Belum ada gelar di kategori ini.</div>') + '</div></div>';
   }
 
