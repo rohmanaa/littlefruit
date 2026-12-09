@@ -67,7 +67,7 @@
   const earnOf = n => Math.round(n * 35 * (1 + toolFx('earn') + potFx('earn')));
   const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
   const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
-  const drainMult = () => Math.max(.2, 1 - toolFx('drain'));
+  const drainMult = () => Math.max(.2, 1 - toolFx('drain')) * Wx.drain();
   Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + b, 0); } });
   const tier = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
   const WATER_M = { ok: 1, dry: 0.5, wilt: 0.15 };
@@ -154,6 +154,7 @@
     if (/^\+|panen|berhasil|terjual|dibeli|masuk tas|klaim|dipakai|terpasang|hadiah/i.test(m)) return 'ok';
     return 'info';
   }
+  window.toastMsg = m => toast(m);
   function toast(msg, type) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show t-' + (type || toastType(msg));
     clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800);
@@ -164,7 +165,7 @@
     const r = screenEl.getBoundingClientRect(); f.style.left = (x - r.left) + 'px'; f.style.top = (y - r.top) + 'px';
     screenEl.appendChild(f); setTimeout(() => f.remove(), 1000);
   }
-  const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+  const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); if (el.id === 'curGold' || el.id === 'curGem') Snd.sfx('coin', 250); };
   const pop = () => { treeEls.forEach(e => { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }); };
   function levelCheck() { if (S.exp >= S.max) { S.exp -= S.max; S.lv++; toast('Naik level! Lv ' + S.lv); } }
   function plantCenter() { const r = $('hit').getBoundingClientRect(); return [r.left + r.width / 2 - 20, r.top + r.height * .45]; }
@@ -177,7 +178,7 @@
   // ================= EFEK ALAT (siram / pupuk / skop) =================
   const FX = { water: 'src/assets/images/tool_can.webp', fert: 'src/assets/images/tools/fert_green.webp', dig: 'src/assets/images/tools/trowel.webp' };
   function playTool(kind, onHit) {
-    S.busy = true;
+    S.busy = true; Snd.sfx({ water: 'water', dig: 'dig', fert: 'grow' }[kind] || 'click', 300);
     const fx = $('pour'); fx.dataset.kind = kind; $('pourimg').src = FX[kind];
     fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go');
     setTimeout(onHit, 700);
@@ -189,7 +190,7 @@
     const n = FRUITS[stage] + (FRUITS[stage] ? toolFx('yield') : 0) + S.pruned * pruneBonus(), earn = earnOf(n); S.pruned = 0;
     S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); qadd('harvest', n);
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
-    S.grow = 0; stage = 0; S.planted = false; S.prep = 0;
+    S.grow = 0; stage = 0; S.planted = false; S.prep = 0; Snd.sfx('harvest', 200);
     toast('Panen ' + n + ' apel! Beli bibit lagi di tab Rawat untuk menanam'); bump($('curGold'));
   }
 
@@ -211,7 +212,7 @@
   // ================= TICK 1 DETIK =================
   setInterval(() => {
     const t = now();
-    S.moist = Math.max(0, S.moist - DRAIN * POT.water * drainMult()); S.soil = Math.max(0, S.soil - SOIL_DRAIN * POT.soil);
+    S.moist = Math.min(100, Math.max(0, S.moist - DRAIN * POT.water * drainMult()) + (S.planted ? Wx.rain() : 0)); S.soil = Math.max(0, S.soil - SOIL_DRAIN * POT.soil);
     const wl = waterLv();
     if (wl !== lastWater) {
       if (wl === 'dry' && lastWater === 'ok') toast('Tanaman mulai haus. Siram yuk!');
@@ -547,9 +548,9 @@
       Object.keys(g.potions || {}).forEach(k => { S.potions[k] += g.potions[k]; bits.push('+' + g.potions[k] + ' Ramuan'); });
       if (p.it.once) S.packBought[p.it.id] = true;
       toast(p.it.name + ': ' + bits.join(', ') + (p.it.rp ? ' (demo, belum ada pembayaran)' : ''));
-      if (g.gold) bump($('curGold')); if (g.gem || p.it.gem) bump($('curGem')); render(); renderShop(); return;
+      Snd.sfx('buy', 200); if (g.gold) bump($('curGold')); if (g.gem || p.it.gem) bump($('curGem')); render(); renderShop(); return;
     }
-    bump($(p.it.gem ? 'curGem' : 'curGold')); render(); renderShop();
+    Snd.sfx('buy', 200); bump($(p.it.gem ? 'curGem' : 'curGold')); render(); renderShop();
   });
   [$('shopGrid'), $('shopFeat')].forEach(el => el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -951,6 +952,7 @@
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');
+    Snd.bgm({ Home: 'garden', Rawat: 'relax', Peta: 'acoustic', Shop: 'acoustic' }[name] || 'garden'); Snd.ambient(name === 'Home' || name === 'Rawat'); Wx.close();
     if (name === 'Shop') { openShop(); return; }
     closeShop();
     if (name === 'Inventori') { openInv(); return; }
@@ -1119,7 +1121,7 @@
   
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
-  const pRate = p => AUTO * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
+  const pRate = p => AUTO * Wx.grow() * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
   const hms = s => { s = Math.max(0, Math.ceil(s)); const f = n => String(n).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s % 3600 / 60)) + ':' + f(s % 60); };
   const V2 = 'src/assets/images/v2/';
 
@@ -1206,7 +1208,7 @@
     else {
       const n = yieldOf() + p.pruned * pruneBonus(), earn = earnOf(n);
       S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); qadd('harvest', n); S.collected = Math.min(S.goal, S.collected + n);
-      floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0;
+      floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0; Snd.sfx('harvest', 200);
       toast('Panen ' + n + ' apel! Petak kosong, beli bibit lagi'); bump($('curGold'));
     }
     levelCheck(); render();
@@ -1280,7 +1282,7 @@
     const b = e.target.closest('[data-pick]'); if (!b) return;
     const it = SEEDS2[0];
     if (S.seeds[it.key] > 0) S.seeds[it.key]--;
-    else { if (S.gold < it.price) { toast('Gold kurang'); return; } S.gold -= it.price; bump($('curGold')); }
+    else { if (S.gold < it.price) { toast('Gold kurang'); return; } S.gold -= it.price; Snd.sfx('buy', 200); bump($('curGold')); }
     Object.assign(PL[pickIdx], { prep: 1, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
     $('seedpick').hidden = true; sel = pickIdx; toast('Bibit apel dipilih. Gali tanah dengan Sekop'); render();
   });
@@ -1328,7 +1330,7 @@
       if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return; }
       if (p.prep !== 6) { stepMsg(p); return; }
       pourAt(i, 'water');
-      playTool('water', () => { wetFx(i); qadd('plant'); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
+      playTool('water', () => { wetFx(i); qadd('plant'); Snd.sfx('grow', 300); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
         floatText('Bibit tumbuh!', 'water', ...pc(i)); levelCheck(); render(); });
       return;
     }
@@ -1439,7 +1441,7 @@
   setInterval(() => {
     PL.forEach(p => {
       if (p === S || !p.planted || p.dead) return;
-      p.moist = Math.max(0, p.moist - DRAIN * drainMult());
+      p.moist = Math.min(100, Math.max(0, p.moist - DRAIN * drainMult()) + Wx.rain());
       p.dry = p.moist <= 0 ? p.dry + 1 : 0;
       if (p.dry >= 180 + toolFx('tough') * 120) { p.dead = true; toast('Sebuah pohon layu karena kehausan!'); }
       if (p.grow < 100) p.grow = Math.min(100, p.grow + pRate(p));
@@ -1447,6 +1449,7 @@
     renderPlots();
   }, 1000);
 
+  Snd.bgm('garden'); Snd.amb(Wx.info.amb);
   updateDeco();
   applyPot();
   render();

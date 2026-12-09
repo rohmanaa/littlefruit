@@ -202,6 +202,7 @@ html:not(.ready) body{overflow:hidden}
       <div id="fpGrid" class="sdgrid"></div>
       <button class="spar" id="fpNext" aria-label="Berikutnya">&#8250;</button>
     </div>
+  <div data-modal="wxModal" data-title="Cuaca Kebun" data-body-id="wxBody" data-close-attr="data-act=close"></div>
   <div data-modal="kovDetail" data-title="Detail Lokasi" data-body-id="kdBody" data-close-attr="data-act=close" data-size="lg"></div>
   <div data-modal="kovConfirm" data-title="Konfirmasi" data-title-id="kcTitle" data-body-id="kcBody" data-close-attr="data-act=cancel"></div>
   <input type="hidden" id="kcKind">
@@ -229,5 +230,7 @@ html:not(.ready) body{overflow:hidden}
 
 <script src="src/preload.js"></script>
 <script src="src/components/common/modal.js"></script>
+<script src="src/components/audio/audio.js"></script>
+<script src="src/components/weather/weather.js"></script>
 <script src="src/main.js"></script>
 </body></html>
