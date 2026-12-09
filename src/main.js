@@ -22,7 +22,7 @@
               tapE: TAP_MAX, tapNext: 0, claimed: false, busy: false };
 
   // statistik untuk Quest (dihitung sejak game dibuka)
-  const QS = { harvest: 0, water: 0, plant: 0, fert: 0, tap: 0, buy: 0, potbuy: 0, deco: 0, tclaim: 0 };
+  const QS = { harvest: 0, water: 0, plant: 0, fert: 0, tap: 0, buy: 0, potbuy: 0, deco: 0, tclaim: 0, prune: 0, peta: 0 };
   const qadd = (k, n = 1) => { QS[k] += n; };
   let qUpdate = () => {};   // diisi oleh modul Quest di bawah
   // tingkat 3 kondisi untuk air & tanah
@@ -753,6 +753,80 @@
     dUpdate();
   };
 
+  // ================= PENCAPAIAN =================
+  // angka contoh; progres dihitung dari statistik sejak game dibuka (sama seperti Quest). Hadiah = Peti Hadiah (masuk Inventori).
+  const ACH = {
+    plant: [
+      { id: 'a1', t: 'Petani Pemula',    d: 'Tanam 10 tanaman.',         ic: 'seed',   st: 'plant', goal: 10, chest: 1 },
+      { id: 'a2', t: 'Kebun Teratur',    d: 'Miliki 6 petak kebun aktif.', ic: 'plot', fn: () => PL.filter(x => x.planted).length, goal: 6, chest: 1 },
+      { id: 'a3', t: 'Perawat Andal',    d: 'Siram tanaman 50 kali.',    ic: 'can',    st: 'water', goal: 50, chest: 1 },
+      { id: 'a4', t: 'Pupuk Berkualitas', d: 'Gunakan pupuk 20 kali.',   ic: 'soil',   st: 'fert',  goal: 20, chest: 1 },
+      { id: 'a5', t: 'Tukang Pangkas',   d: 'Pangkas tanaman 10 kali.',  ic: 'prune',  st: 'prune', goal: 10, chest: 1 }
+    ],
+    harvest: [
+      { id: 'b1', t: 'Panen Pertama',    d: 'Panen 5 buah.',             ic: 'basket', st: 'harvest', goal: 5,   chest: 1 },
+      { id: 'b2', t: 'Pemetik Rajin',    d: 'Panen 50 buah.',            ic: 'apple',  st: 'harvest', goal: 50,  chest: 1 },
+      { id: 'b3', t: 'Juragan Apel',     d: 'Panen 200 buah.',           ic: 'tree',   st: 'harvest', goal: 200, chest: 2 },
+      { id: 'b4', t: 'Raja Panen',       d: 'Panen 1.000 buah.',         ic: 'basket', st: 'harvest', goal: 1000, chest: 3 }
+    ],
+    koleksi: [
+      { id: 'c1', t: 'Kolektor Pemula',  d: 'Kumpulkan 3 jenis buah.',   ic: 'book',   fn: () => dexOwned(), goal: 3,  chest: 1 },
+      { id: 'c2', t: 'Kolektor Handal',  d: 'Kumpulkan 6 jenis buah.',   ic: 'book',   fn: () => dexOwned(), goal: 6,  chest: 1 },
+      { id: 'c3', t: 'Ahli Buah',        d: 'Kumpulkan 10 jenis buah.',  ic: 'book',   fn: () => dexOwned(), goal: 10, chest: 2 }
+    ],
+    ekonomi: [
+      { id: 'd1', t: 'Pembeli Baru',     d: 'Belanja di Toko 3 kali.',   ic: 'shop',   st: 'buy',    goal: 3,  chest: 1 },
+      { id: 'd2', t: 'Langganan Toko',   d: 'Belanja di Toko 20 kali.',  ic: 'shop',   st: 'buy',    goal: 20, chest: 2 },
+      { id: 'd3', t: 'Pot Baru',         d: 'Beli 1 pot baru.',          ic: 'pot',    st: 'potbuy', goal: 1,  chest: 1 },
+      { id: 'd4', t: 'Dekorator Kebun',  d: 'Beli 3 alat atau dekorasi.', ic: 'deco',  st: 'deco',   goal: 3,  chest: 1 }
+    ],
+    jelajah: [
+      { id: 'e1', t: 'Penjelajah',       d: 'Buka Peta 3 kali.',         ic: 'map',    st: 'peta',   goal: 3,   chest: 1 },
+      { id: 'e2', t: 'Pengetuk Pohon',   d: 'Tap pohon di Home 100 kali.', ic: 'apple', st: 'tap',   goal: 100, chest: 1 },
+      { id: 'e3', t: 'Target Tercapai',  d: 'Klaim Target Panen 1 kali.', ic: 'target', st: 'tclaim', goal: 1,  chest: 1 }
+    ]
+  };
+  const ACI = Object.assign({}, QIC, { prune: QI + 'tools/pruners.webp', map: QV + 'nv_ic_map.webp' });
+  const ACHEST = QI + 'daily/chest_red.webp';
+  S.aDone = {}; let aTab = 'plant';
+  const aAll = () => Object.values(ACH).flat();
+  const aVal = a => Math.min(a.goal, a.fn ? a.fn() : QS[a.st]);
+  const aState = a => S.aDone[a.id] ? 'done' : aVal(a) >= a.goal ? 'claim' : 'go';
+  const aClaimable = k => ACH[k].filter(a => aState(a) === 'claim').length;
+  function acRowBtn(a) { const st = aState(a); return st === 'claim' ? `<button class="qbtn claim" data-aclaim="${a.id}">Klaim</button>` : st === 'done' ? '<button class="qbtn done" disabled>Selesai</button>' : `<button class="qbtn go" data-adet="${a.id}">Lihat</button>`; }
+  function renderAch() {
+    const all = aAll(), n = all.filter(a => S.aDone[a.id]).length, pct = Math.round(n / all.length * 100);
+    $('acSum').innerHTML = `<img class="acmed" src="${QI}btn/ic_star.webp" alt=""><div class="acst"><small>Total Pencapaian</small><b>${n} / ${all.length}</b></div><div class="qbar acbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>`;
+    document.querySelectorAll('#acTabs button').forEach(b => { b.classList.toggle('on', b.dataset.at === aTab); b.querySelector('.qdot').hidden = !aClaimable(b.dataset.at); });
+    const ord = { claim: 0, go: 1, done: 2 };
+    $('acBody').innerHTML = ACH[aTab].map((a, i) => [a, i]).sort((x, y) => ord[aState(x[0])] - ord[aState(y[0])] || x[1] - y[1]).map(([a]) => {
+      const v = aVal(a), st = aState(a);
+      return `<div class="qrow main acrow ${st}" data-adet="${a.id}"><img class="qi" src="${ACI[a.ic]}" alt=""><div class="qm"><b>${a.t}</b><p>${a.d}</p><div class="qbar"><i style="width:${v / a.goal * 100}%"></i><span>${fmt(v)} / ${fmt(a.goal)}</span></div></div><div class="qrw acrw"><img src="${ACHEST}" alt=""><b>x${a.chest}</b></div>${acRowBtn(a)}</div>`;
+    }).join('');
+  }
+  function aClaim(id) {
+    const a = aAll().find(x => x.id === id); if (!a || aState(a) !== 'claim') return;
+    S.aDone[id] = true; S.gifts.gChest = (S.gifts.gChest || 0) + a.chest; render(); renderAch(); qUpdate();
+    $('adBody').closest('.kov').hidden = true;
+    $('agBody').innerHTML = `<img class="acbig" src="${ACHEST}" alt=""><div class="acx"><img src="${ACHEST}" alt=""><b>x${a.chest}</b></div><p>Masuk ke Inventori.</p><button class="ubtn" id="agOk">OK</button>`;
+    $('acGot').hidden = false; $('agOk').onclick = () => { $('acGot').hidden = true; };
+  }
+  function aDetail(id) {
+    const a = aAll().find(x => x.id === id), v = aVal(a), st = aState(a);
+    $('adBody').innerHTML = `<img class="acbig sm" src="${ACI[a.ic]}" alt=""><h4>${a.t}</h4><p>${a.d}</p><div class="qbar"><i style="width:${v / a.goal * 100}%"></i><span>${fmt(v)} / ${fmt(a.goal)}</span></div><small>Hadiah</small><div class="acx"><img src="${ACHEST}" alt=""><b>x${a.chest}</b></div>${st === 'claim' ? `<button class="ubtn" data-aclaim="${a.id}">Klaim</button>` : st === 'done' ? '<button class="ubtn off" disabled>Selesai</button>' : '<button class="ubtn b" id="adOk">OK</button>'}`;
+    $('acDet').hidden = false; const ok = $('adOk'); if (ok) ok.onclick = () => { $('acDet').hidden = true; };
+  }
+  $('achBtn').addEventListener('click', () => { renderAch(); $('ach').hidden = false; $('acBody').scrollTop = 0; });
+  $('acX').addEventListener('click', () => { $('ach').hidden = true; });
+  $('adX').addEventListener('click', () => { $('acDet').hidden = true; });
+  $('agX').addEventListener('click', () => { $('acGot').hidden = true; });
+  $('acTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { aTab = b.dataset.at; renderAch(); $('acBody').scrollTop = 0; } });
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-aclaim]'); if (c) { e.stopPropagation(); aClaim(c.dataset.aclaim); return; }
+    const d = e.target.closest('#acBody [data-adet]'); if (d) aDetail(d.dataset.adet);
+  });
+  const qUpdate0 = qUpdate; qUpdate = () => { qUpdate0(); const dt = $('achDot'); if (dt) dt.hidden = !Object.keys(ACH).reduce((s, k) => s + aClaimable(k), 0); };
+
   // ================= DAILY REWARD =================
   // angka hadiah masih contoh. Siklus 10 hari berulang; bonus login berturut-turut di hari 7/14/21/28.
   const DI = 'src/assets/images/', DKEY = 'lf_daily';
@@ -851,6 +925,7 @@
     $('koleksi').hidden = true; $('quest').hidden = true; closeInv(); closeDaily();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
+    if (name === 'Peta') qadd('peta');
     if (name === 'Shop') { openShop(); return; }
     closeShop();
     if (name === 'Inventori') { openInv(); return; }
@@ -1292,7 +1367,7 @@
     const p = target(); if (!p) return;
     if (p.grow < 30) { toast('Pohon masih terlalu kecil untuk dipangkas'); return; }
     if (p.pruned) { toast('Sudah dipangkas. Hasil panen +' + pruneBonus()); return; }
-    p.pruned = 1; p.grow = Math.min(100, p.grow + 2); S.exp += 5; if (p === S) checkStage(true);
+    p.pruned = 1; qadd('prune'); p.grow = Math.min(100, p.grow + 2); S.exp += 5; if (p === S) checkStage(true);
     floatText('Hasil +' + pruneBonus(), 'gold', ...pc(sel)); popPlot(sel); toast('Dipangkas! Panen berikutnya +' + pruneBonus() + ' apel'); levelCheck(); render();
   });
   // ---- ramuan: dipakai ke petak terpilih ----
