@@ -8,24 +8,24 @@
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('lf_snd') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('lf_snd', JSON.stringify(cfg)); } catch (e) {} };
   let unlocked = false, bgmKey = null, ambKey = null, ambOn = true, bgmEl = null, ambEl = null;
-  const VOL = { bgm: .35, amb: .15, sfx: .9 };   // ambient dikecilkan (sebelumnya .5)
-  const KV = { click: .8, coin: .7, water: .85, dig: 1.15, thunder: 1 };   // penyeimbang per efek
+  const VOL = { bgm: .35, amb: .15, sfx: .9 }, AMBK = { garden: 1, rain: .6 };   // hujan lebih pelan dari ambient kebun   // ambient dikecilkan (sebelumnya .5)
+  const KV = { click: .8, coin: .7, water: .85, dig: 1.15, thunder: .55 };   // penyeimbang per efek
   const mk = (src, loop, vol) => { const a = new Audio(D + src); a.loop = loop; a.volume = vol; a.preload = 'auto'; return a; };
   const cache = {}, last = {};
 
   function fade(el, to, ms, done) {
     if (!el) return; const from = el.volume, t0 = performance.now();
-    (function step(t) { const k = Math.min(1, (t - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else if (done) done(); })(t0);
+    (function step(t) { const k = Math.min(1, (t - t0) / ms), e = k * k * (3 - 2 * k); el.volume = Math.max(0, Math.min(1, from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); else if (done) done(); })(t0);   // easing halus
   }
   function swap(kind, key, file, vol, on) {
     const cur = kind === 'bgm' ? bgmEl : ambEl;
-    if (cur) { const old = cur; fade(old, 0, 700, () => old.pause()); }
+    if (cur) { const old = cur; fade(old, 0, kind === 'amb' ? 3000 : 700, () => old.pause()); }
     let el = null;
-    if (key && on && unlocked) { el = mk(file, true, 0); el.play().catch(() => {}); fade(el, vol, 900); }
+    if (key && on && unlocked) { el = mk(file, true, 0); el.play().catch(() => {}); fade(el, vol, kind === 'amb' ? 3500 : 900); }
     if (kind === 'bgm') bgmEl = el; else ambEl = el;
   }
   function applyBgm() { swap('bgm', bgmKey, BGM[bgmKey], VOL.bgm, cfg.music); }
-  function applyAmb() { swap('amb', ambKey, AMB[ambKey], VOL.amb, cfg.music && ambOn); }
+  function applyAmb() { swap('amb', ambKey, AMB[ambKey], VOL.amb * (AMBK[ambKey] || 1), cfg.music && ambOn); }
 
   function unlock() {
     if (unlocked) return; unlocked = true;

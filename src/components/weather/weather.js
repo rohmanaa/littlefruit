@@ -34,19 +34,24 @@
   let drops = [], cw = 0, ch = 0, raf = 0, nextBolt = 0;
   function size() { const r = fx.getBoundingClientRect(); cw = cv.width = Math.max(1, r.width | 0); ch = cv.height = Math.max(1, r.height | 0); }
   new ResizeObserver(size).observe(fx); size();
+  let inten = 0, shape = { want: 150, sp: 1, slant: .14 };   // inten: 0..1, naik/turun pelan supaya hujan muncul & reda halus
   function loop(t) {
-    raf = 0; const T = TYPES[cur]; if (!T.rain) { ctx.clearRect(0, 0, cw, ch); return; }
-    const want = cur === 'storm' ? 260 : 150, sp = cur === 'storm' ? 1.35 : 1, slant = cur === 'storm' ? .28 : .14;
-    while (drops.length < want) drops.push({ x: Math.random() * (cw * 1.2), y: Math.random() * ch, l: (.03 + Math.random() * .03) * ch, v: (.012 + Math.random() * .01) * ch });
-    ctx.clearRect(0, 0, cw, ch); ctx.lineWidth = Math.max(1, cw / 450); ctx.strokeStyle = 'rgba(210,235,255,.55)'; ctx.beginPath();
-    for (const d of drops) {
-      ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * slant, d.y + d.l);
-      d.y += d.v * sp; d.x -= d.v * sp * slant;
+    raf = 0; const T = TYPES[cur], on = !!T.rain;
+    if (on) shape = { want: cur === 'storm' ? 260 : 150, sp: cur === 'storm' ? 1.35 : 1, slant: cur === 'storm' ? .28 : .14 };
+    inten += ((on ? 1 : 0) - inten) * .018;
+    if (!on && inten < .01) { inten = 0; drops = []; ctx.clearRect(0, 0, cw, ch); return; }
+    while (drops.length < shape.want) drops.push({ x: Math.random() * (cw * 1.2), y: Math.random() * ch, l: (.03 + Math.random() * .03) * ch, v: (.012 + Math.random() * .01) * ch });
+    const n = Math.round(shape.want * inten);
+    ctx.clearRect(0, 0, cw, ch); ctx.lineWidth = Math.max(1, cw / 560); ctx.strokeStyle = 'rgba(210,235,255,' + (.4 * Math.min(1, inten * 1.5)).toFixed(3) + ')'; ctx.beginPath();
+    for (let k = 0; k < drops.length; k++) {
+      const d = drops[k];
+      if (k < n) { ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * shape.slant, d.y + d.l); }
+      d.y += d.v * shape.sp; d.x -= d.v * shape.sp * shape.slant;
       if (d.y > ch) { d.y = -d.l; d.x = Math.random() * cw * 1.2; }
     }
     ctx.stroke();
     if (cur === 'storm' && t > nextBolt) {
-      nextBolt = t + 3500 + Math.random() * 6000;
+      nextBolt = t + 4500 + Math.random() * 7000;
       flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
       if (fx.offsetParent && window.Snd) setTimeout(() => { if (cur === 'storm') Snd.sfx('thunder', 500); }, 250 + Math.random() * 600);   // petir menyusul tepat setelah kilat
     }
@@ -56,8 +61,8 @@
   function apply(announce) {
     const T = TYPES[cur];
     fx.dataset.w = cur; chip.querySelector('.wi').src = W + T.ic + '.webp'; chip.querySelector('.wt').textContent = T.n;
-    drops = []; cancelAnimationFrame(raf); raf = 0; nextBolt = performance.now() + 1500; ctx.clearRect(0, 0, cw, ch);
-    if (T.rain) raf = requestAnimationFrame(loop);
+    nextBolt = performance.now() + 2500;
+    if (!raf) raf = requestAnimationFrame(loop);   // hujan dibiarkan reda perlahan (loop berhenti sendiri saat sudah hilang)
     if (window.Snd) Snd.amb(T.amb);
     if (announce && window.toastMsg) window.toastMsg('Cuaca: ' + T.n);
     if (!modal.hidden) render();

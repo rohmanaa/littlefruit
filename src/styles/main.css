@@ -1489,3 +1489,19 @@
 #wxBody .wxfc { display:flex; gap:1.6cqw; justify-content:center; margin:1.6cqw 0 2cqw; }
 #wxBody .wxf { flex:1; display:flex; flex-direction:column; align-items:center; background:rgba(255,255,255,.5); border-radius:2.4cqw; padding:1.2cqw .6cqw; }
 #wxBody .wxf img { height:7cqw; } #wxBody .wxf b { font-size:2.5cqw; } #wxBody .wxf em { font-style:normal; font-size:2.2cqw; opacity:.7; }
+
+/* ================= CUACA: halus & tidak menutupi UI ================= */
+#wxfx .wx-tint { transition:opacity 4s ease, background 4s ease; }
+#wxfx[data-w="cloud"] .wx-tint { background:rgba(70,85,105,.16); }
+#wxfx[data-w="rain"] .wx-tint { background:rgba(40,60,90,.2); }
+#wxfx[data-w="storm"] .wx-tint { background:rgba(20,28,55,.34); }
+#wxfx .wx-sun { transition:opacity 4s ease; }
+#wxfx .wx-flash.go { animation:wxflash 1.5s ease-out; }
+@keyframes wxflash { 0% { opacity:0; } 8% { opacity:.3; } 22% { opacity:.06; } 32% { opacity:.22; } 100% { opacity:0; } }
+/* Rawat: lapisan ly-mid tidak lagi jadi satu blok, jadi UI kebun (popover, gelembung, timer, +) berada di atas overlay hujan */
+.screen.rawat .ly-mid { z-index:auto; transform:none; top:var(--a); }
+.screen.rawat #rwworld { transform:none; top:calc(var(--wy,0) * -1 * var(--u)); transition:top .35s ease; }
+.screen.rawat .plot .pbar, .screen.rawat .plot .pplus { z-index:3; }
+.screen.rawat .plot .ptime, .screen.rawat .plot .bub { z-index:4; }
+#tpop { z-index:3; }
+#tpop { z-index:5; }
