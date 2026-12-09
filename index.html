@@ -191,26 +191,20 @@ html:not(.ready) body{overflow:hidden}
     <div class="ubtns"><button class="ubtn b" id="mNo">Batal</button><button class="ubtn" id="mYes">Beli</button></div>
   </div>
   <button class="a rw" id="bPercepat" aria-label="Ramuan"><img src="src/assets/images/v2/rw_i_potion.webp" alt=""><em class="bdg" id="bdgR" hidden>0</em></button>
-    <section class="a rw" id="seedpick" hidden aria-label="Pilih Bibit">
-      <img class="fill" src="src/assets/images/v2/rw_frame.webp" alt="">
-      <div class="sp-head"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><b>Pilih Bibit</b></div>
-      <button class="a" id="spClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button>
-      <button class="a spar" id="spPrev" aria-label="Sebelumnya">&#8249;</button>
+    <div data-modal="seedpick" data-sheet data-title="Pilih Bibit" data-close-id="spClose">
+      <button class="spar" id="spPrev" aria-label="Sebelumnya">&#8249;</button>
       <div id="spGrid"></div>
-      <button class="a spar" id="spNext" aria-label="Berikutnya">&#8250;</button>
-    </section>
+      <button class="spar" id="spNext" aria-label="Berikutnya">&#8250;</button>
+    </div>
   <section class="a rw" id="potpick" hidden aria-label="Ramuan">
       <div class="wood shop-panel"><div class="shop-head"><b class="gt">Ramuan</b><button id="ptClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
       <div class="shop-grid" id="ptGrid"></div></div>
     </section>
-  <section class="a rw" id="fertpick" hidden aria-label="Pilih Pupuk">
-      <img class="fill" src="src/assets/images/v2/rw_frame.webp" alt="">
-      <div class="sp-head"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><b>Pilih Pupuk</b></div>
-      <button class="a" id="fpClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button>
-      <button class="a spar" id="fpPrev" aria-label="Sebelumnya">&#8249;</button>
+  <div data-modal="fertpick" data-sheet data-title="Pilih Pupuk" data-close-id="fpClose">
+      <button class="spar" id="fpPrev" aria-label="Sebelumnya">&#8249;</button>
       <div id="fpGrid" class="sdgrid"></div>
-      <button class="a spar" id="fpNext" aria-label="Berikutnya">&#8250;</button>
-    </section>
+      <button class="spar" id="fpNext" aria-label="Berikutnya">&#8250;</button>
+    </div>
   <div data-modal="kovDetail" data-title="Detail Lokasi" data-body-id="kdBody" data-close-attr="data-act=close" data-size="lg"></div>
   <div data-modal="kovConfirm" data-title="Konfirmasi" data-title-id="kcTitle" data-body-id="kcBody" data-close-attr="data-act=cancel"></div>
   <input type="hidden" id="kcKind">

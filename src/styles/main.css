@@ -486,7 +486,6 @@
   .plot.r1 .pplus, .plot.r2 .pplus { top:calc(var(--gt) + var(--gh) / 2 - 48 * var(--u)); }   /* tepat di tengah glow */
 
   /* ===== Rawat v3: menanam bertahap + efek ===== */
-  #seedpick { left:3cqw; right:3cqw; top:calc(300*var(--u)); bottom:25cqw; z-index:12; }
   .plot .bub { width:calc(100*var(--u)); height:calc(100*var(--u)); }
   .plot .bub .bb { width:100%; display:block; }
   .plot .bub .bi { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); max-width:52%; max-height:46%; width:auto; height:auto; }
@@ -653,7 +652,7 @@
 .mqty + .mp { margin-top:calc(22*var(--u)); }
 .scard .own-n { font-size:2.5cqw; font-weight:800; color:#2b8a17; line-height:1; }
 .scard .im img.pt { max-height:17cqw; }
-#potpick, #fertpick { left:3cqw; right:3cqw; top:calc(300*var(--u)); bottom:25cqw; z-index:12; }
+#potpick { left:3cqw; right:3cqw; top:calc(300*var(--u)); bottom:25cqw; z-index:12; }
 .shop-tabs button { font-size:calc(34*var(--u)); }
 
 /* Panel info pohon: konten dipusatkan vertikal di area krem, kolom kiri sejajar, Hasil rata bawah dengan bar */
@@ -1147,10 +1146,9 @@
 
 /* ================= RAWAT 12 PETAK: background baru, panel bawah fleksibel ================= */
 .screen.rawat .bg { border-width:calc(477*var(--u) + var(--a)) 0 calc(417*var(--u) + var(--b)) 0;
-  border-image:url("../assets/images/v2/bg_rawat2.webp") 480 0 419 0 fill / calc(477*var(--u) + var(--a)) 0 calc(417*var(--u) + var(--b)) 0 stretch;
-  transform:translateY(calc(var(--wy,0) * -1 * var(--u))); transition:transform .35s ease; }
+  border-image:url("../assets/images/v2/bg_rawat2.webp") 480 0 419 0 fill / calc(477*var(--u) + var(--a)) 0 calc(417*var(--u) + var(--b)) 0 stretch; }
 #rwbg { position:absolute; left:0; top:0; width:100%; height:calc(1670*var(--u)); pointer-events:auto; }
-#rwworld { position:absolute; left:0; top:0; width:100%; height:calc(1670*var(--u)); pointer-events:none; transform:translateY(calc(var(--wy,0) * -1 * var(--u))); transition:transform .35s ease; }
+#rwworld { position:absolute; left:0; top:0; width:100%; height:calc(1670*var(--u)); pointer-events:none; }
 #rwdecor img { position:absolute; pointer-events:none; }
 #dcLantern { left:calc(199*var(--u)); top:calc(355*var(--u)); width:calc(135*var(--u)); filter:drop-shadow(0 0 calc(18*var(--u)) rgba(255,190,70,.55)); animation:lanGlow 2.6s ease-in-out infinite; }
 #dcScare { left:calc(811*var(--u)); top:calc(709*var(--u)); width:calc(128*var(--u)); transform-origin:50% 94%; animation:scSway 4.2s ease-in-out infinite; }
@@ -1185,14 +1183,7 @@
 #idet em { font-style:normal; font-weight:800; font-size:calc(28*var(--u)); color:#4a2208; min-width:calc(96*var(--u)); text-align:right; }
 #idet em.w { flex:1; }
 
-#seedpick { left:calc(22*var(--u)); top:calc(996*var(--u)); width:calc(900*var(--u)); height:calc(440*var(--u)); bottom:auto; right:auto; z-index:12; animation:ipUp .28s ease-out; }
-#seedpick .fill { position:absolute; inset:0; width:100%; height:100%; }
-#seedpick .sp-head { position:absolute; left:calc(70*var(--u)); top:calc(26*var(--u)); display:flex; align-items:center; gap:calc(12*var(--u)); }
-#seedpick .sp-head img { width:calc(54*var(--u)); }
-#seedpick .sp-head b { font-size:calc(42*var(--u)); color:#4a2208; -webkit-text-stroke:calc(7*var(--u)) #f6e2bc; paint-order:stroke fill; font-weight:800; }
-#spClose { right:calc(36*var(--u)); top:calc(10*var(--u)); width:calc(70*var(--u)); background:none; } #spClose img { width:100%; }
 .spar { top:calc(208*var(--u)); width:calc(56*var(--u)); height:calc(90*var(--u)); background:none; font-size:calc(96*var(--u)); line-height:.8; font-weight:800; color:#4cc21c; -webkit-text-stroke:calc(5*var(--u)) #1e6a0a; paint-order:stroke fill; }
-#spPrev { left:calc(10*var(--u)); } #spNext { right:calc(10*var(--u)); }
 #spGrid { position:absolute; left:calc(76*var(--u)); right:calc(76*var(--u)); top:calc(96*var(--u)); height:calc(310*var(--u)); display:flex; gap:calc(16*var(--u)); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:calc(6*var(--u)) calc(4*var(--u)); }
 #spGrid::-webkit-scrollbar { display:none; }
 .sd { flex:none; width:calc(176*var(--u)); height:calc(284*var(--u)); scroll-snap-align:start; border-radius:calc(26*var(--u)); border:calc(5*var(--u)) solid #cf8d3c; background:linear-gradient(#fcebc9,#f0cf98); box-shadow:inset 0 0 0 calc(3*var(--u)) #fff3d0;
@@ -1214,13 +1205,6 @@
 #ipanel.exp #ihandle i { margin-top:calc(12*var(--u)); }
 
 /* ================= RAWAT v3: info pohon di atas, alat popover, sheet pupuk ================= */
-#fertpick { left:calc(22*var(--u)); top:calc(996*var(--u)); width:calc(900*var(--u)); height:calc(440*var(--u)); bottom:auto; right:auto; z-index:12; animation:ipUp .28s ease-out; }
-#fertpick .fill { position:absolute; inset:0; width:100%; height:100%; }
-#fertpick .sp-head { position:absolute; left:calc(70*var(--u)); top:calc(26*var(--u)); display:flex; align-items:center; gap:calc(12*var(--u)); }
-#fertpick .sp-head img { width:calc(54*var(--u)); }
-#fertpick .sp-head b { font-size:calc(42*var(--u)); color:#4a2208; -webkit-text-stroke:calc(7*var(--u)) #f6e2bc; paint-order:stroke fill; font-weight:800; }
-#fpClose { right:calc(36*var(--u)); top:calc(10*var(--u)); width:calc(70*var(--u)); background:none; } #fpClose img { width:100%; }
-#fpPrev { left:calc(10*var(--u)); } #fpNext { right:calc(10*var(--u)); }
 #fpGrid { position:absolute; left:calc(76*var(--u)); right:calc(76*var(--u)); top:calc(96*var(--u)); height:calc(310*var(--u)); display:flex; gap:calc(16*var(--u)); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:calc(6*var(--u)) calc(4*var(--u)); }
 #fpGrid::-webkit-scrollbar { display:none; }
 
@@ -1338,3 +1322,13 @@
 .ubtn.big:disabled { font-size:3.8cqw; }
 .ubtns { display:flex; justify-content:center; gap:3cqw; }
 .um .kr2 { text-align:left; }
+
+/* panel pilih (Bibit/Pupuk): bingkai sama dengan modal, menempel di atas navbar */
+.psheet { left:3cqw; right:3cqw; bottom:calc(200*var(--u) + var(--sb)); z-index:12; animation:ipUp .28s ease-out; }
+.psheet[hidden] { display:none; }
+.psheet .shop-panel { position:relative; inset:auto; }
+.psheet .umbody { position:static; width:100%; flex-direction:row; display:flex; align-items:center; gap:1cqw; padding:2cqw 1cqw; border-radius:3cqw; background:linear-gradient(#fff4d6,#f6dba3); color:var(--ink); }
+.psheet .spar { position:static; flex:none; width:calc(48*var(--u)); height:calc(90*var(--u)); }
+.psheet #spGrid, .psheet #fpGrid { position:static; flex:1; min-width:0; }
+.psheet #fpGrid { height:calc(340*var(--u)); } .psheet #fpGrid .sd { height:calc(322*var(--u)); } .psheet #fpGrid .sdi { flex:none; }
+.psheet #fpGrid .sdi > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }

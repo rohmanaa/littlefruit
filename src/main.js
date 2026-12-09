@@ -1046,11 +1046,6 @@
     : tier(p.moist) !== 'ok' ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : (now() >= p.nextFert && S.fertStock > 0) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
   const ROWY = [680, 835, 990, 1145];   // tengah tiap baris petak (u)
   const sheetOpen = () => !$('seedpick').hidden || !$('fertpick').hidden;
-  function updateWorld() {   // geser kebun ke atas supaya petak terpilih tidak tertutup sheet bawah
-    let dy = 0;
-    if (sel >= 0 && sheetOpen()) dy = Math.max(0, Math.min(340, ROWY[Math.floor(sel / 3)] + 90 - 996));
-    screenEl.style.setProperty('--wy', dy);
-  }
   function updatePop(showInfo) {   // popover alat melayang tepat di bawah petak terpilih
     const pop = $('tpop');
     if (!showInfo || sheetOpen()) { pop.hidden = true; return; }
@@ -1088,7 +1083,7 @@
     const p = PL[sel] || { planted: false, prep: 0, grow: 0, moist: 0, pruned: 0, dead: false, fertEnd: 0 };
     const showInfo = sel >= 0 && (p.planted || prepping(p));
     $('ipanel').classList.toggle('shown', showInfo); if (!showInfo) $('ipanel').classList.remove('exp');
-    updateWorld(); updatePop(showInfo); if (showInfo) renderDetail(p);
+    updatePop(showInfo); if (showInfo) renderDetail(p);
     const on = p.planted && !p.dead, pr = prepping(p), st = pr ? PREP[p.prep] : null;
     $('iname').textContent = pr ? 'Menanam Apel' : p.planted ? 'Pohon Apel' : 'Petak Kosong';
     $('istxt').textContent = statusOf(p);
