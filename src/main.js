@@ -49,7 +49,7 @@
   ];
   function updateDeco() {
     // dekor di Rawat (lentera, sumur, orang-orangan) hanya tampil setelah dibeli di Shop > Spesial
-    [['lantern', 'dcLantern'], ['well', 'dcWell'], ['scare', 'dcScare']].forEach(([id, el]) => { const e = document.getElementById(el); if (e) e.hidden = !S.toolsOwned[id]; });
+    [['lantern', 'dcLantern'], ['well', 'dcWell'], ['scare', 'dcScare']].forEach(([id, el]) => { const e = document.getElementById(el); if (e) { e.hidden = !S.toolsOwned[id]; const sp = document.querySelector('.dcspk[data-for="' + el + '"]'); if (sp) sp.hidden = e.hidden; } });
     TOOLS.forEach(t => {
       if (!t.pos) return;
       let el = document.getElementById('dc_' + t.id);
@@ -1188,9 +1188,18 @@
   // ---- efek ----
   function fxAdd(i, html, ms) { const d = document.createElement('div'); d.className = 'fxl'; d.innerHTML = html; plotEls[i].appendChild(d); setTimeout(() => d.remove(), ms); }
   const wetFx = i => fxAdd(i, '<div class="wet"></div><b class="rp"></b><b class="rp r2"></b><b class="rp r3"></b>', 2600);
+  // dekor Rawat (lentera/sumur/orang-orangan): berkilau + ketuk untuk info
+  [['dcLantern', 'lantern'], ['dcWell', 'well'], ['dcScare', 'scare']].forEach(([el, id]) => {
+    const e = document.getElementById(el); if (!e) return;
+    const sp = document.createElement('div'); sp.className = 'dcspk'; sp.dataset.for = el;
+    for (let k = 0; k < 4; k++) sp.innerHTML += '<i style="--x:' + [18, 78, 40, 62][k] + '%;--y:' + [20, 36, 70, 12][k] + '%;--d:' + (k * .7) + 's"></i>';
+    e.after(sp);
+    const hit = () => { const t = TOOLS.find(x => x.id === id); toast(t.name + ': ' + t.perk, 'star'); };
+    e.addEventListener('click', hit); sp.addEventListener('click', hit);
+  });
   const fertFx = i => {
     let h = '<div class="fglow"></div>';
-    for (let k = 0; k < 9; k++) h += '<i style="--dx:' + (Math.round((Math.random() - .5) * 120)) + 'u;--dy:' + Math.round(Math.random() * 14) + 'u;--d:' + (k * 0.07).toFixed(2) + 's"></i>';
+    for (let k = 0; k < 18; k++) h += '<i style="--dx:' + (Math.round((Math.random() - .5) * 230)) + 'u;--dy:' + Math.round(4 + Math.random() * 120) + 'u;--d:' + (k * 0.09).toFixed(2) + 's"></i>';
     fxAdd(i, h, 3200);
   };
   const dirtFx = i => fxAdd(i, '<i class="dp" style="--dx:-30u"></i><i class="dp" style="--dx:0u"></i><i class="dp" style="--dx:34u"></i>', 900);
