@@ -7,7 +7,7 @@
   let cfg = { music: true, sfx: true, mv: 1, sv: 1, vib: true };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('lf_snd') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('lf_snd', JSON.stringify(cfg)); } catch (e) {} };
-  let unlocked = false, bgmKey = null, ambKey = null, ambOn = true, bgmEl = null, ambEl = null;
+  let ctx = null, unlocked = false, bgmKey = null, ambKey = null, ambOn = true, bgmEl = null, ambEl = null;
   const VOL = { bgm: .35, amb: .15, sfx: .9 }, AMBK = { garden: 1, rain: .6 };   // hujan lebih pelan dari ambient kebun   // ambient dikecilkan (sebelumnya .5)
   const KV = {};   // loudness tiap file SFX sudah diseragamkan langsung di file-nya (ffmpeg), jadi tidak perlu pengali per efek
   const mk = (src, loop, vol) => { const a = new Audio(D + src); a.loop = loop; a.volume = vol; a.preload = 'auto'; return a; };
@@ -74,7 +74,12 @@
       if (!cfg.sfx || !unlocked || !SFX[key]) return;
       const t = performance.now(); if (last[key] && t - last[key] < gap) return; last[key] = t;
       const base = cache[key] || (cache[key] = mk(SFX[key], false, VOL.sfx));
-      const a = base.cloneNode(); a.volume = Math.min(1, VOL.sfx * cfg.sv * cfg.sv * (KV[key] || 1));   // sv dikuadratkan: slider terasa wajar di telinga (kecil = benar-benar pelan) a.play().catch(() => {});
+      const a = base.cloneNode(), g = cfg.sv * 1.6;   // slider linear; di atas 1.0 diperkeras lewat GainNode
+      try {
+        const C = ctx || (ctx = new (window.AudioContext || window.webkitAudioContext)()); if (C.state === 'suspended') C.resume();
+        const n = C.createGain(); n.gain.value = g; C.createMediaElementSource(a).connect(n); n.connect(C.destination); a.volume = 1;
+      } catch (e) { a.volume = Math.min(1, VOL.sfx * cfg.sv); }
+      a.play().catch(() => {});
     },
     vol(k, v) { cfg[k] = Math.max(0, Math.min(1.25, v)); save(); if (k === 'mv') { if (bgmEl) bgmEl.volume = Math.min(1, VOL.bgm * cfg.mv); ambEls.forEach(a => { a.volume = Math.min(1, VOL.amb * cfg.mv); }); } },
     set(k, v) { cfg[k] = !!v; save(); if (k === 'music') { applyBgm(); applyAmb(); } },
