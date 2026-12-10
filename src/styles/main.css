@@ -1671,3 +1671,9 @@
 #inv[data-view="tools"] #hotMain.bkbtn { top:auto; left:calc(28*var(--u)); bottom:calc(26*var(--u) + var(--sb, 0px)); height:calc(137*var(--u)); padding:0; gap:calc(2*var(--u)); border:0; border-radius:0; box-shadow:none;
   background:url("../assets/images/btn/nav_blue.webp") center/100% 100% no-repeat; flex-direction:column; justify-content:center; }
 #inv[data-view="tools"] #hotMain.bkbtn b { font-size:calc(27*var(--u)); -webkit-text-stroke:calc(6*var(--u)) #0a2a7a; }
+
+/* Dekorasi Rawat (sumur & orang-orangan sawah): di rumput hijau bawah petak, tidak menimpa semak/daun */
+#dcWell { left:calc(300*var(--u)); top:calc(1408*var(--u)); width:calc(190*var(--u)); }
+#dcScare { left:calc(548*var(--u)); top:calc(1392*var(--u)); width:calc(104*var(--u)); }
+.dcspk[data-for="dcWell"] { left:calc(300*var(--u)); top:calc(1408*var(--u)); width:calc(190*var(--u)); height:calc(198*var(--u)); }
+.dcspk[data-for="dcScare"] { left:calc(548*var(--u)); top:calc(1392*var(--u)); width:calc(104*var(--u)); height:calc(160*var(--u)); }
