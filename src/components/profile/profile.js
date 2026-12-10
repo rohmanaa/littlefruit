@@ -233,7 +233,7 @@
       grp('Tampilan Profil', 'ic_crown', 'il_idcard', row('ic_crown2', 'Tampilkan Gelar', sw('gelar')) + row('ic_medal', 'Tampilkan Badge Pencapaian', sw('badge')) + row('ic_eye', 'Tampilkan Statistik Singkat', sw('stat'))) +
       grp('Privasi', 'il_shield_lock', 'il_shield_lock', row('ic_group', 'Izinkan pemain lain melihat profil', sw('view')) + row('ic_adduser', 'Izinkan permintaan pertemanan', sw('friend')) + row('ic_eyeoff', 'Sembunyikan waktu terakhir online', sw('hideOn'))) +
       grp('Preferensi Game', 'il_gamepad', 'il_gamepad', row('ic_speaker', 'Musik Latar', rg('mv')) + row('ic_speaker', 'Efek Suara (SFX)', rg('sv')) + row('ic_vibrate', 'Getaran', sw('vib'))) +
-      grp('Akun', 'ic_cloudsync', 'il_cloud', row('ic_cloudsync', 'Simpan Progress ke Cloud', sw('cloud')) + nav('ic_logout', 'Kelola Akun (Login / Tautkan)', 'soon') + nav('ic_trash', 'Hapus Akun', 'soon')) +
+      grp('Akun', 'ic_cloudsync', 'il_cloud', row('ic_cloudsync', 'Simpan Progress ke Cloud', sw('cloud')) + nav('ic_logout', 'Kelola Akun (Login / Tautkan)', 'acc') + nav('ic_trash', 'Hapus Akun', 'del')) +
       '</div>';
   }
 
@@ -256,6 +256,40 @@
     window.Snd.cfg.vib = !!P.set.vib;
   }
 
+  // ---------- kelola & hapus akun (modal reusable) ----------
+  const accM = $('accModal'), delM = $('delModal');
+  function openAcc() {
+    $('accBody').innerHTML =
+      '<div class="acc-row"><span>Status</span><b>Tamu (belum tertaut)</b></div>' +
+      '<div class="acc-row"><span>Nama</span><b>' + esc(nameNow()) + '</b></div>' +
+      '<div class="acc-row"><span>ID Pemain</span><b>' + esc(P.id) + '</b></div>' +
+      '<p class="acc-note">Progres kamu tersimpan di perangkat ini. Login dan tautkan akun (Google / Facebook) agar progres bisa dipindah ke perangkat lain.</p>' +
+      '<div class="ubtns acc-btns"><button class="ubtn b off" data-act="acc-soon">Tautkan Akun</button><button class="ubtn" data-act="acc-copy">Salin ID</button></div>';
+    accM.hidden = false;
+  }
+  function openDel() {
+    $('delBody').innerHTML =
+      '<p class="acc-note"><b>Semua data akun ini akan dihapus permanen</b>: profil, gelar, pengaturan, dan progres daily reward di perangkat ini. Tindakan ini tidak bisa dibatalkan.</p>' +
+      '<p class="acc-note">Ketik <b>HAPUS</b> untuk melanjutkan:</p>' +
+      '<input class="acc-in" id="delIn" autocomplete="off" autocapitalize="characters" placeholder="HAPUS">' +
+      '<div class="ubtns acc-btns"><button class="ubtn" data-act="del-close">Batal</button><button class="ubtn o off" id="delGo" data-act="del-go">Hapus Akun</button></div>';
+    delM.hidden = false;
+    const i = $('delIn'); i.addEventListener('input', () => $('delGo').classList.toggle('off', i.value.trim().toUpperCase() !== 'HAPUS'));
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const a = b.dataset.act;
+    if (a === 'acc-close') accM.hidden = true;
+    else if (a === 'del-close') delM.hidden = true;
+    else if (a === 'acc-soon') say('Login / Tautkan segera hadir!');
+    else if (a === 'acc-copy') { try { navigator.clipboard.writeText(P.id); } catch (x) {} say('ID berhasil disalin'); }
+    else if (a === 'del-go') {
+      if (b.classList.contains('off')) { say('Ketik HAPUS dulu'); return; }
+      try { Object.keys(localStorage).filter(k => k.indexOf('lf_') === 0).forEach(k => localStorage.removeItem(k)); } catch (x) {}
+      location.reload();
+    }
+  });
+
   // ---------- interaksi ----------
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -263,6 +297,8 @@
     if (a === 'back') close();
     else if (a === 'tab') { tab = v; edBadge = false; edName = false; render(); body.scrollTop = 0; }
     else if (a === 'soon') say('Segera hadir!');
+    else if (a === 'acc') openAcc();
+    else if (a === 'del') openDel();
     else if (a === 'copy') { try { navigator.clipboard.writeText(P.id); } catch (x) {} say('ID berhasil disalin'); }
     else if (a === 'name') {
       if (!edName) { edName = true; render(); return; }
