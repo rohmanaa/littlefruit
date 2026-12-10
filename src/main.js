@@ -571,12 +571,14 @@
         (tas.length ? tas.map(f => `<div class="frw"><img src="${FR}${f.id}.webp" alt=""><span>${f.name}<small>Di Tas: ${fruitStat(f.id, false).n}</small></span><button data-s="${f.id}">Simpan</button></div>`).join('') : '<p>Belum ada buah di Tas.</p>');
     }
   }
-  function openFridge() {
-    const inv = $('inv'), a = $('hotFridge').getBoundingClientRect(), r = inv.getBoundingClientRect();
-    inv.style.transformOrigin = (a.left + a.width / 2 - r.left) + 'px ' + (a.top + a.height / 2 - r.top) + 'px';
-    inv.classList.add('anim', 'fz');                       // zoom ke kulkas di kiri
-    setTimeout(() => { fridgeMan = false; $('fridge').hidden = false; renderFridge(); }, 400);
-    setTimeout(() => inv.classList.remove('anim', 'fz'), 800);
+  function openFridge() {   // zoom: kulkas di kiri membesar dan bergeser ke tengah layar, lalu layar kulkas muncul
+    const inv = $('inv'), a = $('hotFridge').getBoundingClientRect(), r = inv.getBoundingClientRect(), s = 2.4;
+    const cx = a.left + a.width / 2 - r.left, cy = a.top + a.height / 2 - r.top;
+    const cl = (v, w) => Math.min(0, Math.max(w - s * w, v));   // jangan sampai tepi ruangan terbuka
+    inv.style.setProperty('--s', s); inv.style.setProperty('--tx', cl(r.width / 2 - s * cx, r.width) + 'px'); inv.style.setProperty('--ty', cl(r.height / 2 - s * cy, r.height) + 'px');
+    inv.classList.add('anim', 'fz');
+    setTimeout(() => { fridgeMan = false; $('fridge').hidden = false; renderFridge(); }, 430);
+    setTimeout(() => inv.classList.remove('anim', 'fz'), 850);
   }
   function closeFridge() {
     $('fridge').hidden = true; fridgeMan = false;
