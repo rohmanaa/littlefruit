@@ -202,7 +202,7 @@
     S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); qadd('harvest', n);
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
     S.grow = 0; stage = 0; S.planted = false; S.prep = 0; Snd.sfx('harvest', 200);
-    toast('Panen ' + n + ' apel! Beli bibit lagi di tab Rawat untuk menanam'); bump($('curGold'));
+    bump($('curGold'));
   }
 
   // ================= TAP-TAP (dibatasi, isi ulang oleh timer) =================
@@ -1219,7 +1219,7 @@
       const n = yieldOf() + p.pruned * pruneBonus(), earn = earnOf(n);
       S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); qadd('harvest', n); S.collected = Math.min(S.goal, S.collected + n);
       floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0; Snd.sfx('harvest', 200);
-      toast('Panen ' + n + ' apel! Petak kosong, beli bibit lagi'); bump($('curGold'));
+      bump($('curGold'));
     }
     levelCheck(); render();
   }
