@@ -420,7 +420,7 @@
       const stk = e.k !== 'tool' && e.k !== 'pot';
       const bdg = stk ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.webp" alt=""><b>x${e.n}</b></span>` : '';
       const act = (e.k === 'tool' || (e.k === 'pot' && S.potUse === e.it.id)) ? aktifChip : '';
-      return `<div class="icard" data-ik="${e.key}" title="${e.it.name}"><img class="isl" src="${IV}sl_cream.webp" alt="">${act}<img class="iim" src="${invSrc(e)}" alt="${e.it.name}">${bdg}</div>`;
+      return `<div class="icard" data-ik="${e.key}" title="${e.it.name}">${act}<img class="iim" src="${invSrc(e)}" alt="${e.it.name}">${bdg}</div>`;
     }).join('');
   }
   function invGo(d) { invPage = Math.max(0, invPage + d); renderInv(); }
