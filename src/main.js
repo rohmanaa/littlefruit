@@ -397,7 +397,7 @@
     });
     S.fruitB = S.fruitB.filter(b => b.n > 0).concat(moved); return q - left;
   }
-  setInterval(() => { rotCheck(); if (!$('inv').hidden && invView === 'fridge' && $('invDetail').hidden && $('invConfirm').hidden) renderInv(); }, 5000);
+  setInterval(() => { rotCheck(); if (!$('fridge').hidden) renderFridge(); if (!$('inv').hidden && invView === 'fridge' && $('invDetail').hidden && $('invConfirm').hidden) renderInv(); }, 5000);
   let invTab = 'item', invView = 'main', invSel = null, invQty = 1;
   const ALAT_ID = it => 'Terpasang';
   function invEntries(tab) {
@@ -511,7 +511,7 @@
     else if (e.k === 'seed') toast('Pilih petak kosong, gali dengan Sekop, lalu tanam bibit');
   }
   function openInv() { $('inv').hidden = false; setInvView('main'); }
-  function closeInv() { $('inv').hidden = true; $('invDetail').hidden = true; $('invConfirm').hidden = true; invSel = null; }
+  function closeInv() { $('fridge').hidden = true; $('inv').hidden = true; $('invDetail').hidden = true; $('invConfirm').hidden = true; invSel = null; }
   $('invTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { invTab = b.dataset.it; invPage = 0; renderInv(); } });
   $('invGrid').addEventListener('click', e => { const c = e.target.closest('.icard'); if (c) openInvDetail(c.dataset.ik); });
   $('idClose').addEventListener('click', () => { $('invDetail').hidden = true; invSel = null; });
@@ -540,7 +540,55 @@
     const e = invSel; if (!e || e.k !== 'fruit') return; const q = invQty;
     $('icText').textContent = 'Jual ' + e.it.name + (q > 1 ? ' x' + q : '') + '?'; $('icYes').firstElementChild.textContent = 'Jual'; $('invConfirm').hidden = false;
   });
-  $('hotFridge').addEventListener('click', () => setInvView('fridge'));
+  // ================= LAYAR KULKAS: tap kulkas di ruang Inventori -> zoom -> layar kulkas sendiri (pakai penyimpanan kulkas yang sama) =================
+  let fridgeMan = false;
+  const FROW = [31.4, 42.0, 53.0, 63.4, 73.2];   // posisi dasar tiap rak (% tinggi gambar)
+  function fridgeStore(id) {
+    rotCheck(); const have = fruitStat(id, false).n; if (have <= 0) { toast('Tidak ada buah di Tas'); return; }
+    const got = moveFruit(id, have, true);
+    if (got <= 0) { toast('Kulkas penuh!'); return; }
+    toast(got + ' ' + DEX.find(f => f.id === id).name + ' disimpan di Kulkas'); renderFridge();
+  }
+  function fridgeTake(id) {
+    const n = fruitStat(id, true).n; if (!n) return;
+    const got = moveFruit(id, n, false); toast(got + ' ' + DEX.find(f => f.id === id).name + ' diambil ke Tas'); renderFridge();
+  }
+  function renderFridge() {
+    rotCheck(); const used = fridgeN(), list = DEX.filter(f => fruitStat(f.id, true).n > 0);
+    $('fCapTx').textContent = used + ' / ' + FR_CAP; $('fFill').style.width = Math.min(100, used / FR_CAP * 100) + '%';
+    $('fridge').classList.toggle('man', fridgeMan);
+    let h = '';
+    FROW.forEach((b, r) => {
+      const items = list.slice(r * 4, r * 4 + 4);
+      if (items.length) h += `<div class="frow" style="top:${(b - 11.4).toFixed(1)}%">` + items.map(f => `<button class="fit" data-f="${f.id}"><img src="${FR}${f.id}.webp" alt="${f.name}"><b>x${fruitStat(f.id, true).n}</b></button>`).join('') + '</div>';
+    });
+    if (!list.length) h += '<div class="fempty">Kulkas masih kosong.<br>Tap Kelola untuk menyimpan buah dari Tas.</div>';
+    $('fShelves').innerHTML = h;
+    const P = $('fPanel'); P.hidden = !fridgeMan;
+    if (fridgeMan) {
+      const tas = DEX.filter(f => fruitStat(f.id, false).n > 0);
+      P.innerHTML = '<h5>Simpan dari Tas</h5><p>Di kulkas buah awet 6x lebih lama. Tap buah di kulkas untuk mengambilnya.</p>' +
+        (tas.length ? tas.map(f => `<div class="frw"><img src="${FR}${f.id}.webp" alt=""><span>${f.name}<small>Di Tas: ${fruitStat(f.id, false).n}</small></span><button data-s="${f.id}">Simpan</button></div>`).join('') : '<p>Belum ada buah di Tas.</p>');
+    }
+  }
+  function openFridge() {
+    const inv = $('inv'), a = $('hotFridge').getBoundingClientRect(), r = inv.getBoundingClientRect();
+    inv.style.transformOrigin = (a.left + a.width / 2 - r.left) + 'px ' + (a.top + a.height / 2 - r.top) + 'px';
+    inv.classList.add('anim', 'fz');                       // zoom ke kulkas di kiri
+    setTimeout(() => { fridgeMan = false; $('fridge').hidden = false; renderFridge(); }, 400);
+    setTimeout(() => inv.classList.remove('anim', 'fz'), 800);
+  }
+  function closeFridge() {
+    $('fridge').hidden = true; fridgeMan = false;
+    const inv = $('inv'); if (inv.hidden) return;
+    inv.classList.add('fz'); void inv.offsetWidth; inv.classList.add('anim'); inv.classList.remove('fz');   // zoom balik
+    setTimeout(() => inv.classList.remove('anim'), 480);
+  }
+  $('hotFridge').addEventListener('click', openFridge);
+  $('fClose').addEventListener('click', closeFridge);
+  $('fManage').addEventListener('click', () => { fridgeMan = !fridgeMan; renderFridge(); });
+  $('fShelves').addEventListener('click', e => { const b = e.target.closest('.fit'); if (!b) return; if (fridgeMan) fridgeTake(b.dataset.f); else toast(DEX.find(f => f.id === b.dataset.f).name + ' tersimpan awet di Kulkas'); });
+  $('fPanel').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) fridgeStore(b.dataset.s); });
   $('hotCab').addEventListener('click', () => setInvView('tools'));
   $('hotMain').addEventListener('click', () => setInvView('main'));
   $('icNo').addEventListener('click', () => { $('invConfirm').hidden = true; });

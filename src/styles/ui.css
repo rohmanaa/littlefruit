@@ -36,3 +36,41 @@
 .ui-tab { position:relative; }
 .shop-panel { --k:calc(94cqw/1086); }
 .shop-tabs .ui-tab img { filter:drop-shadow(0 2px 0 rgba(70,35,8,.25)); }
+
+/* ================= KULKAS: penyimpanan sendiri, dibuka dari Inventori ================= */
+#inv.fz { transform:scale(1.7); }
+#inv.fz.anim { transition:transform .45s cubic-bezier(.5,0,.8,.6); }
+#fridge { inset:0; z-index:60; background:#b5551a; overflow:hidden; animation:fridgeIn .35s ease-out; }
+@keyframes fridgeIn { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:none; } }
+#fridge .fimg { position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%); aspect-ratio:1438/2576; container-type:size; }
+#fridge .fbg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#fridge .frow { position:absolute; left:11%; right:11%; height:11.4%; display:flex; justify-content:space-around; align-items:flex-end; }
+#fridge .fit { position:relative; width:18cqw; display:flex; justify-content:center; transition:transform .1s; }
+#fridge .fit:active { transform:scale(.94); }
+#fridge .fit img { width:100%; height:15cqw; object-fit:contain; display:block; filter:drop-shadow(0 .6cqw 0 rgba(0,0,0,.25)); }
+#fridge .fit b { position:absolute; left:50%; bottom:-1.2cqw; transform:translateX(-50%); padding:.3cqw 2cqw .5cqw; border-radius:99cqw; background:#fff3d6; border:.5cqw solid #d9a45c; color:#7a3d12; font-size:3.1cqw; line-height:1.1; white-space:nowrap; box-shadow:0 .5cqw 0 rgba(90,50,10,.35); }
+#fridge.man .fit::after { content:"Ambil"; position:absolute; top:-1cqw; left:50%; transform:translateX(-50%); padding:.2cqw 1.6cqw; border-radius:99cqw; background:#2fa21e; border:.4cqw solid #fff; color:#fff; font-size:2.4cqw; }
+#fridge .fempty { position:absolute; left:14%; right:14%; top:34%; text-align:center; font-size:3.6cqw; line-height:1.3; color:#fff; -webkit-text-stroke:1cqw #1d4f8f; paint-order:stroke fill; }
+#fridge .ftop { position:absolute; left:3cqw; right:3cqw; top:max(3cqw, env(safe-area-inset-top)); display:flex; align-items:center; gap:2.4cqw; }
+#fridge .fman { flex:none; width:25cqw; height:10.4cqw; display:grid; place-items:center; background:url("../assets/images/btn/pill_o.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .6cqw 0 rgba(90,50,10,.4)); }
+#fridge.man .fman { background-image:url("../assets/images/btn/pill_g.webp"); }
+#fridge .fman b, #fridge .fcap small { color:#fff; font-size:4cqw; line-height:1; -webkit-text-stroke:1cqw #8a4a00; paint-order:stroke fill; padding-bottom:.6cqw; }
+#fridge.man .fman b { -webkit-text-stroke-color:#1f5a10; }
+#fridge .fcap { flex:1; min-width:0; display:flex; align-items:center; gap:1.6cqw; padding:1cqw 2.4cqw; border-radius:3cqw; background:rgba(255,247,224,.95); border:.5cqw solid #d9a45c; box-shadow:0 .7cqw 0 rgba(90,50,10,.35); }
+#fridge .fcap img { width:8cqw; height:8cqw; object-fit:contain; flex:none; }
+#fridge .fcap > div { flex:1; min-width:0; }
+#fridge .fcap small { display:block; font-size:3cqw; color:#7a3d12; -webkit-text-stroke:0; margin-bottom:.4cqw; padding:0; font-weight:800; }
+#fridge .fbar { position:relative; height:4.6cqw; border-radius:99cqw; background:#4a2a12; overflow:hidden; display:grid; place-items:center; }
+#fridge .fbar i { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:99cqw; background:linear-gradient(#9af04a,#3fb810); transition:width .3s; }
+#fridge .fbar b { position:relative; font-size:3cqw; line-height:1; color:#fff; -webkit-text-stroke:.8cqw #3b2008; paint-order:stroke fill; }
+#fridge .fx { flex:none; width:11cqw; height:11cqw; transition:transform .12s; } #fridge .fx:active { transform:scale(.9); }
+#fridge .fx img { width:100%; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.4)); }
+#fridge .fpanel { position:absolute; left:2cqw; right:2cqw; bottom:2cqw; max-height:44%; overflow:auto; padding:2.4cqw 2.4cqw 3cqw; border-radius:4cqw; background:rgba(255,247,224,.97); border:.6cqw solid #d9a45c; box-shadow:0 .9cqw 0 rgba(90,50,10,.4); z-index:3; }
+#fridge .fpanel h5 { margin:0 0 .6cqw; font-size:3.8cqw; color:#7a3d12; text-align:center; font-weight:800; }
+#fridge .fpanel p { margin:0 0 1.6cqw; font-size:2.6cqw; color:#9a6a3a; text-align:center; }
+#fridge .frw { display:flex; align-items:center; gap:2cqw; padding:1cqw 0; border-top:.3cqw solid #ecd3a4; }
+#fridge .frw img { width:9cqw; height:9cqw; object-fit:contain; flex:none; }
+#fridge .frw span { flex:1; font-size:3.4cqw; font-weight:800; color:#5a3010; line-height:1.15; }
+#fridge .frw small { display:block; font-size:2.6cqw; color:#9a6a3a; font-weight:700; }
+#fridge .frw button { flex:none; min-width:20cqw; height:8cqw; display:grid; place-items:center; color:#fff; font-size:3.4cqw; -webkit-text-stroke:.8cqw #1f5a10; paint-order:stroke fill; background:url("../assets/images/btn/pill_g.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .5cqw 0 rgba(20,70,10,.4)); padding-bottom:.5cqw; }
+

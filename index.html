@@ -133,6 +133,18 @@ html:not(.ready) body{overflow:hidden}
     <button class="inav" id="invNext" aria-label="Berikutnya" hidden><img class="on" src="src/assets/images/inv/arr_r.webp" alt=""><img class="off" src="src/assets/images/inv/arr_r_off.webp" alt=""></button>
     <div id="invDots"></div>
   </section>
+  <section class="a" id="fridge" hidden aria-label="Kulkas">
+    <div class="fimg" id="fImg">
+      <img class="fbg" src="src/assets/images/fridge/bg.webp" alt="">
+      <div class="fshelves" id="fShelves"></div>
+    </div>
+    <div class="ftop">
+      <button class="fman" id="fManage"><b>Kelola</b></button>
+      <div class="fcap"><img src="src/assets/images/fruits/apple.webp" alt=""><div><small>Kapasitas</small><div class="fbar"><i id="fFill"></i><b id="fCapTx">0 / 30</b></div></div></div>
+      <button class="fx" id="fClose" aria-label="Tutup kulkas"><img src="src/assets/images/ui_btn_close.webp" alt=""></button>
+    </div>
+    <div class="fpanel" id="fPanel" hidden></div>
+  </section>
   <section class="a" id="koleksi" hidden aria-label="Koleksi">
     <div class="wood shop-panel">
       <div class="shop-head"><b class="gt">Koleksi</b><button id="kClose" aria-label="Tutup koleksi"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
