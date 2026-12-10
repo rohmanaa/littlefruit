@@ -124,10 +124,6 @@
     $('timetxt').textContent = S.grow >= 100 ? 'Panen!' : (mins >= 60 ? Math.floor(mins / 60) + 'j ' : '') + (mins % 60) + 'm';
     $('tgnum').textContent = $('cnum').textContent = $('rwtgnum').textContent = S.collected + '/' + S.goal; $('rwtg').classList.toggle('full', S.collected >= S.goal);
     $('tgclip').style.width = 'calc(' + Math.max(3, Math.min(100, S.collected / S.goal * 100)) + ' * (270 * var(--u)) / 100)';
-    try { $('kTan').textContent = PL.filter((p, i) => OWN[i] && p.planted).length + '/' + OWN.filter(Boolean).length; } catch (e) { $('kTan').textContent = S.plants + '/' + S.slots; }
-    const ready = S.grow >= 100 ? 1 : 0, need = (wl !== 'ok' ? 1 : 0) + (sl !== 'ok' ? 1 : 0);
-    $('kPanen').textContent = ready; $('kRawat').textContent = need;
-    $('kPanen').classList.toggle('n', ready === 0); $('kRawat').classList.toggle('n', need > 0);
     $('klaim').classList.toggle('off', S.collected < S.goal);
     $('ckclip').style.width = 'calc(' + Math.max(3, Math.min(100, S.collected / S.goal * 100)) + ' * (202 * var(--u)) / 100)';
     renderPlots();

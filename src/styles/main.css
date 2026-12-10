@@ -1553,3 +1553,7 @@
 
 /* Efek pupuk: cahaya hijau menutupi seluruh tanah petak */
 .fxl .fglow { top:calc(-14*var(--u)); width:calc(236*var(--u)); height:calc(140*var(--u)); margin-left:calc(-118*var(--u)); border-radius:40%; }
+
+/* Home: pohon & papan kondisi dihapus, pemandangan sudah ada di background */
+#plant, #bigw { display:none !important; }
+.screen img.grass { display:none; }
