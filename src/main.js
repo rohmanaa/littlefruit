@@ -138,7 +138,7 @@
     $('timetxt').textContent = S.grow >= 100 ? 'Panen!' : (mins >= 60 ? Math.floor(mins / 60) + 'j ' : '') + (mins % 60) + 'm';
     $('tgnum').textContent = $('cnum').textContent = $('rwtgnum').textContent = S.collected + '/' + S.goal; $('rwtg').classList.toggle('full', S.collected >= S.goal);
     $('tgclip').style.width = 'calc(' + Math.max(3, Math.min(100, S.collected / S.goal * 100)) + ' * (270 * var(--u)) / 100)';
-    $('kTan').textContent = S.plants + '/' + S.slots;
+    try { $('kTan').textContent = PL.filter((p, i) => OWN[i] && p.planted).length + '/' + OWN.filter(Boolean).length; } catch (e) { $('kTan').textContent = S.plants + '/' + S.slots; }
     const ready = S.grow >= 100 ? 1 : 0, need = (wl !== 'ok' ? 1 : 0) + (sl !== 'ok' ? 1 : 0);
     $('kPanen').textContent = ready; $('kRawat').textContent = need;
     $('kPanen').classList.toggle('n', ready === 0); $('kRawat').classList.toggle('n', need > 0);
@@ -1016,6 +1016,7 @@
       mk2('Shadow Castle', 145, 298, 492, 290, 500, 'Kastil bayangan ungu di bawah bulan purnama penuh kelelawar.'),
       mk2('Sky Realm', 150, 607, 362, 610, 380, 'Kerajaan langit dengan gerbang portal dan kristal melayang.') ] }
   ];
+  DUNIA.slice(1).forEach(D => { D.soon = true; });   // dunia 2-4: hitam, Coming Soon
   // urutan buka: per dunia dari level terendah, dunia berikutnya menyambung dari area terakhir dunia sebelumnya
   const ALLW = [], wState = {};
   let prevName = null;
@@ -1027,9 +1028,13 @@
   let curD = 0;
   function renderNodes() {
     const D = DUNIA[curD];
-    $('pnodes').innerHTML = D.worlds.map(w => `<button class="pnode ${D.old ? '' : 'v2'} ${wState[w.n].open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / D.mw * 100).toFixed(2)}%;top:${(w.y / D.mh * 100).toFixed(2)}%">` +
+    if (D.soon) { $('pnodes').innerHTML = `<div class="pcs"><img src="src/assets/images/pack/map_lock.webp" alt=""><b>Coming Soon</b><span>Dunia ${curD + 1} sedang disiapkan</span></div>`; return; }
+    const k = D.mw / 887;
+    // pulau yang belum terbuka diselimuti kabut awan putih dan tidak menampilkan nama
+    const fog = D.worlds.filter(w => !wState[w.n].open).map(w => `<i class="pfog" style="left:${(w.cx / D.mw * 100).toFixed(2)}%;top:${((w.cy + 28 * k) / D.mh * 100).toFixed(2)}%;width:${(310 * k / D.mw * 100).toFixed(1)}%;animation-delay:${-(w.lv % 7)}s"></i>`).join('');
+    $('pnodes').innerHTML = fog + D.worlds.map(w => `<button class="pnode ${D.old ? '' : 'v2'} ${wState[w.n].open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / D.mw * 100).toFixed(2)}%;top:${(w.y / D.mh * 100).toFixed(2)}%">` +
       (wState[w.n].open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""></span>' : `<img class="lk" src="src/assets/images/pack/map_lock.webp" alt="">`) +
-      `<b class="lv">Lv.${w.lv}</b><span class="nmp"><img src="src/assets/images/pack/map_pill.webp" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span></button>`).join('');
+      `<b class="lv">Lv.${w.lv}</b>` + (wState[w.n].open ? `<span class="nmp"><img src="src/assets/images/pack/map_pill.webp" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span>` : '') + `</button>`).join('');
   }
   let sliding = false;
   function setDunia(i) {
@@ -1077,12 +1082,13 @@
   const showK = (id, on) => { $(id).hidden = !on; };
   function openDetail(w) {
     curW = w; const open = wState[w.n].open, rq = reqOf(w);
-    let h = `<div class="kthumb ${open ? '' : 'lk'}" style="${thumbStyle(w, open ? .66 : .6)}">${open ? '' : `<img class="klock" src="${KIT}lock.webp" alt="">`}</div>
-      <div class="kname"><b>${w.n}</b></div><div class="kdesc">${w.d}</div>`;
+    const known = open || wState[w.n].visited;
+    let h = `<div class="kthumb ${open ? '' : 'lk fogged'}" style="${open ? thumbStyle(w, .66) : ''}">${open ? '' : `<img class="klock" src="${KIT}lock.webp" alt="">`}</div>
+      <div class="kname"><b>${known ? w.n : '???'}</b></div><div class="kdesc">${known ? w.d : 'Area ini masih tertutup kabut tebal. Jelajahi area sebelumnya untuk menyingkapnya.'}</div>`;
     if (open) h += `<div class="kstat">${CHECK}<b>Terbuka</b></div><button class="ubtn" data-act="enter">Masuk</button>`;
     else h += `<div class="kreq"><h5>Syarat Membuka:</h5>
       <div class="kr2"><img src="${KIT}star.webp" alt=""><span>Level ${w.lv}</span><em class="${rq.lvOk ? 'ok' : 'no'}">(${S.lv} / ${w.lv})</em></div>
-      <div class="kr2"><img src="${KIT}island.webp" alt=""><span>Kunjungi<br>Area ${w.prev}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
+      <div class="kr2"><img src="${KIT}island.webp" alt=""><span>Kunjungi<br>Area ${wState[w.prev].visited ? w.prev : '???'}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
       <button class="ubtn ${rq.all ? 'o' : 'off'}" data-act="unlock">Buka</button>`;
     $('kdBody').innerHTML = h; showK('kovDetail', true);
   }
@@ -1134,13 +1140,19 @@
   const hms = s => { s = Math.max(0, Math.ceil(s)); const f = n => String(n).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s % 3600 / 60)) + ':' + f(s % 60); };
   const V2 = 'src/assets/images/v2/';
 
+  // 12 petak: 3 gratis, 3 dibeli (Gold), 6 terkunci (level / area peta tertentu)
+  const PLK = [null, null, null, { k: 'buy', price: 2000, own: true }, { k: 'buy', price: 6000 }, { k: 'buy', price: 15000 },
+    { k: 'lv', lv: 30 }, { k: 'lv', lv: 35 }, { k: 'lv', lv: 40 }, { k: 'area', area: 'Jungle' }, { k: 'area', area: 'Desert' }, { k: 'area', area: 'Sakura' }];
+  const OWN = PL.map((_, i) => !PLK[i] || !!PLK[i].own);
+  const plkOk = i => { const c = PLK[i]; return !c || (c.k === 'lv' ? S.lv >= c.lv : c.k === 'area' ? wState[c.area].open : true); };
+  const plkLabel = i => { const c = PLK[i]; return c.k === 'buy' ? fmt(c.price) : c.k === 'lv' ? 'Lv.' + c.lv : 'Buka ' + c.area; };
   const plotsEl = $('plots'), plotEls = [];
   PL.forEach((p, i) => {
     const el = document.createElement('div');
     el.className = 'plot r' + (Math.floor(i / 3) + 1); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
     el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="src/assets/images/soil/seeds.webp" alt=""><div class="ptime"></div>' +
       '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.webp" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.webp" alt=""></div></div>' +
-      '<img class="pplus" src="' + V2 + 'rw_plus.webp" alt="Tanam">';
+      '<img class="pplus" src="' + V2 + 'rw_plus.webp" alt="Tanam"><div class="plk"><img src="src/assets/images/ui_btn_lock.webp" alt=""><b></b></div>';
     plotsEl.appendChild(el); plotEls.push(el);
     el.addEventListener('click', e => onPlot(i, e));
   });
@@ -1179,6 +1191,7 @@
     if (sel >= 0 && !PL[sel].planted && !prepping(PL[sel]) && $('seedpick').hidden) sel = -1;   // petak kosong tanpa panel: batal pilih
     PL.forEach((p, i) => {
       const el = plotEls[i], s = spr(p), img = el.querySelector('.pimg'), bub = el.querySelector('.bub');
+      el.classList.toggle('locked', !OWN[i]); if (!OWN[i]) { el.querySelector('.plk b').textContent = plkLabel(i); el.classList.toggle('ready', PLK[i].k !== 'buy' && plkOk(i)); }
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted); el.classList.toggle('prepping', prepping(p)); el.dataset.prep = prepping(p) ? p.prep : 0;
       el.classList.remove('inpot');   // bibit & tunas langsung di tanah, tanpa pot
       if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + SP[s][1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
@@ -1234,7 +1247,32 @@
     if (p === S) checkStage(true);
     popPlot(i); levelCheck(); render();
   }
+  let plkI = -1;
+  function openPlk(i) {
+    plkI = i; const c = PLK[i], ok = plkOk(i), nm = 'Petak ' + (i + 1);
+    let h = '<div class="plk-ic"><img src="src/assets/images/ui_btn_lock.webp" alt=""></div><div class="kname"><b>' + nm + '</b></div>';
+    if (c.k === 'buy') {
+      h += '<div class="kdesc">Tambah lahan baru untuk menanam lebih banyak pohon.</div><div class="kreq"><h5>Harga:</h5><div class="kr2"><img src="src/assets/images/v2/hd_coin.webp" alt=""><span>' + fmt(c.price) + ' Gold</span><em class="' + (S.gold >= c.price ? 'ok' : 'no') + '">(' + fmt(S.gold) + ')</em></div></div>' +
+        '<button class="ubtn ' + (S.gold >= c.price ? 'o' : 'off') + '" data-act="plk-go">Beli</button>';
+    } else {
+      h += '<div class="kdesc">Lahan ini masih terkunci.</div><div class="kreq"><h5>Syarat Membuka:</h5>' +
+        (c.k === 'lv' ? '<div class="kr2"><img src="' + KIT + 'star.webp" alt=""><span>Level ' + c.lv + '</span><em class="' + (ok ? 'ok' : 'no') + '">(' + S.lv + ' / ' + c.lv + ')</em></div>'
+                      : '<div class="kr2"><img src="' + KIT + 'island.webp" alt=""><span>Buka Area<br>' + c.area + '</span><em class="' + (ok ? 'ok' : 'no') + '">(' + (ok ? 1 : 0) + ' / 1)</em></div>') +
+        '</div><button class="ubtn ' + (ok ? 'o' : 'off') + '" data-act="plk-go">Buka</button>';
+    }
+    $('plkBody').innerHTML = h; $('plkModal').hidden = false;
+  }
+  $('plkModal').addEventListener('click', e => {
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    if (a.dataset.act === 'plk-close') { $('plkModal').hidden = true; return; }
+    if (a.dataset.act !== 'plk-go') return;
+    const i = plkI, c = PLK[i];
+    if (c.k === 'buy') { if (S.gold < c.price) { toast('Gold tidak cukup'); return; } S.gold -= c.price; Snd.sfx('buy', 200); bump($('curGold')); }
+    else if (!plkOk(i)) { toast('Syarat pembukaan belum terpenuhi!'); return; }
+    OWN[i] = true; $('plkModal').hidden = true; Snd.sfx('grow', 300); toast('Petak ' + (i + 1) + ' terbuka!', 'star'); render();
+  });
   function onPlot(i, e) {
+    if (!OWN[i]) { openPlk(i); return; }
     const p = PL[i];
     if (sel !== i) $('ipanel').classList.remove('exp');
     if (p.planted || prepping(p)) $('seedpick').hidden = true;
