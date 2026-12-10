@@ -407,18 +407,25 @@
   const invSrc = e => e.k === 'pot' ? 'src/assets/images/pot_' + e.it.id + '.webp' : e.k === 'potion' ? V2 + e.it.img + '.webp' : e.it.img;
   const invBtn = e => e.k === 'fruit' ? 'Jual' : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? (S.potUse === e.it.id ? 'Dipakai' : 'Pakai') : e.k === 'tool' ? ALAT_ID(e.it) : 'Gunakan';
   const invDisabled = e => e.k === 'tool' || (e.k === 'pot' && S.potUse === e.it.id);
+  let invPage = 0; const INV_PER = 12;
   function renderInv() {
     document.querySelectorAll('#invTabs button').forEach(b => b.classList.toggle('on', b.dataset.it === invTab));
-    const L = invEntries(invTab), g = $('invGrid');
+    const L = invEntries(invTab), g = $('invGrid'), pages = Math.max(1, Math.ceil(L.length / INV_PER));
+    invPage = Math.min(invPage, pages - 1);
+    $('invPrev').hidden = $('invNext').hidden = pages < 2;
+    $('invPrev').classList.toggle('dim', invPage === 0); $('invNext').classList.toggle('dim', invPage >= pages - 1);
+    $('invDots').innerHTML = pages < 2 ? '' : Array.from({ length: pages }, (_, i) => `<i class="${i === invPage ? 'on' : ''}"></i>`).join('');
     if (!L.length) { g.innerHTML = '<div class="iempty"><img src="' + IV + 'ic_info.webp" alt=""><p>Belum ada item di sini.<br>Beli di Shop atau selesaikan misi.</p></div>'; return; }
-    g.innerHTML = L.map(e => {
+    g.innerHTML = L.slice(invPage * INV_PER, (invPage + 1) * INV_PER).map(e => {
       const stk = e.k !== 'tool' && e.k !== 'pot';
       const bdg = stk ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.webp" alt=""><b>x${e.n}</b></span>` : '';
       const act = (e.k === 'tool' || (e.k === 'pot' && S.potUse === e.it.id)) ? aktifChip : '';
-      return `<div class="scard icard" data-ik="${e.key}">${act}<div class="im"><img src="${invSrc(e)}" alt="">${bdg}</div><h4>${e.it.name}</h4><p>${e.it.perk}</p><button class="sbuy ${invDisabled(e) ? 'used' : ''}" ${invDisabled(e) ? 'disabled' : ''} data-iu="${e.key}">${invBtn(e)}</button></div>`;
+      return `<div class="icard" data-ik="${e.key}" title="${e.it.name}"><img class="isl" src="${IV}sl_cream.webp" alt="">${act}<img class="iim" src="${invSrc(e)}" alt="${e.it.name}">${bdg}</div>`;
     }).join('');
-    g.scrollTop = 0;
   }
+  function invGo(d) { invPage = Math.max(0, invPage + d); renderInv(); }
+  $('invPrev').addEventListener('click', () => invGo(-1));
+  $('invNext').addEventListener('click', () => invGo(1));
   function invFind(key) { return invEntries(invTab).find(e => e.key === key); }
   // item yang butuh petak (dijalankan lewat game di Rawat); sisanya langsung
   const invPlot = e => e.k === 'fert' || e.k === 'potion' || e.k === 'seed';
@@ -476,7 +483,7 @@
   }
   function openInv() { $('inv').hidden = false; renderInv(); }
   function closeInv() { $('inv').hidden = true; $('invDetail').hidden = true; $('invConfirm').hidden = true; invSel = null; }
-  $('invTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { invTab = b.dataset.it; renderInv(); } });
+  $('invTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { invTab = b.dataset.it; invPage = 0; renderInv(); } });
   $('invGrid').addEventListener('click', e => { const c = e.target.closest('.icard'); if (c) openInvDetail(c.dataset.ik); });
   $('idClose').addEventListener('click', () => { $('invDetail').hidden = true; invSel = null; });
   $('iqMinus').addEventListener('click', () => { if (invQty > 1) { invQty--; refreshInvQty(); } });

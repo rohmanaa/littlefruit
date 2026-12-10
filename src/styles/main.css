@@ -920,7 +920,7 @@
 #pTitle b { position:absolute; inset:0; display:grid; place-items:center; padding-bottom:calc(10*var(--u)); font-size:calc(50*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(8*var(--u)) #7a3d12; paint-order:stroke fill; text-shadow:0 calc(4*var(--u)) 0 rgba(90,46,14,.5); }
 
 /* ================= SHOP & INVENTORI: tab layar penuh (bukan modal) ================= */
-.screen:has(#shop:not([hidden]), #inv:not([hidden])) { background:linear-gradient(#86d4ff 0%, #5db8f5 45%, #86d36c 100%); }
+.screen:has(#shop:not([hidden])) { background:linear-gradient(#86d4ff 0%, #5db8f5 45%, #86d36c 100%); }
 .screen:has(#shop:not([hidden]), #inv:not([hidden])) :is(.plate, #plant, #bigw, .daisy, .grass, #hit, #bdttl, .krow, #island, #timer, #tgpanel, #tgapple, #tgttl, #tgtrack, #tggift) { display:none; }
 .screen:has(#shop:not([hidden]), #inv:not([hidden])) #dim { opacity:0; pointer-events:none; }
 #shop, #inv { left:1.5cqw; right:1.5cqw; top:calc(300*var(--u) + var(--st)); bottom:calc(252*var(--u) + var(--sb)); animation:none; }
@@ -1561,3 +1561,26 @@
 /* Rawat: petak disesuaikan dengan background baru (baris tanah turun) */
 .plot.r1 { top:calc(448*var(--u)); } .plot.r2 { top:calc(626*var(--u)); }
 .plot.r3 { top:calc(808*var(--u)); } .plot.r4 { top:calc(992*var(--u)); }
+
+/* ================= INVENTORI: ruangan baru, 12 slot per halaman + panah ================= */
+#inv { left:0; right:0; top:0; bottom:0; z-index:2; animation:none; overflow:visible; }
+#inv .irbg { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+#inv .itl { position:absolute; left:calc(470*var(--u)); top:calc(243*var(--u)); transform:translate(-50%,-50%); font-size:calc(58*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(11*var(--u)) #6b3a14; paint-order:stroke fill; white-space:nowrap; pointer-events:none; }
+#inv #invTabs { position:absolute; left:calc(130*var(--u)); width:calc(690*var(--u)); top:calc(318*var(--u)); }
+#inv #invGrid { position:absolute; left:calc(216*var(--u)); top:calc(516*var(--u)); width:calc(510*var(--u)); height:calc(520*var(--u)); display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:calc(170*var(--u)); align-items:center; justify-items:center; overflow:visible; padding:0; gap:0; background:none; border:0; }
+#inv .icard { position:relative; width:calc(120*var(--u)); height:calc(110*var(--u)); cursor:pointer; background:none; border:0; padding:0; }
+#inv .icard .isl { position:absolute; inset:0; width:100%; height:100%; }
+#inv .icard .iim { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); max-width:68%; max-height:68%; width:auto; height:auto; filter:drop-shadow(0 calc(3*var(--u)) 0 rgba(70,35,8,.3)); }
+#inv .icard .seed-bdg { position:absolute; top:auto; right:calc(-4*var(--u)); bottom:calc(-6*var(--u)); width:calc(62*var(--u)); height:calc(28*var(--u)); }
+#inv .icard .seed-bdg img { width:100%; height:100%; }
+#inv .icard .seed-bdg b { font-size:calc(19*var(--u)); -webkit-text-stroke:calc(4*var(--u)) #7a1010; }
+#inv .icard .tagon { top:calc(-6*var(--u)); left:calc(-6*var(--u)); transform:scale(.55); transform-origin:top left; }
+#inv .iempty { grid-column:1 / -1; grid-row:1 / 3; color:#fff; -webkit-text-stroke:0; text-shadow:0 calc(2*var(--u)) 0 #6b3a14; padding:0; }
+#inv .inav { position:absolute; top:calc(740*var(--u)); width:calc(50*var(--u)); padding:0; border:0; background:none; z-index:2; cursor:pointer; }
+#inv .inav img { display:block; width:100%; }
+#inv #invPrev { left:calc(176*var(--u)); } #inv #invNext { left:calc(718*var(--u)); }
+#inv .inav.dim { opacity:.45; filter:grayscale(.6); }
+#inv #invDots { position:absolute; left:0; right:0; top:calc(1030*var(--u)); display:flex; justify-content:center; gap:calc(14*var(--u)); pointer-events:none; }
+#inv #invDots i { width:calc(24*var(--u)); height:calc(24*var(--u)); border-radius:50%; background:#fff3d6; border:calc(3*var(--u)) solid #8a4a1c; }
+#inv #invDots i.on { background:#ffc21a; }
+.screen:has(#inv:not([hidden])) { background:#7a4a24; }
