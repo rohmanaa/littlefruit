@@ -1523,3 +1523,7 @@
 
 /* ===== Toast lebih kecil ===== */
 .screen .toast { width:calc(470*var(--u)); min-height:calc(80*var(--u)); padding:calc(4*var(--u)) calc(26*var(--u)) calc(6*var(--u)) calc(118*var(--u)); font-size:calc(23*var(--u)) !important; line-height:1.1; }
+
+/* ===== Rawat bersih: panel detail "Menanam Apel" dihapus; Target Panen jadi chip tetap di bawah profil ===== */
+.screen.rawat #ipanel, .screen.rawat #ipanel.shown { display:none !important; }
+#rwtg { top:calc(160*var(--u)); left:calc(33*var(--u)); }
