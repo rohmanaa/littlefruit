@@ -45,8 +45,12 @@ html:not(.ready) body{overflow:hidden}
   <button class="a hm" id="hotHouse" data-feat="house" aria-label="Masuk rumah"></button>
 
     <div class="rw" id="rwbg"></div>
-    <div class="rw" id="rwdirty" hidden><canvas></canvas></div>
-    <div class="rw" id="rwhint" hidden>Gosok layar untuk membersihkan kebun!</div>
+    <div class="rw" id="rwdirty" hidden><canvas></canvas>
+      <button class="hmr" data-k="mill" style="left:calc(610*var(--u));top:calc(150*var(--u))" aria-label="Perbaiki kincir">🔨<b>Kincir</b></button>
+      <button class="hmr" data-k="house" style="left:calc(800*var(--u));top:calc(330*var(--u))" aria-label="Perbaiki bangunan">🔨<b>Bangunan</b></button>
+      <button class="hmr" data-k="field" style="left:calc(470*var(--u));top:calc(860*var(--u))" aria-label="Perbaiki ladang">🔨<b>Ladang</b></button>
+    </div>
+    <div class="rw" id="rwhint" hidden>Ketuk palu untuk memperbaiki! (0/3)</div>
     <div class="rw" id="rwworld">
       <div id="rwdecor"><img id="dcLantern" src="src/assets/images/rawat/lantern.webp" alt=""><img id="dcScare" src="src/assets/images/rawat/scarecrow.webp" alt=""><img id="dcWell" src="src/assets/images/rawat/well.webp" alt=""></div>
       <div id="plots" class="rw"></div>
@@ -248,7 +252,7 @@ html:not(.ready) body{overflow:hidden}
   <button class="a tab" data-tab="Rawat" style="left:calc(188.2*var(--u));--dx:calc(7*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><span class="tl gb">Rawat</span></button>
   <button class="a tab active" data-tab="Home" style="left:calc(376.4*var(--u));--dx:calc(0*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_home.webp" alt=""><span class="tl gb">Home</span></button>
   <button class="a tab" data-tab="Inventori" data-feat="inv" style="left:calc(564.6*var(--u));--dx:calc(-3*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_bag.webp" alt=""><span class="tl gb">Inventori</span></button>
-  <button class="a tab" data-tab="Shop" style="left:calc(752.8*var(--u));--dx:calc(-16*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_shop.webp" alt=""><span class="tl gb">Shop</span></button>
+  <button class="a tab" data-tab="Shop" data-feat="shop" style="left:calc(752.8*var(--u));--dx:calc(-16*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_shop.webp" alt=""><span class="tl gb">Shop</span></button>
 </div>
 </main>
 
