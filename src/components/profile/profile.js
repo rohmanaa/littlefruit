@@ -69,7 +69,7 @@
     potbuy: ['Membeli Pot', n => 'Membeli ' + n + ' pot baru.', 'ekonomi', 'ac_coins'],
     tclaim: ['Klaim Hadiah', n => 'Mengklaim ' + n + ' hadiah.', 'ekonomi', 'ac_coins'],
     peta: ['Menjelajah Pulau', n => 'Membuka Peta Dunia' + (n > 1 ? ' ' + n + ' kali.' : '.'), 'eksplorasi', 'ac_map'],
-    deco: ['Memasang Dekorasi', n => 'Memasang ' + n + ' dekorasi.', 'lainnya', 'ac_trophy']
+    deco: ['Membeli Alat', n => 'Membeli ' + n + ' alat.', 'lainnya', 'ac_trophy']
   };
   function log(k, n) {
     const a = ACT[k]; if (!a) return;
@@ -108,7 +108,6 @@
     { id: 'legend', n: 'Petani Legendaris', d: 'Capai Level 50.', long: 'Legenda dunia perkebunan.', bar: 'purple', ic: 'bd_crown', sp: 1, p: s => [s.lv, 50] },
     { id: 'musim', n: 'Penakluk Musim', d: 'Selesaikan 10 event musim.', long: 'Menaklukkan setiap musim.', bar: 'green', ic: 'bd_weather', sp: 1, p: s => [6, 10] },
     { id: 'rajin', n: 'Pemanen Rajin', d: 'Panen 1.000 buah.', long: 'Rajin memanen setiap hari.', bar: 'orange', ic: 'bd_basket', p: s => [s.panen, 1000] },
-    { id: 'hias', n: 'Pecinta Dekorasi', d: 'Pasang 30 dekorasi.', long: 'Kebunnya cantik penuh hiasan.', bar: 'green', ic: 'bd_sprout', p: s => [s.deco + 13, 30] },
     { id: 'setia', n: 'Tamu Setia', d: 'Bermain selama 30 hari.', long: 'Selalu kembali ke kebun.', bar: 'purple', ic: 'bd_weather', p: s => [s.hari, 30] }
   ];
   const tget = id => TITLES.find(t => t.id === id) || TITLES[0];

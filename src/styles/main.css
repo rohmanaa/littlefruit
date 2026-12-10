@@ -744,9 +744,7 @@
 .kd-info i img { width:calc(28*var(--u)); height:calc(28*var(--u)); object-fit:contain; flex:none; }
 .ab.sk > img:first-child { top:calc(8*var(--u)); width:calc(74*var(--u)); }
 
-/* hiasan Home & 6 tab toko */
-.deco { z-index:2; pointer-events:none; filter:drop-shadow(0 calc(5*var(--u)) 0 rgba(30,60,10,.35)); }
-.deco[hidden] { display:none; }
+/* tab toko */
 #shopTabs button { font-size:calc(25*var(--u)); }
 .shop-grid .shead { grid-column:1 / -1; font-size:3.6cqw; font-weight:800; color:#fff; -webkit-text-stroke:.8cqw #7a3d12; paint-order:stroke fill; padding:.6cqw 1cqw 0; line-height:1.1; }
 .sban { position:relative; grid-column:span 1; padding-bottom:7cqw; }
@@ -1348,8 +1346,6 @@
 /* gelembung baris teratas ada di luar kotak mana pun, jadi tetap bisa diketuk */
 #plots .plot.r1 .bub, #plots .plot.r1 .bub * { pointer-events:auto; }
 
-/* Dekor Home tidak ikut tampil di layar Rawat/Peta (Rawat punya dekor sendiri: lentera, sumur, orang-orangan) */
-.screen.rawat .deco, .screen.peta .deco { display:none; }
 
 /* Panel info pohon: turun sedikit (tidak menutup avatar), tanpa kotak Hasil, bar progres diperlebar */
 #ipanel { top:calc(184*var(--u)); }

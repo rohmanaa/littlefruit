@@ -40,24 +40,10 @@
     { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.webp',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' },
     { id: 'pest',    name: 'Anti Serangga',  img: 'src/assets/images/tools/pesticide_red.webp',      price: 650, fx: { tough: 1 },  perk: 'Pohon tahan kering 5 menit (biasa 3)' },
     { id: 'scare',   name: 'Orang-orangan',  img: 'src/assets/images/tools/scarecrow.webp',          price: 1000, fx: { yield: 1 }, perk: 'Hasil panen +1 apel', pos: [800, 1325, 120] },
-    // hiasan: tampil di Home setelah dibeli (pos = kiri, atas, lebar dalam satuan --u)
-    { id: 'fence',   name: 'Pagar Kayu',     img: 'src/assets/images/tools/fence.webp',              price: 500, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [225, 1190, 130] },
-    { id: 'barrow',  name: 'Gerobak Merah',  img: 'src/assets/images/tools/wheelbarrow.webp',        price: 700, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [575, 1160, 150] },
-    { id: 'sign',    name: 'Papan Petunjuk', img: 'src/assets/images/tools/sign_leaf.webp',          price: 300, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [115, 1145, 100] },
-    { id: 'tbox',    name: 'Kotak Alat',     img: 'src/assets/images/tools/toolbox.webp',            price: 600, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [770, 1215, 125] },
-    { id: 'barrel',  name: 'Tong Kayu',      img: 'src/assets/images/tools/barrel.webp',             price: 400, fx: {}, tab: 'hias', perk: 'Hiasan di Home', pos: [825, 985, 85] }
   ];
   function updateDeco() {
     // dekor di Rawat (lentera, sumur, orang-orangan) hanya tampil setelah dibeli di Shop > Spesial
     [['lantern', 'dcLantern'], ['well', 'dcWell'], ['scare', 'dcScare']].forEach(([id, el]) => { const e = document.getElementById(el); if (e) { e.hidden = !S.toolsOwned[id]; const sp = document.querySelector('.dcspk[data-for="' + el + '"]'); if (sp) sp.hidden = e.hidden; } });
-    TOOLS.forEach(t => {
-      if (!t.pos) return;
-      let el = document.getElementById('dc_' + t.id);
-      if (!el) { el = document.createElement('img'); el.id = 'dc_' + t.id; el.className = 'a deco'; el.src = t.img; el.alt = t.name;
-        el.style.cssText = 'left:calc(' + t.pos[0] + '*var(--u));top:calc(' + t.pos[1] + '*var(--u));width:calc(' + t.pos[2] + '*var(--u))';
-        document.getElementById('hit').before(el); }
-      el.hidden = !S.toolsOwned[t.id];
-    });
   }
   const toolFx = k => TOOLS.reduce((a, t) => a + (S.toolsOwned[t.id] && t.fx[k] || 0), 0);
   const pruneBonus = () => 3 + toolFx('prune');
@@ -321,7 +307,6 @@
       TOOLS.filter(x => (x.tab || 'alat') === 'alat' && !x.gem && x.id !== 'scare' && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
     }
     if (tab === 'spesial') { POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert'])); TOOLS.filter(x => (x.tab || 'alat') === 'alat' && (x.gem || x.id === 'scare')).forEach(x => L.push([x, 'tool'])); }
-    if (tab === 'hias') TOOLS.filter(x => x.tab === 'hias').forEach(x => L.push([x, 'tool']));
     return L;
   };
   function shopCard(it, kind) {
@@ -401,7 +386,7 @@
   }
   setInterval(() => { rotCheck(); if (!$('inv').hidden && invTab === 'buah' && $('invDetail').hidden && $('invConfirm').hidden) renderInv(); }, 5000);
   let invTab = 'item', invSel = null, invQty = 1;
-  const ALAT_ID = it => (it.tab === 'hias' ? 'Terpasang di Home' : 'Terpasang');
+  const ALAT_ID = it => 'Terpasang';
   function invEntries(tab) {
     const L = [], f = id => byId(FERTS, id);
     const fert = it => { const n = S.ferts[it.type] || 0; if (n > 0) L.push({ k: 'fert', it, n, key: it.id }); };
@@ -546,7 +531,7 @@
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
     if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0 }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
-    if (p.kind === 'tool') { S.toolsOwned[p.it.id] = true; updateDeco(); toast(p.it.name + (p.it.tab === 'hias' ? ' dipasang di Home!' : ' dipasang! ' + p.it.perk)); }
+    if (p.kind === 'tool') { S.toolsOwned[p.it.id] = true; updateDeco(); toast(p.it.name + ' dipasang! ' + p.it.perk); }
     if (p.kind === 'pot') { S.potsOwned[p.it.id] = true; S.potUse = p.it.id; applyPot(); toast(p.it.name + ' dipasang!'); }
     if (p.kind === 'pack') {
       const g = p.it.give, bits = [];
@@ -670,7 +655,7 @@
       { id: 'm3', t: 'Perluas Kebun',      d: 'Isi 5 petak kebun dengan tanaman sekaligus.',    ic: 'fence', fn: () => PL.filter(x => x.planted).length, goal: 5, go: 'Rawat', rw: { gold: 200, gem: 10, soil: 2 } },
       { id: 'm4', t: 'Kolektor Pemula',    d: 'Lengkapi 10 jenis buah di Koleksi.',             ic: 'book', fn: () => dexOwned(), goal: 10, go: 'Koleksi', rw: { gold: 300, gem: 10, potion: 1 } },
       { id: 'm5', t: 'Pot Baru',           d: 'Beli 1 pot baru di Toko.',                       ic: 'pot',  st: 'potbuy',  goal: 1, go: 'Shop',    rw: { gold: 200, gem: 5 } },
-      { id: 'm6', t: 'Dekorator Kebun',    d: 'Beli 1 alat atau dekorasi di Toko.',             ic: 'deco', st: 'deco',    goal: 1, go: 'Shop',    rw: { gold: 250, gem: 8 } }
+      { id: 'm6', t: 'Kolektor Perkakas',    d: 'Beli 1 alat di Toko.',             ic: 'deco', st: 'deco',    goal: 1, go: 'Shop',    rw: { gold: 250, gem: 8 } }
     ],
     event: [
       { id: 'e1', t: 'Panen 20 buah Apel',      ic: 'apple',  st: 'harvest', goal: 20, go: 'Rawat', rw: { gold: 300, gem: 10 } },
@@ -792,7 +777,7 @@
     ekonomi: [
       { id: 'e1', t: 'Pembeli Rajin',    ic: 'shop',   st: 'buy',     g: [5, 20, 50, 150, 300],       d: n => `Belanja di Toko ${fmt(n)} kali.`, go: 'Shop' },
       { id: 'e2', t: 'Pembeli Pot',      ic: 'pot',    st: 'potbuy',  g: [2, 5, 10, 20, 40],          d: n => `Beli ${n} pot di Toko.`, go: 'Shop' },
-      { id: 'e3', t: 'Pembeli Dekorasi', ic: 'deco',   st: 'deco',    g: [2, 10, 25, 50, 100],        d: n => `Beli ${n} alat atau dekorasi.`, go: 'Shop' },
+      { id: 'e3', t: 'Pembeli Alat',     ic: 'deco',   st: 'deco',    g: [2, 10, 25, 50, 100],        d: n => `Beli ${n} alat di Toko.`, go: 'Shop' },
       { id: 'e4', t: 'Dompet Tebal',     ic: 'gold',   fn: () => S.gold, g: [500, 2500, 10000, 50000, 100000], d: n => `Punya ${fmt(n)} Gold dalam satu saldo.`, go: 'Home' }
     ],
     jelajah: [
@@ -1340,7 +1325,7 @@
     const sp = document.createElement('div'); sp.className = 'dcspk'; sp.dataset.for = el;
     for (let k = 0; k < 4; k++) sp.innerHTML += '<i style="--x:' + [18, 78, 40, 62][k] + '%;--y:' + [20, 36, 70, 12][k] + '%;--d:' + (k * .7) + 's"></i>';
     e.after(sp);
-    const hit = () => { if (seenTool[id]) return; seenTool[id] = 1; const t = TOOLS.find(x => x.id === id); toast(t.name + ': ' + t.perk, 'star'); };   // info alat hias hanya sekali
+    const hit = () => { if (seenTool[id]) return; seenTool[id] = 1; const t = TOOLS.find(x => x.id === id); toast(t.name + ': ' + t.perk, 'star'); };   // info alat hanya sekali
     e.addEventListener('click', hit); sp.addEventListener('click', hit);
   });
   const fertFx = i => {
