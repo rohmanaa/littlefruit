@@ -1740,3 +1740,11 @@
 @keyframes keyDrop { 0% { opacity:0; transform:translate(-50%,-150%) rotate(-25deg); } 45% { opacity:1; transform:translate(-50%,calc(140*var(--u))) rotate(-25deg); } 70% { transform:translate(-50%,calc(150*var(--u))) rotate(-25deg); } 100% { opacity:1; transform:translate(-50%,calc(150*var(--u))) rotate(65deg); } }
 #unl .unlk i { position:absolute; left:50%; bottom:calc(60*var(--u)); font-style:normal; font-size:calc(44*var(--u)); animation:spark .9s ease-out forwards; }
 @keyframes spark { from { opacity:1; transform:translate(-50%,0) rotate(var(--a)) translateY(0); } to { opacity:0; transform:translate(-50%,0) rotate(var(--a)) translateY(calc(-190*var(--u))); } }
+
+/* Percepat dengan gem (panel info Rawat) */
+#ispeed { left:calc(722*var(--u)); top:calc(505*var(--u)); width:calc(200*var(--u)); z-index:9; padding:0; border:0; background:none; }
+#ispeed > img { width:100%; display:block; }
+#ispeed[hidden] { display:none; }
+#ispeed span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:calc(6*var(--u)); font-size:calc(34*var(--u)); }
+#ispeed span img { width:calc(40*var(--u)); }
+#ispeed b { font-size:calc(36*var(--u)); color:#fff; -webkit-text-stroke:calc(7*var(--u)) #7a4a00; paint-order:stroke fill; }

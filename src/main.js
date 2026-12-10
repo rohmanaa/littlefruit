@@ -245,6 +245,8 @@
   ];
   const PK = 'src/assets/images/pack/';
   S.seeds = { apel: 3, stroberi: 2, semangka: 1, wortel: 3, tomat: 2, jagung: 2 };   // stok bibit (angka contoh)
+  const SEED_LV = { apel: 1, wortel: 2, tomat: 3, stroberi: 4, jagung: 6, semangka: 8 };   // buah & sayur terbuka bertahap per level
+  const seedLv = k => SEED_LV[k] || 1;
   const SEEDS = [
     { id: 'sApel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.webp', price: 50, perk: 'Panen 8 apel', active: true },
     { id: 'sStroberi',  key: 'stroberi',  name: 'Bibit Stroberi',  img: PK + 'bag_strawberry.webp', price: 80,  perk: 'Panen 10 stroberi', active: true },
@@ -316,6 +318,7 @@
     return L;
   };
   function shopCard(it, kind) {
+    if (kind === 'seed' && it.active && seedLv(it.key) > S.lv) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Terbuka di Level ${seedLv(it.key)}</p><button class="sbuy poor" disabled>Lv.${seedLv(it.key)}</button></div>`;
     if (kind === 'seed' && !it.active) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p><button class="sbuy poor" disabled>Terkunci</button></div>`;
     const own = kind === 'tool' && S.toolsOwned[it.id];
     const used = kind === 'pot' && S.potUse === it.id, has = kind === 'pot' && S.potsOwned[it.id];
@@ -1250,8 +1253,9 @@
   const V2 = 'src/assets/images/v2/';
 
   // 12 petak: 3 gratis, 3 dibeli (Gold), 6 terkunci (level / area peta tertentu)
-  const PLK = [null, null, null, { k: 'buy', price: 500 }, { k: 'buy', price: 1500 }, { k: 'buy', price: 4000 },
-    { k: 'lv', lv: 30 }, { k: 'lv', lv: 35 }, { k: 'lv', lv: 40 }, { k: 'area', area: 'Jungle' }, { k: 'area', area: 'Desert' }, { k: 'area', area: 'Sakura' }];
+  // Petak: 1 gratis (petak utama), petak 2-6 berbayar, petak 7-12 terbuka setelah melewati biome di peta
+  const PLK = [{ k: 'buy', price: 400 }, { k: 'buy', price: 900 }, null, { k: 'buy', price: 1800 }, { k: 'buy', price: 3500 }, { k: 'buy', price: 6000 },
+    { k: 'area', area: 'Mushroom' }, { k: 'area', area: 'Desert' }, { k: 'area', area: 'Snow' }, { k: 'area', area: 'Sakura' }, { k: 'area', area: 'Dappled Forest' }, { k: 'area', area: 'Mangrove' }];
   const OWN = PL.map((_, i) => !PLK[i] || !!PLK[i].own);
   const plkOk = i => { const c = PLK[i]; return !c || (c.k === 'lv' ? S.lv >= c.lv : c.k === 'area' ? wState[c.area].open : true); };
   const plkLabel = i => { const c = PLK[i]; return c.k === 'buy' ? fmt(c.price) : c.k === 'lv' ? 'Lv.' + c.lv : 'Buka ' + c.area; };
@@ -1320,6 +1324,8 @@
     const cn = CROPS[cropOf(p)].name; $('iname').textContent = pr ? 'Menanam ' + cn : p.planted ? (cropOf(p) === 'apple' ? 'Pohon Apel' : 'Tanaman ' + cn) : 'Petak Kosong';
     $('istxt').textContent = statusOf(p);
     $('itime').textContent = pr ? st.t + ' · ' + p.prep + '/6' : !p.planted ? '--:--:--' : p.dead ? 'Layu' : p.grow >= 100 ? 'Siap Panen!' : hms((100 - p.grow) / pRate(p));
+    const spd = $('ispeed'), canSp = p.planted && !p.dead && !pr && p.grow < 100;
+    spd.hidden = !canSp; if (canSp) { spd.dataset.c = Math.max(1, Math.ceil((100 - p.grow) / pRate(p) / 300)); $('ispeedN').textContent = spd.dataset.c; }
     $('ifclip').style.width = 'calc(' + (pr ? p.prep / 6 * 100 : p.planted ? Math.max(4, Math.min(100, p.grow)) : 0) + ' * 694 * var(--u) / 100)';
     const hb = pr ? st.btn : null;
     $('bSekop').classList.toggle('off', !(pr && [1, 3, 4].includes(p.prep)));
@@ -1414,6 +1420,7 @@
     $('spGrid').innerHTML = SEEDS2.map(it => {
       const nm = it.name.replace('Bibit ', '');
       if (!it.id) return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Segera</span></div>`;
+      if (seedLv(it.key) > S.lv) return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Lv.${seedLv(it.key)}</span></div>`;
       const n = S.seeds[it.key];
       if (PL[pickIdx] === S && it.crop !== 'apple') return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Petak Rumah</span></div>`;
       return `<div class="sd" data-pick="${it.id}"><div class="sdi"><img src="${it.img}" alt="">${seedBdg(n)}</div><b>${nm}</b><span class="sdp ${n > 0 ? 'own' : S.gold >= it.price ? '' : 'poor'}">${n > 0 ? 'Pakai' : '<i class="coin"></i>' + it.price}</span></div>`;
@@ -1438,6 +1445,11 @@
     };
     [$('ihandle'), $('idet')].forEach(el => { el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { y0 = null; }); });
   })();
+  $('ispeed').addEventListener('click', e => {   // percepat tumbuh dengan gem (1 gem per ~5 menit)
+    e.stopPropagation(); const p = PL[sel], c = +$('ispeed').dataset.c; if (!p || !p.planted || p.dead || p.grow >= 100) return;
+    if (S.gem < c) { toast('Gem kurang (' + S.gem + '/' + c + ')'); return; }
+    S.gem -= c; p.grow = 100; if (p === S) checkStage(true); Snd.sfx('grow', 0); floatText('Percepat!', 'xp', ...pc(sel)); toast('Tumbuh instan! -' + c + ' Gem', 'star'); render();
+  });
   $('spGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-pick]'); if (!b) return;
     const it = SEEDS2.find(x => x.id === b.dataset.pick) || SEEDS2[0];
@@ -1648,6 +1660,7 @@
     Object.assign(S, { gold: 120, gem: 0, exp: 0, lv: 1, max: maxFor(1), grow: 0, collected: 0, goal: 20, moist: 50, soil: 60,
       fertEnd: 0, soilCd: 0, tapE: TAP_MAX, tapNext: 0, claimed: false, planted: false, pruned: 0, dead: false, dry: 0, prep: 0,
       nextFert: now() + 45000, cleaned: false, potUse: 'clay', unlInv: false, unlShop: false });
+    S.gem = 10;   // bekal gem untuk mempercepat panen pertama
     S.ferts = { soil: 1, coal: 0, gold: 0, crystal: 0, magic: 0, fast: 0, time: 0 };   // 1 pupuk gratis untuk panen pertama
     S.seeds = { apel: 1, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };
     S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 };
@@ -1704,7 +1717,7 @@
   }, true);
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
-    const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => '<li>' + f.n + '</li>').join('');
+    const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => '<li>' + f.n + '</li>').join('') + SEEDS.filter(s => s.active && seedLv(s.key) > from && seedLv(s.key) <= to).map(s => '<li>' + s.name + ' (buah/sayur baru)</li>').join('');
     popup('<h3>Naik Level! Lv ' + to + '</h3>' + (nw ? '<p>Fitur baru terbuka:</p><ul>' + nw + '</ul>' : '<p>Terus berkebun!</p>'));
     if (from < 4 && to >= 4) S.ferts.soil += 3;
     applyGates(); render();
