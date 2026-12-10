@@ -1150,7 +1150,7 @@
   const setSrc = (img, src) => { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } };
   const statusOf = p => prepping(p) ? PREP[p.prep].h : !p.planted ? 'Tap + untuk menanam' : p.dead ? 'Pohon Layu' : p.grow >= 100 ? 'Siap Dipanen!'
     : raining() ? 'Disiram Hujan' : tier(p.moist) !== 'ok' ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : (now() >= p.nextFert && S.fertStock > 0) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
-  const ROWY = [680, 835, 990, 1145];   // tengah tiap baris petak (u)
+  const ROWY = [688, 866, 1048, 1232];   // tengah tiap baris petak (u)
   const sheetOpen = () => !$('seedpick').hidden || !$('fertpick').hidden;
   function updatePop(showInfo) {   // popover alat melayang tepat di bawah petak terpilih
     const pop = $('tpop');

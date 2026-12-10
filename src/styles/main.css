@@ -1557,3 +1557,7 @@
 /* Home: pohon & papan kondisi dihapus, pemandangan sudah ada di background */
 #plant, #bigw { display:none !important; }
 .screen img.grass { display:none; }
+
+/* Rawat: petak disesuaikan dengan background baru (baris tanah turun) */
+.plot.r1 { top:calc(448*var(--u)); } .plot.r2 { top:calc(626*var(--u)); }
+.plot.r3 { top:calc(808*var(--u)); } .plot.r4 { top:calc(992*var(--u)); }
