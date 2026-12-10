@@ -1658,3 +1658,16 @@
   background:linear-gradient(#ffd77a,#f0a93a); border:calc(5*var(--u)) solid #7a4310; box-shadow:0 calc(6*var(--u)) 0 rgba(70,35,8,.45); z-index:5; }
 #inv[data-view="tools"] #hotMain img { width:calc(46*var(--u)); }
 #inv[data-view="tools"] #hotMain b { font-size:calc(34*var(--u)); }
+
+
+/* Tombol Kembali: tile biru dari set tombol navigasi (Rak Alat & Kulkas); navbar disembunyikan di kulkas */
+.screen:has(#fridge:not([hidden])) .ly-bot { display:none; }
+.bkbtn { position:absolute; left:calc(28*var(--u)); bottom:calc(26*var(--u) + var(--sb, 0px)); width:calc(168*var(--u)); height:calc(137*var(--u)); padding:0; border:0; cursor:pointer; z-index:5;
+  background:url("../assets/images/btn/nav_blue.webp") center/100% 100% no-repeat; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(2*var(--u)); -webkit-tap-highlight-color:transparent; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(8,30,90,.45)); }
+.bkbtn:active { transform:scale(.94); }
+.bkbtn .bk-ar { width:calc(52*var(--u)); height:calc(52*var(--u)); display:block; }
+.bkbtn b { font-size:calc(27*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(6*var(--u)) #0a2a7a; paint-order:stroke fill; }
+#inv #hotMain.bkbtn[hidden] { display:none; }
+#inv[data-view="tools"] #hotMain.bkbtn { top:auto; left:calc(28*var(--u)); bottom:calc(26*var(--u) + var(--sb, 0px)); height:calc(137*var(--u)); padding:0; gap:calc(2*var(--u)); border:0; border-radius:0; box-shadow:none;
+  background:url("../assets/images/btn/nav_blue.webp") center/100% 100% no-repeat; flex-direction:column; justify-content:center; }
+#inv[data-view="tools"] #hotMain.bkbtn b { font-size:calc(27*var(--u)); -webkit-text-stroke:calc(6*var(--u)) #0a2a7a; }
