@@ -175,7 +175,8 @@
 .pf-pg button.nv { background:center/contain no-repeat; border:0; box-shadow:none; border-radius:0; width:calc(110*var(--p)); height:calc(104*var(--p)); }
 .pf-pg button.nv svg { display:none; }
 .pf-pg button.nv:first-child { background-image:url("../../assets/images/pack/nav_left.webp"); } .pf-pg button.nv:last-child { background-image:url("../../assets/images/pack/nav_right.webp"); }
-.pf-row.nav { background:url("../../assets/images/btn/pill_cream.webp") center/100% 100% no-repeat; border:0; border-radius:0; }
+.pf-row.nav { background:transparent; border-radius:calc(18*var(--p)); cursor:pointer; }
+.pf-row.nav:active { background:rgba(255,220,150,.5); }
 
 .pf-pg { position:sticky; bottom:0; z-index:3; }
 .pf-ar { flex:0 0 auto; min-height:calc(96*var(--p)); }
@@ -200,3 +201,14 @@
 
 .pf-act .pf-plq b { font-size:calc(40*var(--p)); inset:0 calc(60*var(--p)) calc(4*var(--p)) calc(170*var(--p)); } .pf-act .pf-plq { width:calc(520*var(--p)); }
 .pf-tc p { margin-top:calc(12*var(--p)); }
+
+/* ---- modal Kelola / Hapus Akun ---- */
+.acc-row { display:flex; justify-content:space-between; gap:12px; padding:calc(10*var(--u)) 0; border-bottom:2px solid rgba(190,140,80,.3); font-size:calc(28*var(--u)); }
+.acc-row b { color:#3a1c08; text-align:right; word-break:break-all; }
+.acc-note { margin:calc(14*var(--u)) 0 calc(6*var(--u)); font-size:calc(26*var(--u)); line-height:1.25; }
+.acc-in { width:100%; box-sizing:border-box; margin:calc(8*var(--u)) 0; padding:calc(14*var(--u)); font:inherit; font-size:calc(32*var(--u)); font-weight:800; text-align:center; letter-spacing:.2em; border:3px solid #a8742f; border-radius:calc(18*var(--u)); background:#fff8e8; color:#3a1c08; }
+.acc-btns { margin-top:calc(16*var(--u)); }
+#accBody .acc-row { display:flex !important; width:100%; box-sizing:border-box; align-items:center; text-align:left; }
+#accBody .acc-row span { text-align:left; flex:none; } #accBody .acc-row b { flex:1; text-align:right; }
+#accBody .acc-note, #delBody .acc-note { text-align:left; }
+.acc-btns { display:flex; gap:calc(14*var(--u)); justify-content:center; } .acc-btns .ubtn { min-width:0; flex:1 1 0; font-size:calc(28*var(--u)); padding-left:calc(14*var(--u)); padding-right:calc(14*var(--u)); }
