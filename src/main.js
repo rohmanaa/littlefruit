@@ -1633,7 +1633,6 @@
   // ================= PROGRES: simpan lokal, mulai baru, kunci fitur per level =================
   const SKEY = 'lf_save';
   const GATE = {
-    daily:  { lv: 2,  n: 'Hadiah Harian', d: 'Klaim hadiah setiap hari.' },
     quest:  { lv: 3,  n: 'Misi & Pencapaian', d: 'Selesaikan misi untuk hadiah.' },
     inv:    { lv: 4,  n: 'Inventori', d: 'Lihat semua barang dan bibitmu.' },
     pupuk:  { lv: 4,  n: 'Pupuk', d: 'Percepat pertumbuhan tanamanmu.' },
