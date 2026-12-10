@@ -1650,3 +1650,11 @@
   clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); background:#fff; filter:drop-shadow(0 0 calc(6*var(--u)) rgba(255,246,170,.95)); animation:spTwinkle 2.6s ease-in-out infinite; }
 #inv .ihot .s1 { left:28%; top:16%; } #inv .ihot .s2 { left:62%; top:46%; animation-delay:.9s; width:calc(30*var(--u)); height:calc(30*var(--u)); } #inv .ihot .s3 { left:36%; top:74%; animation-delay:1.7s; width:calc(24*var(--u)); height:calc(24*var(--u)); }
 @keyframes spTwinkle { 0%, 100% { opacity:0; transform:scale(.3) rotate(0); } 45% { opacity:1; transform:scale(1) rotate(45deg); } 70% { opacity:0; transform:scale(.5) rotate(90deg); } }
+
+
+/* Rak Alat: tanpa navbar, tombol kembali di kiri bawah */
+.screen:has(#inv[data-view="tools"]:not([hidden])) .ly-bot { display:none; }
+#inv[data-view="tools"] #hotMain { top:auto; bottom:calc(26*var(--u) + var(--sb, 0px)); left:calc(28*var(--u)); height:calc(84*var(--u)); padding:0 calc(30*var(--u)) 0 calc(14*var(--u)); gap:calc(10*var(--u)); border-radius:calc(42*var(--u));
+  background:linear-gradient(#ffd77a,#f0a93a); border:calc(5*var(--u)) solid #7a4310; box-shadow:0 calc(6*var(--u)) 0 rgba(70,35,8,.45); z-index:5; }
+#inv[data-view="tools"] #hotMain img { width:calc(46*var(--u)); }
+#inv[data-view="tools"] #hotMain b { font-size:calc(34*var(--u)); }

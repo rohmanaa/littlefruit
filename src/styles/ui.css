@@ -41,7 +41,7 @@
 #inv { will-change:transform; }
 #inv.fz { transform:translate(var(--tx,0px), var(--ty,0px)) scale(var(--s,1)); transform-origin:0 0 !important; }
 #inv.fz.anim { transition:transform .5s cubic-bezier(.55,0,.75,.5); }
-#fridge { inset:0; z-index:60; background:#b5551a; overflow:hidden; animation:fridgeIn .35s ease-out; }
+#fridge { inset:0; z-index:2; background:#b5551a; overflow:hidden; animation:none; }   /* di bawah HUD (uang & profil) dan navbar; tanpa animasi buka */
 @keyframes fridgeIn { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:none; } }
 #fridge .fimg { position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%); aspect-ratio:1438/2576; container-type:size; }
 #fridge .fbg { position:absolute; inset:0; width:100%; height:100%; display:block; }
@@ -52,7 +52,7 @@
 #fridge .fit b { position:absolute; left:50%; bottom:-1.2cqw; transform:translateX(-50%); padding:.3cqw 2cqw .5cqw; border-radius:99cqw; background:#fff3d6; border:.5cqw solid #d9a45c; color:#7a3d12; font-size:3.1cqw; line-height:1.1; white-space:nowrap; box-shadow:0 .5cqw 0 rgba(90,50,10,.35); }
 #fridge.man .fit::after { content:"Ambil"; position:absolute; top:-1cqw; left:50%; transform:translateX(-50%); padding:.2cqw 1.6cqw; border-radius:99cqw; background:#2fa21e; border:.4cqw solid #fff; color:#fff; font-size:2.4cqw; }
 #fridge .fempty { position:absolute; left:14%; right:14%; top:34%; text-align:center; font-size:3.6cqw; line-height:1.3; color:#fff; -webkit-text-stroke:1cqw #1d4f8f; paint-order:stroke fill; }
-#fridge .ftop { position:absolute; left:3cqw; right:3cqw; top:max(3cqw, env(safe-area-inset-top)); display:flex; align-items:center; gap:2.4cqw; }
+#fridge .ftop { position:absolute; left:3cqw; right:3cqw; top:calc(150*var(--u) + var(--st, 0px)); display:flex; align-items:center; gap:2.4cqw; }
 #fridge .fman { flex:none; width:25cqw; height:10.4cqw; display:grid; place-items:center; background:url("../assets/images/btn/pill_o.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .6cqw 0 rgba(90,50,10,.4)); }
 #fridge.man .fman { background-image:url("../assets/images/btn/pill_g.webp"); }
 #fridge .fman b, #fridge .fcap small { color:#fff; font-size:4cqw; line-height:1; -webkit-text-stroke:1cqw #8a4a00; paint-order:stroke fill; padding-bottom:.6cqw; }

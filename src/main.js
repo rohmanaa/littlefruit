@@ -582,7 +582,6 @@
   }
   function closeFridge() { $('fridge').hidden = true; fridgeMan = false; }
   $('hotFridge').addEventListener('click', openFridge);
-  $('fClose').addEventListener('click', closeFridge);
   $('fManage').addEventListener('click', () => { fridgeMan = !fridgeMan; renderFridge(); });
   $('fShelves').addEventListener('click', e => { const b = e.target.closest('.fit'); if (!b) return; if (fridgeMan) fridgeTake(b.dataset.f); else toast(DEX.find(f => f.id === b.dataset.f).name + ' tersimpan awet di Kulkas'); });
   $('fPanel').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) fridgeStore(b.dataset.s); });
