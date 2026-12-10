@@ -1544,10 +1544,11 @@
 
 /* ===== Rawat: petak terkunci ===== */
 .plot .plk { display:none; }
-.plot.locked .plk { display:flex; position:absolute; left:calc(14*var(--u)); right:calc(14*var(--u)); top:var(--gt); height:var(--gh); flex-direction:column; align-items:center; justify-content:center; gap:calc(6*var(--u)); border-radius:calc(36*var(--u)); background:rgba(35,20,8,.58); box-shadow:inset 0 0 0 calc(4*var(--u)) rgba(255,220,140,.4); z-index:3; pointer-events:none; }
-.plot.locked .plk img { width:calc(72*var(--u)); }
-.plot.locked .plk b { font-size:calc(27*var(--u)); color:#fff; -webkit-text-stroke:calc(5*var(--u)) #4a2408; paint-order:stroke fill; white-space:nowrap; }
-.plot.locked.ready .plk { box-shadow:inset 0 0 0 calc(5*var(--u)) #ffe45a; animation:ping 1.6s infinite; }
+.plot.locked .plk { display:flex; position:absolute; left:calc(-6*var(--u)); right:calc(-6*var(--u)); top:calc(var(--gt) - 26*var(--u)); height:calc(var(--gh) + 40*var(--u)); flex-direction:column; align-items:center; justify-content:center; gap:calc(2*var(--u)); background:url("../assets/images/rawat/bush.webp") center bottom / 100% 100% no-repeat; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(30,50,10,.35)); z-index:3; pointer-events:none; }
+.plot.locked .plk img { width:calc(64*var(--u)); margin-top:calc(14*var(--u)); filter:drop-shadow(0 calc(3*var(--u)) 0 rgba(0,0,0,.45)); }
+.plot.locked .plk b { font-size:calc(27*var(--u)); color:#fff; -webkit-text-stroke:calc(6*var(--u)) #2f4a12; paint-order:stroke fill; white-space:nowrap; padding:0 calc(14*var(--u)) calc(2*var(--u)); border-radius:999px; background:rgba(40,60,16,.55); }
+.plot.locked.ready .plk { animation:plkReady 1.4s ease-in-out infinite; }
+@keyframes plkReady { 0%,100% { filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(30,50,10,.35)) drop-shadow(0 0 calc(4*var(--u)) rgba(255,228,90,.0)); } 50% { filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(30,50,10,.35)) drop-shadow(0 0 calc(16*var(--u)) rgba(255,228,90,.95)); } }
 .plot.locked .pplus, .plot.locked .pbar, .plot.locked .ptime, .plot.locked .pimg, .plot.locked .bub, .plot.locked .pdirt, .plot.locked .pseed, .plot.locked .glow { display:none !important; }
 .plk-ic { text-align:center; } .plk-ic img { width:calc(110*var(--u)); }
 
