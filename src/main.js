@@ -581,6 +581,11 @@
     fridgeMan = false; $('fridge').hidden = false; renderFridge();
   }
   function closeFridge() { $('fridge').hidden = true; fridgeMan = false; }
+  // ---- Dapur: tap rumah di Home -> layar dapur penuh tanpa HUD, hanya tombol Kembali ----
+  const openKitchen = () => { $('kitchen').hidden = false; Snd.sfx && Snd.sfx('buy', 120); };
+  const closeKitchen = () => { $('kitchen').hidden = true; };
+  $('hotHouse').addEventListener('click', openKitchen);
+  $('kBack').addEventListener('click', closeKitchen);
   $('hotFridge').addEventListener('click', openFridge);
   $('fBack').addEventListener('click', closeFridge);
   $('fManage').addEventListener('click', () => { fridgeMan = !fridgeMan; renderFridge(); });
@@ -1037,7 +1042,7 @@
   function showTab(name, fromRoute) {
     Prof.close(true);
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
-    $('koleksi').hidden = true; $('quest').hidden = true; closeInv(); closeDaily();
+    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; closeInv(); closeDaily();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');

@@ -1677,3 +1677,12 @@
 #dcScare { left:calc(548*var(--u)); top:calc(1392*var(--u)); width:calc(104*var(--u)); }
 .dcspk[data-for="dcWell"] { left:calc(300*var(--u)); top:calc(1408*var(--u)); width:calc(190*var(--u)); height:calc(198*var(--u)); }
 .dcspk[data-for="dcScare"] { left:calc(548*var(--u)); top:calc(1392*var(--u)); width:calc(104*var(--u)); height:calc(160*var(--u)); }
+
+/* ================= Dapur (tap rumah di Home): layar penuh tanpa HUD, hanya tombol Kembali ================= */
+#kitchen { inset:0; z-index:60; background:#3a1d08; overflow:hidden; }
+#kitchen[hidden] { display:none; }
+#kitchen .kbg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 50%; }
+#kitchen .bkbtn { z-index:2; }
+/* area tap rumah di Home */
+#hotHouse { left:calc(444*var(--u)); top:calc(435*var(--u)); width:calc(453*var(--u)); height:calc(530*var(--u)); z-index:4; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.screen.rawat #hotHouse, .screen.peta #hotHouse, .screen:has(#shop:not([hidden]), #inv:not([hidden])) #hotHouse { display:none; }
