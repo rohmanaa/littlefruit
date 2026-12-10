@@ -961,7 +961,7 @@
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');
-    Snd.bgm({ Home: 'garden', Rawat: 'relax', Peta: 'acoustic', Shop: 'acoustic' }[name] || 'garden'); Snd.ambient(name === 'Home' || name === 'Rawat'); Wx.close();
+    Snd.bgm('garden'); Snd.ambient(name === 'Home' || name === 'Rawat'); Wx.close();
     if (name === 'Shop') { openShop(); return; }
     closeShop();
     if (name === 'Inventori') { openInv(); return; }
