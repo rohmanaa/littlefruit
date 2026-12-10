@@ -55,7 +55,7 @@
   const yieldOf = () => 8 + toolFx('yield');
   const potFx = k => (POT.fx && POT.fx[k]) || 0;   // efek pot yang dipakai (lihat POTS)
   const tapMax = () => TAP_MAX + potFx('tap');
-  const earnOf = n => Math.round(n * 35 * (1 + toolFx('earn') + potFx('earn')));
+  const earnOf = (n, per) => Math.round(n * (per || 35) * (1 + toolFx('earn') + potFx('earn')));
   const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
   const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
   const drainMult = () => Math.max(.2, 1 - toolFx('drain')) * Wx.drain();
@@ -243,13 +243,17 @@
     { id: 'fPack',    type: 'soil',    name: 'Paket Pupuk',   img: 'src/assets/images/v2/ft_pack.webp',    gem: 10,    give: 1, mult: 1.8, ms: 60000,  perk: '5 Pupuk Tanah sekaligus, hemat' }
   ];
   const PK = 'src/assets/images/pack/';
-  S.seeds = { apel: 3 };   // stok bibit (angka contoh)
+  S.seeds = { apel: 3, stroberi: 2, semangka: 1, wortel: 3, tomat: 2, jagung: 2 };   // stok bibit (angka contoh)
   const SEEDS = [
     { id: 'sApel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.webp', price: 50, perk: 'Panen 8 apel', active: true },
+    { id: 'sStroberi',  key: 'stroberi',  name: 'Bibit Stroberi',  img: PK + 'bag_strawberry.webp', price: 80,  perk: 'Panen 10 stroberi', active: true },
+    { id: 'sSemangka',  key: 'semangka',  name: 'Bibit Semangka',  img: PK + 'bag_watermelon.webp', price: 150, perk: 'Panen 4 semangka',  active: true },
+    { id: 'sWortel',    key: 'wortel',    name: 'Bibit Wortel',    img: PK + 'bag_carrot.webp',     price: 40,  perk: 'Panen 10 wortel',   active: true },
+    { id: 'sTomat',     key: 'tomat',     name: 'Bibit Tomat',     img: PK + 'bag_tomato.webp',     price: 60,  perk: 'Panen 8 tomat',     active: true },
+    { id: 'sJagung',    key: 'jagung',    name: 'Bibit Jagung',    img: PK + 'bag_corn.webp',       price: 90,  perk: 'Panen 6 jagung',    active: true },
     { name: 'Bibit Pisang',     img: PK + 'bag_banana.webp' },
     { name: 'Bibit Anggur',     img: PK + 'bag_grape.webp' },
     { name: 'Bibit Jeruk',      img: PK + 'ic_soil_bag.webp' },
-    { name: 'Bibit Stroberi',   img: PK + 'bag_strawberry.webp' },
     { name: 'Bibit Mangga',     img: PK + 'ic_soil_bag.webp' }
   ];
   const aktifChip = `<span class="tagon"><img src="src/assets/images/v2/kd_sprout.webp" alt=""><b>Aktif</b></span>`;
@@ -665,6 +669,9 @@
   const RAR = { common: { n: 'Common', ic: 'ic_clover' }, uncommon: { n: 'Uncommon', ic: 'ic_crystal' }, rare: { n: 'Rare', ic: 'ic_gem' }, epic: { n: 'Epic', ic: 'ic_crown' } };
   const DEX = [
     { id: 'apple',       name: 'Apel',        tree: 'Apel',        rar: 'common',   grow: 83,  sell: 35,  desc: 'Buah favorit yang manis dan menyegarkan.' },
+    { id: 'carrot',      name: 'Wortel',      tree: 'Wortel',      rar: 'common',   grow: 60,  sell: 25,  desc: 'Renyah, oranye, dan kaya vitamin A.' },
+    { id: 'tomato',      name: 'Tomat',       tree: 'Tomat',       rar: 'common',   grow: 75,  sell: 35,  desc: 'Merah ranum, segar dimakan atau dimasak.' },
+    { id: 'corn',        name: 'Jagung',      tree: 'Jagung',      rar: 'uncommon', grow: 95,  sell: 50,  desc: 'Biji kuning manis dalam kelobot hijau.' },
     { id: 'banana',      name: 'Pisang',      tree: 'Pisang',      rar: 'common',   grow: 90,  sell: 30,  desc: 'Manis, lembut, dan penuh energi.' },
     { id: 'orange',      name: 'Jeruk',       tree: 'Jeruk',       rar: 'common',   grow: 100, sell: 40,  desc: 'Segar dengan vitamin C yang melimpah.' },
     { id: 'lemon',       name: 'Lemon',       tree: 'Lemon',       rar: 'common',   grow: 105, sell: 45,  desc: 'Asam menyegarkan, cocok untuk minuman.' },
@@ -1217,11 +1224,27 @@
   const AS = 'src/assets/images/apple_stages/';   // sprite baru: '@nama' = folder apple_stages
   const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
                fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
-  const spSrc = n => n[0] === '@' ? AS + n.slice(1) + '.webp' : V2 + n + '.webp';
+  // Tanaman biome Grassland (aset: src/assets/images/crops/). Biome lain belum dibuka.
+  const CP = 'src/assets/images/crops/', CK = 0.27;
+  const CROPS = {
+    apple:      { name: 'Apel',     seed: 'apel',     yield: 8,  spd: 1 },
+    strawberry: { name: 'Stroberi', seed: 'stroberi', yield: 10, spd: .8, w: [339, 453, 537, 624, 721] },
+    watermelon: { name: 'Semangka', seed: 'semangka', yield: 4,  spd: .6, w: [253, 376, 466, 574, 648] },
+    carrot:     { name: 'Wortel',   seed: 'wortel',   yield: 10, spd: 1.3, w: [244, 321, 432, 449, 522] },
+    tomato:     { name: 'Tomat',    seed: 'tomat',    yield: 8,  spd: 1.1, w: [260, 298, 398, 460, 548] },
+    corn:       { name: 'Jagung',   seed: 'jagung',   yield: 6,  spd: .9, w: [238, 305, 341, 397, 535] }
+  };
+  const cropOf = p => CROPS[p.crop] ? p.crop : 'apple';
+  const SI = { sprout: 0, bush: 1, flower: 2, fruit: 3, ready: 4 };
+  const spFor = (p, s) => {   // [file, lebar] sprite untuk tahap s
+    const k = cropOf(p); if (k === 'apple' || !(s in SI)) return SP[s];
+    return ['@@' + k + '_' + (SI[s] + 1), Math.round(CROPS[k].w[SI[s]] * CK)];
+  };
+  const spSrc = n => n.startsWith('@@') ? CP + n.slice(2) + '.webp' : n[0] === '@' ? AS + n.slice(1) + '.webp' : V2 + n + '.webp';
   
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
-  const pRate = p => AUTO * Wx.grow() * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
+  const pRate = p => AUTO * CROPS[cropOf(p)].spd * Wx.grow() * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
   const hms = s => { s = Math.max(0, Math.ceil(s)); const f = n => String(n).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s % 3600 / 60)) + ':' + f(s % 60); };
   const V2 = 'src/assets/images/v2/';
 
@@ -1269,7 +1292,7 @@
     $('dMoist').style.width = m + '%'; $('dMoistT').textContent = m + '%';
     $('dGrow').style.width = g + '%'; $('dGrowT').textContent = p.planted ? g + '%' : 'Menanam';
     $('dFert').textContent = now() < p.fertEnd ? 'Aktif ' + mmss(p.fertEnd - now()) : 'Tidak aktif';
-    $('dPrune').textContent = p.pruned ? 'Sudah (+' + pruneBonus() * p.pruned + ' apel)' : 'Belum dipangkas';
+    $('dPrune').textContent = p.pruned ? 'Sudah (+' + pruneBonus() * p.pruned + ' ' + CROPS[cropOf(p)].name.toLowerCase() + ')' : 'Belum dipangkas';
   }
   function renderPlots() {
     if (!screenEl.classList.contains('rawat')) return;
@@ -1279,7 +1302,7 @@
       el.classList.toggle('locked', !OWN[i]); if (!OWN[i]) { el.querySelector('.plk b').textContent = plkLabel(i); el.classList.toggle('ready', PLK[i].k !== 'buy' && plkOk(i)); }
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted); el.classList.toggle('prepping', prepping(p)); el.dataset.prep = prepping(p) ? p.prep : 0;
       el.classList.remove('inpot');   // bibit & tunas langsung di tanah, tanpa pot
-      if (s) { setSrc(img, spSrc(SP[s][0])); img.style.width = 'calc(' + SP[s][1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
+      if (s) { const sf = spFor(p, s); setSrc(img, spSrc(sf[0])); img.style.width = 'calc(' + sf[1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
       let b = null;
       if (prepping(p)) b = PREP[p.prep].b;
       else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : tier(p.moist) !== 'ok' && !raining() ? 'water' : (p.grow < 90 && now() >= p.nextFert && now() >= p.fertEnd && S.fertStock > 0) ? 'bag' : null;
@@ -1293,7 +1316,7 @@
     $('ipanel').classList.toggle('shown', showInfo); if (!showInfo) $('ipanel').classList.remove('exp');
     updatePop(showInfo); if (showInfo) renderDetail(p);
     const on = p.planted && !p.dead, pr = prepping(p), st = pr ? PREP[p.prep] : null;
-    $('iname').textContent = pr ? 'Menanam Apel' : p.planted ? 'Pohon Apel' : 'Petak Kosong';
+    const cn = CROPS[cropOf(p)].name; $('iname').textContent = pr ? 'Menanam ' + cn : p.planted ? (cropOf(p) === 'apple' ? 'Pohon Apel' : 'Tanaman ' + cn) : 'Petak Kosong';
     $('istxt').textContent = statusOf(p);
     $('itime').textContent = pr ? st.t + ' · ' + p.prep + '/6' : !p.planted ? '--:--:--' : p.dead ? 'Layu' : p.grow >= 100 ? 'Siap Panen!' : hms((100 - p.grow) / pRate(p));
     $('ifclip').style.width = 'calc(' + (pr ? p.prep / 6 * 100 : p.planted ? Math.max(4, Math.min(100, p.grow)) : 0) + ' * 694 * var(--u) / 100)';
@@ -1314,8 +1337,9 @@
     const p = PL[i];
     if (p === S) harvest(x, y);
     else {
-      const n = yieldOf() + p.pruned * pruneBonus(), earn = earnOf(n);
-      S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); qadd('harvest', n); S.collected = Math.min(S.goal, S.collected + n);
+      const ck = cropOf(p), cd = DEX.find(f => f.id === ck);
+      const n = yieldOf() - 8 + CROPS[ck].yield + p.pruned * pruneBonus(), earn = earnOf(n, cd.sell);
+      S.gold += earn; S.exp += xpOf(n); S.dex[ck] = 1; addFruit(ck, n); qadd('harvest', n); if (ck === 'apple') S.collected = Math.min(S.goal, S.collected + n);
       floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0; Snd.sfx('harvest', 200);
       bump($('curGold'));
     }
@@ -1376,15 +1400,21 @@
   }
 
   // ---- pilih bibit ----
-  const SEEDS2 = [{ id: 'apel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.webp', price: 50, perk: 'Panen 8 apel' },
-    { name: 'Bibit Pisang', img: PK + 'bag_banana.webp' }, { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Stroberi', img: PK + 'bag_strawberry.webp' },
-    { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.webp' }, { name: 'Bibit Semangka', img: PK + 'ic_soil_bag.webp' }];
+  const SEEDS2 = [
+    { id: 'apple',      crop: 'apple',      key: 'apel',     name: 'Bibit Apel',     img: PK + 'bag_apple.webp',      price: 50 },
+    { id: 'strawberry', crop: 'strawberry', key: 'stroberi', name: 'Bibit Stroberi', img: PK + 'bag_strawberry.webp', price: 80 },
+    { id: 'watermelon', crop: 'watermelon', key: 'semangka', name: 'Bibit Semangka', img: PK + 'bag_watermelon.webp', price: 150 },
+    { id: 'carrot',     crop: 'carrot',     key: 'wortel',   name: 'Bibit Wortel',   img: PK + 'bag_carrot.webp',     price: 40 },
+    { id: 'tomato',     crop: 'tomato',     key: 'tomat',    name: 'Bibit Tomat',    img: PK + 'bag_tomato.webp',     price: 60 },
+    { id: 'corn',       crop: 'corn',       key: 'jagung',   name: 'Bibit Jagung',   img: PK + 'bag_corn.webp',       price: 90 },
+    { name: 'Bibit Pisang', img: PK + 'bag_banana.webp' }, { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.webp' }];
   let pickIdx = -1;
   function renderPick() {
     $('spGrid').innerHTML = SEEDS2.map(it => {
       const nm = it.name.replace('Bibit ', '');
       if (!it.id) return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Segera</span></div>`;
       const n = S.seeds[it.key];
+      if (PL[pickIdx] === S && it.crop !== 'apple') return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Petak Rumah</span></div>`;
       return `<div class="sd" data-pick="${it.id}"><div class="sdi"><img src="${it.img}" alt="">${seedBdg(n)}</div><b>${nm}</b><span class="sdp ${n > 0 ? 'own' : S.gold >= it.price ? '' : 'poor'}">${n > 0 ? 'Pakai' : '<i class="coin"></i>' + it.price}</span></div>`;
     }).join('');
   }
@@ -1409,10 +1439,10 @@
   })();
   $('spGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-pick]'); if (!b) return;
-    const it = SEEDS2[0];
+    const it = SEEDS2.find(x => x.id === b.dataset.pick) || SEEDS2[0];
     if (S.seeds[it.key] > 0) S.seeds[it.key]--;
     else { if (S.gold < it.price) { toast('Gold kurang'); return; } S.gold -= it.price; Snd.sfx('buy', 200); bump($('curGold')); }
-    Object.assign(PL[pickIdx], { prep: 3, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
+    Object.assign(PL[pickIdx], { crop: it.crop, prep: 3, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
     $('seedpick').hidden = true; sel = pickIdx; Snd.sfx('grow', 300); floatText('Bibit masuk', 'xp', ...pc(pickIdx)); render();
   });
 
