@@ -1636,3 +1636,17 @@
 #inv[data-view="tools"] .inav { top:11.2%; }
 #inv[data-view="tools"] #invPrev { left:calc(150*var(--u)); } #inv[data-view="tools"] #invNext { left:calc(741*var(--u)); }
 #inv[data-view="tools"] #invDots { top:15.8%; }
+
+
+/* ===== Inventori: kilau kaca + percikan di kulkas & rak alat (penanda bisa diketuk) ===== */
+#inv .ihot { overflow:hidden; border-radius:calc(26*var(--u)); }
+#inv .ihot .glare { position:absolute; top:-10%; bottom:-10%; left:-60%; width:38%; pointer-events:none; mix-blend-mode:screen;
+  background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(210,235,255,.75) 50%, rgba(255,255,255,0) 100%); transform:skewX(-18deg); animation:glareSweep 4.2s ease-in-out infinite; }
+#inv #hotCab .glare { animation-delay:1.6s; }
+@keyframes glareSweep { 0%, 55% { left:-60%; opacity:0; } 60% { opacity:1; } 100% { left:130%; opacity:0; } }
+#inv .ihot .sp { position:absolute; width:calc(40*var(--u)); height:calc(40*var(--u)); pointer-events:none; opacity:0;
+  background:radial-gradient(circle, #fff 0 14%, rgba(255,255,255,0) 15%), conic-gradient(from 45deg, transparent 0 20%, #fff 20% 30%, transparent 30% 45%, #fff 45% 55%, transparent 55% 70%, #fff 70% 80%, transparent 80%);
+  -webkit-mask:radial-gradient(circle, #000 0 18%, transparent 19%), linear-gradient(#000,#000); mask:none;
+  clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); background:#fff; filter:drop-shadow(0 0 calc(6*var(--u)) rgba(255,246,170,.95)); animation:spTwinkle 2.6s ease-in-out infinite; }
+#inv .ihot .s1 { left:28%; top:16%; } #inv .ihot .s2 { left:62%; top:46%; animation-delay:.9s; width:calc(30*var(--u)); height:calc(30*var(--u)); } #inv .ihot .s3 { left:36%; top:74%; animation-delay:1.7s; width:calc(24*var(--u)); height:calc(24*var(--u)); }
+@keyframes spTwinkle { 0%, 100% { opacity:0; transform:scale(.3) rotate(0); } 45% { opacity:1; transform:scale(1) rotate(45deg); } 70% { opacity:0; transform:scale(.5) rotate(90deg); } }
