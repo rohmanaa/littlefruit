@@ -425,9 +425,9 @@
   let invPage = 0; const INV_PER = 12;
   const EMPTY_TX = { kulkas: 'Kulkas masih kosong.<br>Pindahkan buah dari Tas agar awet.', tas: 'Tas kosong.<br>Panen apel untuk mengisinya.', alat: 'Belum punya alat.<br>Beli di Shop &gt; Alat.', pot: 'Belum punya pot.<br>Beli di Shop.' };
   const IVIEW_F = () => ({   // tiap objek di ruangan punya halaman & fungsi sendiri
-    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', V2 + 'ft_soil.webp'], ['paket', 'Paket', V2 + 'tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
+    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', V2 + 'ft_soil.webp'], ['pot', 'Pot', 'src/assets/images/pot_clay.webp'], ['paket', 'Paket', V2 + 'tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
     fridge: { title: 'Kulkas', first: 'kulkas', tabs: [['kulkas', 'Kulkas', FR + 'apple.webp'], ['tas', 'Tas', SH + 'ic_item.webp']] },
-    tools: { title: 'Rak Alat', first: 'alat', tabs: [['alat', 'Alat', V2 + 'rw_i_shovel.webp'], ['pot', 'Pot', 'src/assets/images/pot_clay.webp']] }
+    tools: { title: 'Rak Alat', first: 'alat', tabs: [['alat', 'Alat', V2 + 'rw_i_shovel.webp']] }
   });
   function setInvView(v) {
     const IV_ = IVIEW_F()[v]; invView = v; invTab = IV_.first; invPage = 0; $('inv').dataset.view = v; $('invTtl').textContent = IV_.title; $('hotMain').hidden = v === 'main';
