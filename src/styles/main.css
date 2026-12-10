@@ -1619,3 +1619,20 @@
 #inv #hotMain { top:24.8%; }
 #inv #invInfo { top:25.9%; }
 #inv #labFridge { top:59.3%; } #inv #labCab { top:59.9%; }
+
+
+/* ===== Rak Alat: layar rak sendiri (gambar rak kosong), alat duduk di 6 kotak, 6 per halaman ===== */
+#inv .irak { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+#inv[data-view="tools"] .irak { display:block; }
+#inv[data-view="tools"] .irbg, #inv[data-view="tools"] #invTabs, #inv[data-view="tools"] #hotFridge, #inv[data-view="tools"] #hotCab, #inv[data-view="tools"] .ilab { display:none; }
+#inv[data-view="tools"] .itl { top:12.6%; left:50%; }
+#inv[data-view="tools"] #hotMain { top:7.6%; left:calc(30*var(--u)); }
+#inv[data-view="tools"] #invInfo { top:8.4%; right:calc(36*var(--u)); }
+#inv[data-view="tools"] #invGrid { left:0; top:0; width:100%; height:100%; display:block; pointer-events:none; }
+#inv[data-view="tools"] .icard.rs { position:absolute; display:flex; align-items:flex-end; justify-content:center; box-sizing:border-box; pointer-events:auto; }
+#inv[data-view="tools"] .icard.rs .iim { left:50%; bottom:5.5%; max-width:72%; max-height:84%; min-height:0; }
+#inv[data-view="tools"] .icard.rs .rn { position:absolute; left:2%; right:2%; bottom:-3.2%; text-align:center; font-size:calc(21*var(--u)); font-weight:800; line-height:1.05; color:#fff; -webkit-text-stroke:calc(5*var(--u)) #4a2408; paint-order:stroke fill; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+#inv[data-view="tools"] .iempty { position:absolute; left:14%; right:14%; top:38%; grid-column:auto; pointer-events:none; }
+#inv[data-view="tools"] .inav { top:11.2%; }
+#inv[data-view="tools"] #invPrev { left:calc(150*var(--u)); } #inv[data-view="tools"] #invNext { left:calc(741*var(--u)); }
+#inv[data-view="tools"] #invDots { top:15.8%; }
