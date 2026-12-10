@@ -1604,3 +1604,18 @@
 #inv .icard .tagon { position:absolute; top:calc(-10*var(--u)); left:calc(-4*var(--u)); transform:none; width:calc(72*var(--u)); height:calc(30*var(--u)); padding:0; border:0; border-radius:0; background:url("../assets/images/inv/pill_g.webp") center/100% 100% no-repeat; display:grid; place-items:center; z-index:2; }
 #inv .icard .tagon img { display:none; }
 #inv .icard .tagon b { font-size:calc(19*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(4*var(--u)) #1f6b0e; paint-order:stroke fill; }
+
+/* ===== Inventori: posisi vertikal dalam % tinggi ruangan (gambar background di-stretch penuh, jadi
+   nilai 'u' dari atas membuat item melayang di layar yang lebih tinggi). Baris item = papan rak di gambar. ===== */
+#inv .itl { top:14.41%; }
+#inv #invTabs { top:18.86%; }
+#inv #invGrid { top:29.1%; height:32%; grid-template-rows:repeat(3, 1fr); grid-auto-rows:1fr; }
+#inv .icard .iim { bottom:calc(-5*var(--u)); }
+#inv .icard .seed-bdg { bottom:calc(-5*var(--u)); }
+#inv .inav { top:43.2%; }
+#inv #invDots { top:62.2%; }
+#inv #hotFridge { top:43.9%; height:29.7%; }
+#inv #hotCab { top:39.1%; height:34.4%; }
+#inv #hotMain { top:24.8%; }
+#inv #invInfo { top:25.9%; }
+#inv #labFridge { top:59.3%; } #inv #labCab { top:59.9%; }
