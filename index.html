@@ -122,8 +122,12 @@ html:not(.ready) body{overflow:hidden}
   </section>
   <section class="a" id="inv" hidden aria-label="Inventori">
     <img class="irbg" src="src/assets/images/inv/room.webp" alt="">
-    <b class="itl">Inventori</b>
-    <div class="shop-tabs" id="invTabs"><button data-it="item" class="on"><img src="src/assets/images/v2/ft_soil.webp" alt=""><span>Item</span></button><button data-it="alat"><img src="src/assets/images/v2/rw_i_shovel.webp" alt=""><span>Alat</span></button><button data-it="paket"><img src="src/assets/images/v2/tg_gift.webp" alt=""><span>Paket</span></button><button data-it="buah"><img src="src/assets/images/fruits/apple.webp" alt=""><span>Buah</span></button><button data-it="spesial"><img src="src/assets/images/shop/ic_spesial.webp" alt=""><span>Spesial</span></button></div>
+    <b class="itl" id="invTtl">Inventori</b>
+    <div class="shop-tabs" id="invTabs"></div>
+    <button class="ihot" id="hotFridge" aria-label="Kulkas"></button><b class="ilab" id="labFridge">Kulkas</b>
+    <button class="ihot" id="hotCab" aria-label="Rak Alat"></button><b class="ilab" id="labCab">Rak Alat</b>
+    <button class="ihot" id="hotMain" aria-label="Kembali ke Inventori" hidden><img src="src/assets/images/inv/arr_l.webp" alt=""><b>Inventori</b></button>
+    <b id="invInfo"></b>
     <div id="invGrid"></div>
     <button class="inav" id="invPrev" aria-label="Sebelumnya" hidden><img class="on" src="src/assets/images/inv/arr_l.webp" alt=""><img class="off" src="src/assets/images/inv/arr_l_off.webp" alt=""></button>
     <button class="inav" id="invNext" aria-label="Berikutnya" hidden><img class="on" src="src/assets/images/inv/arr_r.webp" alt=""><img class="off" src="src/assets/images/inv/arr_r_off.webp" alt=""></button>
@@ -174,7 +178,7 @@ html:not(.ready) body{overflow:hidden}
     <div class="irow"><div class="islot"><img src="src/assets/images/inv/slot_sq.webp" alt=""><img class="ii" id="idImg" alt=""></div><div class="itx"><h4 id="idName"></h4><p id="idDesc"></p><span class="icnt" id="idOwn"></span></div></div>
     <div class="ibub" id="idBub"><img src="src/assets/images/inv/bubble.webp" alt=""><img class="bi" src="src/assets/images/inv/ic_info.webp" alt=""><span id="idBubTx"></span></div>
     <div class="iqty" id="idQty"><button id="iqMinus" aria-label="Kurangi"><img src="src/assets/images/inv/q_minus.webp" alt=""></button><div class="iqn"><img src="src/assets/images/inv/q_num.webp" alt=""><b id="iqNum">1</b></div><button id="iqPlus" aria-label="Tambah"><img src="src/assets/images/inv/q_plus.webp" alt=""></button><button id="iqMax" aria-label="Maksimal"><img src="src/assets/images/inv/q_max.webp" alt=""><b>Maks</b></button></div>
-    <button class="ubtn" id="idUse"><span id="idUseTx">Gunakan</span></button>
+    <div class="ubtns"><button class="ubtn b" id="idUse2" hidden><span>Jual</span></button><button class="ubtn" id="idUse"><span id="idUseTx">Gunakan</span></button></div>
   </div>
   <div data-modal="invConfirm" data-title="Konfirmasi" data-close-id="icX">
     <p class="icq" id="icText"></p>

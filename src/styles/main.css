@@ -1584,3 +1584,22 @@
 #inv #invDots i { width:calc(24*var(--u)); height:calc(24*var(--u)); border-radius:50%; background:#fff3d6; border:calc(3*var(--u)) solid #8a4a1c; }
 #inv #invDots i.on { background:#ffc21a; }
 .screen:has(#inv:not([hidden])) { background:#7a4a24; }
+
+/* Inventori: objek interaktif di ruangan (kulkas, lemari alat, rak tengah) */
+#inv .ihot { position:absolute; padding:0; border:0; background:none; cursor:pointer; z-index:2; -webkit-tap-highlight-color:transparent; }
+#inv #hotFridge { left:0; top:calc(740*var(--u)); width:calc(172*var(--u)); height:calc(500*var(--u)); }
+#inv #hotCab { left:calc(772*var(--u)); top:calc(660*var(--u)); width:calc(169*var(--u)); height:calc(580*var(--u)); }
+#inv #hotMain { left:calc(140*var(--u)); top:calc(418*var(--u)); height:calc(64*var(--u)); display:flex; align-items:center; gap:calc(8*var(--u)); }
+#inv #hotMain img { width:calc(34*var(--u)); } #inv #hotMain[hidden] { display:none; }
+#inv #hotMain b, #inv #invInfo, #inv .ilab { color:#fff; -webkit-text-stroke:calc(7*var(--u)) #6b3a14; paint-order:stroke fill; line-height:1; white-space:nowrap; }
+#inv #hotMain b { font-size:calc(30*var(--u)); }
+#inv #invInfo { position:absolute; right:calc(140*var(--u)); top:calc(436*var(--u)); font-size:calc(28*var(--u)); pointer-events:none; }
+#inv .ilab { position:absolute; font-size:calc(27*var(--u)); pointer-events:none; transform:translateX(-50%); animation:ihint 2.2s ease-in-out infinite; }
+#inv #labFridge { left:calc(86*var(--u)); top:calc(1000*var(--u)); } #inv #labCab { left:calc(856*var(--u)); top:calc(1010*var(--u)); }
+#inv[data-view="fridge"] #labFridge, #inv[data-view="tools"] #labCab { display:none; }
+@keyframes ihint { 0%,100% { transform:translateX(-50%) translateY(0); } 50% { transform:translateX(-50%) translateY(calc(-6*var(--u))); } }
+#inv #invTabs.shop-tabs { justify-content:center; } #inv #invTabs .ui-tab { max-width:calc(150*var(--u)); }
+.screen:has(#inv:not([hidden])) .itoast { top:calc(1100*var(--u)); }
+#inv .icard .tagon { position:absolute; top:calc(-10*var(--u)); left:calc(-4*var(--u)); transform:none; width:calc(72*var(--u)); height:calc(30*var(--u)); padding:0; border:0; border-radius:0; background:url("../assets/images/inv/pill_g.webp") center/100% 100% no-repeat; display:grid; place-items:center; z-index:2; }
+#inv .icard .tagon img { display:none; }
+#inv .icard .tagon b { font-size:calc(19*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(4*var(--u)) #1f6b0e; paint-order:stroke fill; }

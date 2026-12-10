@@ -45,7 +45,12 @@
     // dekor di Rawat (lentera, sumur, orang-orangan) hanya tampil setelah dibeli di Shop > Spesial
     [['lantern', 'dcLantern'], ['well', 'dcWell'], ['scare', 'dcScare']].forEach(([id, el]) => { const e = document.getElementById(el); if (e) { e.hidden = !S.toolsOwned[id]; const sp = document.querySelector('.dcspk[data-for="' + el + '"]'); if (sp) sp.hidden = e.hidden; } });
   }
-  const toolFx = k => TOOLS.reduce((a, t) => a + (S.toolsOwned[t.id] && t.fx[k] || 0), 0);
+  // Rak Alat: satu data kepemilikan (S.toolsOwned); rak menentukan alat mana yang aktif (S.toolsOn). Dekor kebun selalu aktif.
+  const TOOL_SLOTS = 4, DECOR_T = ['well', 'lantern', 'scare']; S.toolsOn = {};
+  const toolActive = id => !!S.toolsOwned[id] && (DECOR_T.includes(id) || !!S.toolsOn[id]);
+  const toolsOnCount = () => TOOLS.filter(t => !DECOR_T.includes(t.id) && S.toolsOwned[t.id] && S.toolsOn[t.id]).length;
+  function giveTool(id) { S.toolsOwned[id] = true; if (!DECOR_T.includes(id) && toolsOnCount() < TOOL_SLOTS) S.toolsOn[id] = true; }
+  const toolFx = k => TOOLS.reduce((a, t) => a + (toolActive(t.id) && t.fx[k] || 0), 0);
   const pruneBonus = () => 3 + toolFx('prune');
   const yieldOf = () => 8 + toolFx('yield');
   const potFx = k => (POT.fx && POT.fx[k]) || 0;   // efek pot yang dipakai (lihat POTS)
@@ -356,32 +361,44 @@
   ];
   S.gifts = { gDaily: 1, gQuest: 2, gPetani: 1, gSpec: 1 };
   // hasil panen masuk Inventori sebagai batch bertanggal; buah membusuk seiring waktu
-  const FRESH_MS = 30 * 60000, ROT_MS = 60 * 60000, WILT_PRICE = .6;   // segar 30 mnt, layu sampai 60 mnt (harga 60%), lalu busuk & hilang
+  const FRESH_MS = 30 * 60000, ROT_MS = 60 * 60000, WILT_PRICE = .6;   // di tas: segar 30 mnt, layu sampai 60 mnt (harga 60%), lalu busuk & hilang
+  const FR_X = 6, FR_CAP = 30;   // di kulkas: umur bertambah 6x lebih lambat (segar 3 jam, busuk 6 jam), muat 30 buah
   S.fruitB = [];
+  const bAge = b => (b.a0 || 0) + (now() - b.t) * (b.f ? 1 / FR_X : 1);   // umur buah (ms setara di tas)
   const addFruit = (id, n) => { if (n > 0) S.fruitB.push({ id, n, t: now() }); };
+  const fridgeN = () => S.fruitB.filter(b => b.f).reduce((a, b) => a + b.n, 0);
   function rotCheck() {
-    const t = now(), lost = {};
-    S.fruitB = S.fruitB.filter(b => { if (t - b.t >= ROT_MS) { lost[b.id] = (lost[b.id] || 0) + b.n; return false; } return true; });
+    const lost = {};
+    S.fruitB = S.fruitB.filter(b => { if (bAge(b) >= ROT_MS) { lost[b.id] = (lost[b.id] || 0) + b.n; return false; } return true; });
     const ids = Object.keys(lost);
     if (ids.length) toast(ids.map(id => lost[id] + ' ' + (DEX.find(f => f.id === id) || {}).name).join(', ') + ' membusuk!');
     return ids.length > 0;
   }
-  function fruitStat(id) {
-    const t = now(), r = { fresh: 0, wilt: 0, n: 0, left: Infinity };
-    S.fruitB.filter(b => b.id === id).forEach(b => { const a = t - b.t; if (a < FRESH_MS) r.fresh += b.n; else r.wilt += b.n; r.n += b.n; r.left = Math.min(r.left, ROT_MS - a); });
+  function fruitStat(id, f) {   // f=true: di kulkas, false: di tas
+    const r = { fresh: 0, wilt: 0, n: 0, left: Infinity };
+    S.fruitB.filter(b => b.id === id && !!b.f === !!f).forEach(b => { const a = bAge(b); if (a < FRESH_MS) r.fresh += b.n; else r.wilt += b.n; r.n += b.n; r.left = Math.min(r.left, (ROT_MS - a) * (b.f ? FR_X : 1)); });
     return r;
   }
-  const fmtLeft = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  function sellFruit(id, q) {   // jual yang paling lama dulu; layu dihargai 60%
-    const f = DEX.find(x => x.id === id), t = now(); let gold = 0, left = q;
-    S.fruitB.filter(b => b.id === id).sort((a, b) => a.t - b.t).forEach(b => {
+  const fmtLeft = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(mm).padStart(2, '0') + ':' + ss : mm + ':' + ss; };
+  function sellFruit(id, q, f) {   // jual yang paling lama dulu; layu dihargai 60%
+    const fr = DEX.find(x => x.id === id); let gold = 0, left = q;
+    S.fruitB.filter(b => b.id === id && !!b.f === !!f).sort((a, b) => bAge(b) - bAge(a)).forEach(b => {
       const k = Math.min(left, b.n); if (k <= 0) return;
-      gold += Math.round(k * f.sell * (t - b.t < FRESH_MS ? 1 : WILT_PRICE)); b.n -= k; left -= k;
+      gold += Math.round(k * fr.sell * (bAge(b) < FRESH_MS ? 1 : WILT_PRICE)); b.n -= k; left -= k;
     });
     S.fruitB = S.fruitB.filter(b => b.n > 0); return gold;
   }
-  setInterval(() => { rotCheck(); if (!$('inv').hidden && invTab === 'buah' && $('invDetail').hidden && $('invConfirm').hidden) renderInv(); }, 5000);
-  let invTab = 'item', invSel = null, invQty = 1;
+  function moveFruit(id, q, toFridge) {   // tas <-> kulkas; umur ikut terbawa
+    if (toFridge) q = Math.min(q, FR_CAP - fridgeN()); if (q <= 0) return 0;
+    let left = q; const moved = [];
+    S.fruitB.filter(b => b.id === id && !!b.f === !toFridge).sort((a, b) => bAge(b) - bAge(a)).forEach(b => {
+      const k = Math.min(left, b.n); if (k <= 0) return;
+      moved.push({ id, n: k, f: toFridge, t: now(), a0: bAge(b) }); b.n -= k; left -= k;
+    });
+    S.fruitB = S.fruitB.filter(b => b.n > 0).concat(moved); return q - left;
+  }
+  setInterval(() => { rotCheck(); if (!$('inv').hidden && invView === 'fridge' && $('invDetail').hidden && $('invConfirm').hidden) renderInv(); }, 5000);
+  let invTab = 'item', invView = 'main', invSel = null, invQty = 1;
   const ALAT_ID = it => 'Terpasang';
   function invEntries(tab) {
     const L = [], f = id => byId(FERTS, id);
@@ -392,11 +409,9 @@
       POTIONS.filter(x => !x.gem).forEach(pot);
       SEEDS.filter(x => x.active).forEach(it => { const n = S.seeds[it.key] || 0; if (n > 0) L.push({ k: 'seed', it, n, key: it.id }); });
     }
-    if (tab === 'buah') { rotCheck(); DEX.forEach(f => { const st = fruitStat(f.id); if (st.n > 0) L.push({ k: 'fruit', it: { name: f.name, img: FR + f.id + '.webp', perk: (st.wilt ? 'Layu ' + st.wilt + ' · ' : '') + 'Busuk ' + fmtLeft(st.left), sell: f.sell }, n: st.n, st, key: f.id, id: f.id }); }); }
-    if (tab === 'alat') {
-      TOOLS.filter(x => S.toolsOwned[x.id]).forEach(it => L.push({ k: 'tool', it, n: 1, key: it.id }));
-      POTS.filter(x => S.potsOwned[x.id]).forEach(it => L.push({ k: 'pot', it, n: 1, key: it.id }));
-    }
+    if (tab === 'kulkas' || tab === 'tas') { rotCheck(); const inF = tab === 'kulkas'; DEX.forEach(f => { const st = fruitStat(f.id, inF); if (st.n > 0) L.push({ k: 'fruit', f: inF, it: { name: f.name, img: FR + f.id + '.webp', perk: (st.wilt ? 'Layu ' + st.wilt + ' · ' : '') + 'Busuk ' + fmtLeft(st.left), sell: f.sell }, n: st.n, st, key: f.id, id: f.id }); }); }
+    if (tab === 'alat') TOOLS.filter(x => S.toolsOwned[x.id]).forEach(it => L.push({ k: 'tool', it, n: 1, key: it.id }));
+    if (tab === 'pot') POTS.filter(x => S.potsOwned[x.id]).forEach(it => L.push({ k: 'pot', it, n: 1, key: it.id }));
     if (tab === 'spesial') {
       ['fFast', 'fTime', 'fMagic'].forEach(id => fert(f(id)));
       POTIONS.filter(x => x.gem).forEach(pot);
@@ -405,21 +420,33 @@
     return L;
   }
   const invSrc = e => e.k === 'pot' ? 'src/assets/images/pot_' + e.it.id + '.webp' : e.k === 'potion' ? V2 + e.it.img + '.webp' : e.it.img;
-  const invBtn = e => e.k === 'fruit' ? 'Jual' : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? (S.potUse === e.it.id ? 'Dipakai' : 'Pakai') : e.k === 'tool' ? ALAT_ID(e.it) : 'Gunakan';
-  const invDisabled = e => e.k === 'tool' || (e.k === 'pot' && S.potUse === e.it.id);
+  const invBtn = e => e.k === 'fruit' ? (e.f ? 'Ambil' : 'Simpan') : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? (S.potUse === e.it.id ? 'Dipakai' : 'Pakai') : e.k === 'tool' ? (DECOR_T.includes(e.it.id) ? 'Di kebun' : S.toolsOn[e.it.id] ? 'Lepas' : 'Pasang') : 'Gunakan';
+  const invDisabled = e => (e.k === 'tool' && DECOR_T.includes(e.it.id)) || (e.k === 'pot' && S.potUse === e.it.id);
   let invPage = 0; const INV_PER = 12;
+  const EMPTY_TX = { kulkas: 'Kulkas masih kosong.<br>Pindahkan buah dari Tas agar awet.', tas: 'Tas kosong.<br>Panen apel untuk mengisinya.', alat: 'Belum punya alat.<br>Beli di Shop &gt; Alat.', pot: 'Belum punya pot.<br>Beli di Shop.' };
+  const IVIEW_F = () => ({   // tiap objek di ruangan punya halaman & fungsi sendiri
+    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', V2 + 'ft_soil.webp'], ['paket', 'Paket', V2 + 'tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
+    fridge: { title: 'Kulkas', first: 'kulkas', tabs: [['kulkas', 'Kulkas', FR + 'apple.webp'], ['tas', 'Tas', SH + 'ic_item.webp']] },
+    tools: { title: 'Rak Alat', first: 'alat', tabs: [['alat', 'Alat', V2 + 'rw_i_shovel.webp'], ['pot', 'Pot', 'src/assets/images/pot_clay.webp']] }
+  });
+  function setInvView(v) {
+    const IV_ = IVIEW_F()[v]; invView = v; invTab = IV_.first; invPage = 0; $('inv').dataset.view = v; $('invTtl').textContent = IV_.title; $('hotMain').hidden = v === 'main';
+    $('invTabs').innerHTML = IV_.tabs.map(t => `<button class="ui-tab" data-it="${t[0]}"><img src="${t[2]}" alt=""><span>${t[1]}</span></button>`).join('');
+    renderInv();
+  }
   function renderInv() {
     document.querySelectorAll('#invTabs button').forEach(b => b.classList.toggle('on', b.dataset.it === invTab));
+    $('invInfo').textContent = invView === 'fridge' ? 'Kulkas ' + fridgeN() + '/' + FR_CAP : invView === 'tools' ? 'Terpasang ' + toolsOnCount() + '/' + TOOL_SLOTS : '';
     const L = invEntries(invTab), g = $('invGrid'), pages = Math.max(1, Math.ceil(L.length / INV_PER));
     invPage = Math.min(invPage, pages - 1);
     $('invPrev').hidden = $('invNext').hidden = pages < 2;
     $('invPrev').classList.toggle('dim', invPage === 0); $('invNext').classList.toggle('dim', invPage >= pages - 1);
     $('invDots').innerHTML = pages < 2 ? '' : Array.from({ length: pages }, (_, i) => `<i class="${i === invPage ? 'on' : ''}"></i>`).join('');
-    if (!L.length) { g.innerHTML = '<div class="iempty"><img src="' + IV + 'ic_info.webp" alt=""><p>Belum ada item di sini.<br>Beli di Shop atau selesaikan misi.</p></div>'; return; }
+    if (!L.length) { g.innerHTML = '<div class="iempty"><img src="' + IV + 'ic_info.webp" alt=""><p>' + (EMPTY_TX[invTab] || 'Belum ada item di sini.<br>Beli di Shop atau selesaikan misi.') + '</p></div>'; return; }
     g.innerHTML = L.slice(invPage * INV_PER, (invPage + 1) * INV_PER).map(e => {
       const stk = e.k !== 'tool' && e.k !== 'pot';
       const bdg = stk ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.webp" alt=""><b>x${e.n}</b></span>` : '';
-      const act = (e.k === 'tool' || (e.k === 'pot' && S.potUse === e.it.id)) ? aktifChip : '';
+      const act = ((e.k === 'tool' && toolActive(e.it.id)) || (e.k === 'pot' && S.potUse === e.it.id)) ? aktifChip : '';
       return `<div class="icard" data-ik="${e.key}" title="${e.it.name}">${act}<img class="iim" src="${invSrc(e)}" alt="${e.it.name}">${bdg}</div>`;
     }).join('');
   }
@@ -430,7 +457,8 @@
   // item yang butuh petak (dijalankan lewat game di Rawat); sisanya langsung
   const invPlot = e => e.k === 'fert' || e.k === 'potion' || e.k === 'seed';
   const invStack = e => e.k === 'gift' || e.k === 'fruit';
-  const invHint = e => e.k === 'fruit' ? 'Segera jual! Buah layu dihargai 60%, lalu membusuk.' : e.k === 'gift' ? 'Buka untuk menerima isinya.'
+  const invHint = e => e.k === 'fruit' ? (e.f ? 'Di kulkas buah awet 6x lebih lama (segar 3 jam, busuk 6 jam).' : 'Di tas buah cepat layu (30 mnt) dan busuk (1 jam). Simpan di kulkas atau jual!')
+    : e.k === 'tool' ? (DECOR_T.includes(e.it.id) ? 'Dekor kebun, selalu aktif di Rawat.' : 'Pasang di rak agar efeknya aktif. Slot terbatas ' + TOOL_SLOTS + '.') : e.k === 'gift' ? 'Buka untuk menerima isinya.'
     : e.k === 'seed' ? 'Dipakai di Rawat: pilih petak, lalu tanam.'
     : e.k === 'potion' && e.it.key === 'grape' ? 'Langsung menambah XP.'
     : invPlot(e) ? 'Dipakai di petak terpilih (menu Rawat).'
@@ -447,6 +475,7 @@
     $('idBubTx').textContent = invHint(e);
     $('idQty').hidden = !invStack(e) || e.n < 2;
     $('idUseTx').textContent = invBtn(e); $('idUse').disabled = invDisabled(e); $('idUse').classList.toggle('used', invDisabled(e));
+    $('idUse2').hidden = e.k !== 'fruit';
     refreshInvQty(); $('invDetail').hidden = false;
   }
   function refreshInvQty() {
@@ -471,8 +500,8 @@
       render(); renderInv(); invToast('Berhasil dibuka! ' + giveText(g, q)); return;
     }
     if (e.k === 'fruit') {
-      rotCheck(); const qq = Math.min(q, fruitStat(e.id).n); if (qq <= 0) { renderInv(); return; }
-      const gold = sellFruit(e.id, qq); S.gold += gold; bump($('curGold')); render(); renderInv(); invToast('Terjual ' + qq + ' ' + e.it.name + ': +' + fmt(gold) + ' Gold'); return;
+      rotCheck(); const qq = Math.min(q, fruitStat(e.id, e.f).n); if (qq <= 0) { renderInv(); return; }
+      const gold = sellFruit(e.id, qq, e.f); S.gold += gold; bump($('curGold')); render(); renderInv(); invToast('Terjual ' + qq + ' ' + e.it.name + ': +' + fmt(gold) + ' Gold'); return;
     }
     if (e.k === 'pot') { S.potUse = e.it.id; applyPot(); render(); renderInv(); invToast(e.it.name + ' dipakai!'); return; }
     // pupuk / ramuan / bibit: lanjut ke Rawat agar mengikuti aturan game (petak terpilih)
@@ -481,7 +510,7 @@
     else if (e.k === 'potion') usePotion(e.it.key);
     else if (e.k === 'seed') toast('Pilih petak kosong, gali dengan Sekop, lalu tanam bibit');
   }
-  function openInv() { $('inv').hidden = false; renderInv(); }
+  function openInv() { $('inv').hidden = false; setInvView('main'); }
   function closeInv() { $('inv').hidden = true; $('invDetail').hidden = true; $('invConfirm').hidden = true; invSel = null; }
   $('invTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { invTab = b.dataset.it; invPage = 0; renderInv(); } });
   $('invGrid').addEventListener('click', e => { const c = e.target.closest('.icard'); if (c) openInvDetail(c.dataset.ik); });
@@ -492,10 +521,28 @@
   $('idUse').addEventListener('click', () => {
     const e = invSel; if (!e || invDisabled(e)) return;
     const q = invStack(e) ? invQty : 1;
+    if (e.k === 'fruit') {   // simpan ke kulkas / ambil ke tas
+      rotCheck(); const got = moveFruit(e.id, Math.min(q, fruitStat(e.id, e.f).n), !e.f);
+      $('invDetail').hidden = true; invSel = null; renderInv();
+      invToast(got ? (e.f ? 'Diambil ' : 'Disimpan ') + got + ' ' + e.it.name + (e.f ? ' ke Tas' : ' di Kulkas') : 'Kulkas penuh!'); return;
+    }
+    if (e.k === 'tool') {   // pasang / lepas dari rak
+      if (S.toolsOn[e.it.id]) { delete S.toolsOn[e.it.id]; invToast(e.it.name + ' dilepas'); }
+      else if (toolsOnCount() >= TOOL_SLOTS) { invToast('Slot alat penuh (' + TOOL_SLOTS + '/' + TOOL_SLOTS + '). Lepas satu dulu.'); return; }
+      else { S.toolsOn[e.it.id] = true; invToast(e.it.name + ' dipasang!'); }
+      $('invDetail').hidden = true; invSel = null; render(); renderInv(); return;
+    }
     $('icText').textContent = (e.k === 'fruit' ? 'Jual ' : e.k === 'gift' ? 'Buka ' : e.k === 'pot' ? 'Pakai ' : 'Gunakan ') + e.it.name + (q > 1 ? ' x' + q : '') + '?';
     $('icYes').firstElementChild.textContent = e.k === 'fruit' ? 'Jual' : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? 'Pakai' : 'Gunakan';
     $('invConfirm').hidden = false;
   });
+  $('idUse2').addEventListener('click', () => {   // jual buah
+    const e = invSel; if (!e || e.k !== 'fruit') return; const q = invQty;
+    $('icText').textContent = 'Jual ' + e.it.name + (q > 1 ? ' x' + q : '') + '?'; $('icYes').firstElementChild.textContent = 'Jual'; $('invConfirm').hidden = false;
+  });
+  $('hotFridge').addEventListener('click', () => setInvView('fridge'));
+  $('hotCab').addEventListener('click', () => setInvView('tools'));
+  $('hotMain').addEventListener('click', () => setInvView('main'));
   $('icNo').addEventListener('click', () => { $('invConfirm').hidden = true; });
   $('icX').addEventListener('click', () => $('icNo').click());
   $('mX').addEventListener('click', () => $('mNo').click());
@@ -534,7 +581,7 @@
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
     if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0 }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
-    if (p.kind === 'tool') { S.toolsOwned[p.it.id] = true; updateDeco(); toast(p.it.name + ' dipasang! ' + p.it.perk); }
+    if (p.kind === 'tool') { giveTool(p.it.id); updateDeco(); toast(p.it.name + ' dipasang! ' + p.it.perk); }
     if (p.kind === 'pot') { S.potsOwned[p.it.id] = true; S.potUse = p.it.id; applyPot(); toast(p.it.name + ' dipasang!'); }
     if (p.kind === 'pack') {
       const g = p.it.give, bits = [];
@@ -875,7 +922,7 @@
     if (r.gold) { S.gold += r.gold; bump($('curGold')); }
     if (r.gem) { S.gem += r.gem; bump($('curGem')); }
     if (r.seed) S.seeds.apel += r.seed;
-    if (r.can) S.toolsOwned.can = true;
+    if (r.can) giveTool('can');
     if (r.chest) S.gifts.gChest = (S.gifts.gChest || 0) + r.chest;
   }
 
