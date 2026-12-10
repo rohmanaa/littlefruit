@@ -1554,3 +1554,6 @@
 .plot.locked.ready .plk { box-shadow:inset 0 0 0 calc(5*var(--u)) #ffe45a; animation:ping 1.6s infinite; }
 .plot.locked .pplus, .plot.locked .pbar, .plot.locked .ptime, .plot.locked .pimg, .plot.locked .bub, .plot.locked .pdirt, .plot.locked .pseed, .plot.locked .glow { display:none !important; }
 .plk-ic { text-align:center; } .plk-ic img { width:calc(110*var(--u)); }
+
+/* Efek pupuk: cahaya hijau menutupi seluruh tanah petak */
+.fxl .fglow { top:calc(-14*var(--u)); width:calc(236*var(--u)); height:calc(140*var(--u)); margin-left:calc(-118*var(--u)); border-radius:40%; }

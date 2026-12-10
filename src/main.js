@@ -1344,11 +1344,15 @@
     e.addEventListener('click', hit); sp.addEventListener('click', hit);
   });
   const fertFx = i => {
-    let h = '<div class="fglow"></div>';
-    for (let k = 0; k < 18; k++) h += '<i style="--dx:' + (Math.round((Math.random() - .5) * 230)) + 'u;--dy:' + Math.round(4 + Math.random() * 120) + 'u;--d:' + (k * 0.09).toFixed(2) + 's"></i>';
-    fxAdd(i, h, 3200);
+    // butiran pupuk disebar merata di seluruh area tanah petak (grid 5x4 + acak kecil), bukan menumpuk di satu titik
+    let h = '<div class="fglow"></div>', k = 0;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++, k++) {
+      const dx = (c - 2) * 44 + (Math.random() - .5) * 26, dy = 4 + r * 30 + (Math.random() - .5) * 14;
+      h += '<i style="--dx:calc(' + dx.toFixed(1) + ' * var(--u));--dy:calc(' + dy.toFixed(1) + ' * var(--u));--d:' + (Math.random() * 0.9).toFixed(2) + 's"></i>';
+    }
+    fxAdd(i, h, 3400);
   };
-  const dirtFx = i => fxAdd(i, '<i class="dp" style="--dx:-30u"></i><i class="dp" style="--dx:0u"></i><i class="dp" style="--dx:34u"></i>', 900);
+  const dirtFx = i => fxAdd(i, '<i class="dp" style="--dx:calc(-30 * var(--u))"></i><i class="dp" style="--dx:0px"></i><i class="dp" style="--dx:calc(34 * var(--u))"></i>', 900);
 
   // ---- aksi di panel ----
   function pourAt(i, kind) {
