@@ -93,11 +93,12 @@
     Snd.set(b.dataset.snd, !Snd.cfg[b.dataset.snd]); render(); sndIcon();
   });
 
-  let lastSlot = slot(), pud = 0;
+  let lastSlot = slot(), pud = 0, off = false;
   const plotsEl = $('plots');
   setInterval(() => {
     pud = Math.max(0, Math.min(1, pud + (cur === 'storm' ? 1 / 10 : cur === 'rain' ? 1 / 20 : -1 / 90)));   // genangan naik saat hujan, surut perlahan
     if (plotsEl) plotsEl.style.setProperty('--pud', pud.toFixed(3));
+    if (off) return;
     if (slot() !== lastSlot) { lastSlot = slot(); const k = kindAt(lastSlot); if (k !== cur) { cur = k; apply(true); } }
     const l = $('wxLeft'); if (l && !modal.hidden) l.textContent = fmtT((slot() + 1) * SLOT - Date.now());
   }, 1000);
@@ -105,7 +106,8 @@
 
   window.Wx = {
     get kind() { return cur; }, get info() { return TYPES[cur]; },
-    drain: () => TYPES[cur].drain, grow: () => TYPES[cur].grow, rain: () => TYPES[cur].rain,
+    drain: () => off ? 1 : TYPES[cur].drain, grow: () => off ? 1 : TYPES[cur].grow, rain: () => off ? 0 : TYPES[cur].rain,
+    enable(on) { if (on === !off) return; off = !on; chip.style.display = on ? '' : 'none'; if (off) { pud = 0; cur = 'partly'; apply(false); } else { lastSlot = slot(); cur = kindAt(lastSlot); apply(false); } },
     close: () => open(false), puddle: v => { pud = v; }, set(k) { if (TYPES[k]) { cur = k; apply(false); } },
   };
   apply(false);

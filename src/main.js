@@ -165,7 +165,8 @@
   }
   const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); if (el.id === 'curGold' || el.id === 'curGem') Snd.sfx('coin', 250); };
   const pop = () => { treeEls.forEach(e => { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }); };
-  function levelCheck() { if (S.exp >= S.max) { S.exp -= S.max; S.lv++; toast('Naik level! Lv ' + S.lv); } }
+  let onLevelUp = () => {};
+  function levelCheck() { if (S.exp >= S.max) { const from = S.lv; while (S.exp >= S.max) { S.exp -= S.max; S.lv++; S.max = maxFor(S.lv); } onLevelUp(from, S.lv); } }
   function plantCenter() { const r = $('hit').getBoundingClientRect(); return [r.left + r.width / 2 - 20, r.top + r.height * .45]; }
 
   function checkStage(announce) {
@@ -1244,12 +1245,12 @@
   
   const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
-  const pRate = p => AUTO * CROPS[cropOf(p)].spd * Wx.grow() * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
+  const pRate = p => AUTO * (S.lv < 3 ? 6 : 1) * CROPS[cropOf(p)].spd * Wx.grow() * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
   const hms = s => { s = Math.max(0, Math.ceil(s)); const f = n => String(n).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s % 3600 / 60)) + ':' + f(s % 60); };
   const V2 = 'src/assets/images/v2/';
 
   // 12 petak: 3 gratis, 3 dibeli (Gold), 6 terkunci (level / area peta tertentu)
-  const PLK = [null, null, null, { k: 'buy', price: 2000, own: true }, { k: 'buy', price: 6000 }, { k: 'buy', price: 15000 },
+  const PLK = [null, null, null, { k: 'buy', price: 500 }, { k: 'buy', price: 1500 }, { k: 'buy', price: 4000 },
     { k: 'lv', lv: 30 }, { k: 'lv', lv: 35 }, { k: 'lv', lv: 40 }, { k: 'area', area: 'Jungle' }, { k: 'area', area: 'Desert' }, { k: 'area', area: 'Sakura' }];
   const OWN = PL.map((_, i) => !PLK[i] || !!PLK[i].own);
   const plkOk = i => { const c = PLK[i]; return !c || (c.k === 'lv' ? S.lv >= c.lv : c.k === 'area' ? wState[c.area].open : true); };
@@ -1628,9 +1629,132 @@
     renderPlots();
   }, 1000);
 
+
+  // ================= PROGRES: simpan lokal, mulai baru, kunci fitur per level =================
+  const SKEY = 'lf_save';
+  const GATE = {
+    daily:  { lv: 2,  n: 'Hadiah Harian', d: 'Klaim hadiah setiap hari.' },
+    quest:  { lv: 3,  n: 'Misi & Pencapaian', d: 'Selesaikan misi untuk hadiah.' },
+    inv:    { lv: 4,  n: 'Inventori', d: 'Lihat semua barang dan bibitmu.' },
+    pupuk:  { lv: 4,  n: 'Pupuk', d: 'Percepat pertumbuhan tanamanmu.' },
+    koleksi:{ lv: 5,  n: 'Koleksi Buah', d: 'Catat buah yang pernah kamu panen.' },
+    pangkas:{ lv: 6,  n: 'Pangkas', d: 'Tambah hasil panen dengan memangkas.' },
+    cuaca:  { lv: 7,  n: 'Cuaca', d: 'Hujan, badai, dan cerah memengaruhi kebun.' },
+    peta:   { lv: 8,  n: 'Peta Biome', d: 'Jelajahi pulau dan biome baru.' },
+    house:  { lv: 10, n: 'Rumah & Dapur', d: 'Masuk rumah dan memasak hasil kebunmu.' },
+  };
+  const maxFor = lv => Math.round(60 * Math.pow(lv, 1.45));
+  function newGame() {
+    Object.assign(S, { gold: 120, gem: 0, exp: 0, lv: 1, max: maxFor(1), grow: 0, collected: 0, goal: 20, moist: 50, soil: 60,
+      fertEnd: 0, soilCd: 0, tapE: TAP_MAX, tapNext: 0, claimed: false, planted: false, pruned: 0, dead: false, dry: 0, prep: 0,
+      nextFert: now() + 45000, cleaned: false, potUse: 'clay' });
+    S.ferts = { soil: 0, coal: 0, gold: 0, crystal: 0, magic: 0, fast: 0, time: 0 };
+    S.seeds = { apel: 3, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };
+    S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 };
+    S.toolsOwned = {}; S.toolsOn = {}; S.potsOwned = { clay: true }; S.packBought = {}; S.gifts = {}; S.fruitB = []; S.dex = {};
+    S.qDone = {}; S.qBonus = {}; S.aSt = {}; S.aCatGift = {}; S.eventEnd = now() + (5 * 24 + 12) * 3600e3;
+    Object.keys(QS).forEach(k => { QS[k] = 0; });
+    PL.forEach((p, i) => { if (p !== S) Object.assign(p, mk(0, 0, false)); OWN[i] = !PLK[i]; });
+    Object.keys(wState).forEach(k => { wState[k] = { open: false, visited: false }; });
+    wState.Grassland.open = true;
+    D = { last: 0, streak: 0 };
+  }
+  const SKIP = ['busy'];
+  function saveGame() {
+    try {
+      const o = { v: 1, S: {}, PL: PL.map(p => p === S ? null : p), OWN, wState, QS, D };
+      Object.keys(S).forEach(k => { if (!SKIP.includes(k) && typeof S[k] !== 'function') o.S[k] = S[k]; });
+      localStorage.setItem(SKEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function loadGame() {
+    let o; try { o = JSON.parse(localStorage.getItem(SKEY)); } catch (e) {}
+    if (!o || !o.S) return false;
+    Object.assign(S, o.S); Object.assign(QS, o.QS || {});
+    (o.PL || []).forEach((p, i) => { if (p && PL[i] && PL[i] !== S) Object.assign(PL[i], p); });
+    (o.OWN || []).forEach((v, i) => { OWN[i] = v; });
+    Object.keys(o.wState || {}).forEach(k => { if (wState[k]) wState[k] = o.wState[k]; });
+    if (o.D) D = o.D;
+    return true;
+  }
+  const hadSave = !!localStorage.getItem(SKEY);
+  if (hadSave) loadGame(); else newGame();
+  S.max = maxFor(S.lv); stage = stageOf(S.grow); lastWater = waterLv(); vStage = viewIdx();
+  setInterval(saveGame, 4000);
+  window.addEventListener('pagehide', saveGame);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+
+  // gerbang fitur
+  const flk = k => S.lv < GATE[k].lv;
+  function applyGates() {
+    document.querySelectorAll('[data-feat]').forEach(el => el.classList.toggle('flk', flk(el.dataset.feat)));
+    Wx.enable(!flk('cuaca'));
+  }
+  function popup(html) {
+    let m = $('lvpop'); if (!m) { m = document.createElement('div'); m.id = 'lvpop'; screenEl.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('.ubtn')) m.hidden = true; }); }
+    m.innerHTML = '<div class="lvbox">' + html + '<button class="ubtn" type="button">OK</button></div>'; m.hidden = false;
+  }
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('[data-feat]'); if (!el) return;
+    const f = GATE[el.dataset.feat]; if (!flk(el.dataset.feat)) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    Snd.sfx('click', 150);
+    popup('<div class="lvlock"></div><h3>' + f.n + ' Terkunci</h3><p>' + f.d + '</p><p class="lvreq">Buka di <b>Level ' + f.lv + '</b></p><p class="lvnow">Levelmu sekarang: ' + S.lv + '</p>');
+  }, true);
+  onLevelUp = (from, to) => {
+    Snd.sfx('harvest', 200);
+    const nw = Object.values(GATE).filter(f => f.lv > from && f.lv <= to).map(f => '<li>' + f.n + '</li>').join('');
+    popup('<h3>Naik Level! Lv ' + to + '</h3>' + (nw ? '<p>Fitur baru terbuka:</p><ul>' + nw + '</ul>' : '<p>Terus berkebun!</p>'));
+    if (from < 4 && to >= 4) S.ferts.soil += 3;
+    applyGates(); render();
+  };
+  document.addEventListener('keydown', () => {});
+
+  // ================= RAWAT: bersihkan kebun (gosok layar) di awal permainan =================
+  (() => {
+    const box = $('rwdirty'), cv = box.querySelector('canvas'), hint = $('rwhint'), ctx = cv.getContext('2d', { willReadFrequently: true });
+    const W = 384, H = Math.round(W * 1670 / 1080);
+    cv.width = W; cv.height = H;
+    const img = new Image(); img.src = 'src/assets/images/rawat_dirty.webp';
+    let ready = false, down = false, last = null, moved = 0, done = false;
+    const inRawat = () => screenEl.classList.contains('rawat');
+    function sync() {
+      const need = !S.cleaned && !done;
+      box.hidden = !need; hint.hidden = !(need && inRawat());
+      if (need && ready === 'idle') draw();
+    }
+    function draw() { ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(img, 0, 0, W, H); }
+    img.onload = () => { ready = true; draw(); sync(); };
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+    function wipe(a, b) {
+      ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 46;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      moved += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+    function cleared() {
+      const d = ctx.getImageData(0, 0, W, H).data; let c = 0, n = 0;
+      for (let i = 3; i < d.length; i += 64) { n++; if (d[i] < 40) c++; }
+      return c / n;
+    }
+    function finish() {
+      done = true; S.cleaned = true; box.classList.add('fade'); hint.hidden = true;
+      setTimeout(() => { box.hidden = true; box.classList.remove('fade'); }, 900);
+      Snd.sfx('grow', 0); S.gold += 50; S.exp += 20; levelCheck(); toast('Kebun bersih! +50 Gold'); render(); saveGame();
+    }
+    box.addEventListener('pointerdown', e => { if (!ready || done) return; down = true; last = pos(e); wipe(last, [last[0] + .1, last[1]]); box.setPointerCapture(e.pointerId); e.preventDefault(); });
+    box.addEventListener('pointermove', e => {
+      if (!down || done) return; const p = pos(e); wipe(last, p); last = p;
+      if (moved > 160) { moved = 0; Snd.sfx('dig', 220); if (cleared() > .78) finish(); }
+    });
+    ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, () => { down = false; }));
+    new MutationObserver(sync).observe(screenEl, { attributes: true, attributeFilter: ['class'] });
+    window.__cleanNow = finish; window.__lf = { S, levelCheck };
+    sync();
+  })();
   Snd.bgm('garden'); Snd.amb(Wx.info.amb);
   updateDeco();
   applyPot();
+  applyGates();
   render();
 
   // rute awal & tombol Back/Forward browser
