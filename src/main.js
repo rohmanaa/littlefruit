@@ -1069,7 +1069,7 @@
     Snd.bgm('garden'); Snd.ambient(name === 'Home' || name === 'Rawat'); Wx.close();
     if (name === 'Shop') { openShop(); return; }
     closeShop();
-    if (name === 'Inventori') { openInv(); return; }
+    if (name === 'Inventori') { if (S.unlInv && !S.invSeen) { S.invSeen = true; saveGame(); } openInv(); return; }
   }
   document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
 
@@ -1524,7 +1524,7 @@
       if (p.prep !== 6) { stepMsg(p); return; }
       pourAt(i, 'water');
       playTool('water', () => { wetFx(i); qadd('plant'); Snd.sfx('grow', 300); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, wStage: 0, fert2: false, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
-        floatText('Bibit tumbuh!', 'water', ...pc(i)); levelCheck(); render(); });
+        floatText('Bibit tumbuh!', 'water', ...pc(i)); levelCheck(); render(); seedCheck(); });
       return;
     }
     if (p.dead) { toast('Pohon sudah layu'); return; }
@@ -1566,9 +1566,7 @@
   }
   $('bPupuk').addEventListener('click', () => {
     if (S.busy) return; const p = checkFert(true); if (!p) return;
-    if (!p.planted && p.prep === 5 && S.fertStock <= 0) {   // tahap pupuk saat menanam: tanpa stok pupuk -> dilewati (pupuk opsional), jangan buntu
-      p.prep = 6; floatText('Lewati pupuk', 'fert', ...pc(sel)); toast('Pupuk habis, tahap ini dilewati. Lanjut siram!', 'info'); render(); return;
-    }
+    if (!p.planted && p.prep === 5 && S.fertStock <= 0 && !S.unlShop) { unlockFeat('shop', 'pupuk'); return; }   // pupuk habis saat menanam: di sinilah Shop terbuka
     const owned = Object.keys(S.ferts).filter(k => S.ferts[k] > 0);
     if (owned.length === 1) { doFert(owned[0]); return; }   // cuma satu jenis: langsung pakai (1 tap)
     renderFertPick(); $('fertpick').hidden = false; renderPlots();
@@ -1639,7 +1637,7 @@
     wetFx(i); qadd('plant'); Snd.sfx('grow', 300);
     Object.assign(p, { planted: true, grow: 0, moist: 100, prep: 0, pruned: 0, wStage: 0, fert2: false, nextFert: now() + 90000 });
     if (p === S) { stage = stageOf(S.grow); setSprite(); }
-    S.exp += 5; floatText('Hujan menyiram bibit!', 'water', ...pc(i)); levelCheck(); render();
+    S.exp += 5; floatText('Hujan menyiram bibit!', 'water', ...pc(i)); levelCheck(); render(); seedCheck();
   }
   // ---- tumbuh petak lain (petak Home sudah diurus tick utama) ----
   setInterval(() => {
@@ -1672,7 +1670,7 @@
   function newGame() {
     Object.assign(S, { gold: 120, gem: 0, exp: 0, lv: 1, max: maxFor(1), grow: 0, collected: 0, goal: 20, moist: 50, soil: 60,
       fertEnd: 0, soilCd: 0, tapE: TAP_MAX, tapNext: 0, claimed: false, planted: false, pruned: 0, dead: false, dry: 0, prep: 0,
-      nextFert: now() + 45000, cleaned: false, potUse: 'clay', unlInv: false, unlShop: false, unlHouse: false, houseKey: false, houseIn: false });
+      nextFert: now() + 45000, cleaned: false, invSeen: false, potUse: 'clay', unlInv: false, unlShop: false, unlHouse: false, houseKey: false, houseIn: false });
     S.gem = 10;   // bekal gem untuk mempercepat panen pertama
     S.ferts = { soil: 1, leaf: 0, chicken: 0, fish: 0, cow: 0, honey: 0, flower: 0, water: 0, fruit: 0, boost: 0 };   // 1 pupuk gratis untuk panen pertama
     S.seeds = { apel: 1, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };
@@ -1704,7 +1702,7 @@
     { const FOLD = { coal: 'chicken', gold: 'cow', crystal: 'fish', fast: 'leaf', time: 'water', magic: 'boost' };
       Object.keys(FOLD).forEach(k => { if (S.ferts[k]) S.ferts[FOLD[k]] = (S.ferts[FOLD[k]] || 0) + S.ferts[k]; delete S.ferts[k]; }); }
     if (S.unlHouse === undefined) { S.unlHouse = S.lv >= 10; S.houseKey = S.houseIn = S.unlHouse; }
-    if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv;
+    if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv; if (S.invSeen === undefined) S.invSeen = S.unlInv;
     return true;
   }
   const hadSave = !!localStorage.getItem(SKEY);
@@ -1792,27 +1790,33 @@
   // ================= ALUR AWAL: buka gembok Inventori (setelah panen pertama) & Shop (setelah bibit habis) =================
   const seedsTotal = () => Object.values(S.seeds).reduce((a, b) => a + b, 0);
   function afterHarvest() { if (S.cleaned && !S.unlInv) setTimeout(() => unlockFeat('inv'), 900); }
-  function seedCheck() { if (S.unlInv && !S.unlShop && seedsTotal() === 0) setTimeout(() => unlockFeat('shop'), 1600); }
-  function unlockFeat(k) {
+  const inPrep = () => PL.some(p => !p.planted && p.prep > 0);
+  function seedCheck() { setTimeout(() => { if (S.unlInv && !S.unlShop && seedsTotal() === 0 && !inPrep()) unlockFeat('shop'); }, 1600); }   // cadangan: bibit habis & tidak sedang menanam
+  function unlockFeat(k, why) {
     if (S[GATE[k].flag]) return; S[GATE[k].flag] = true; saveGame();
-    const isInv = k === 'inv', isH = k === 'house', f = GATE[k];
+    const isInv = k === 'inv', isH = k === 'house', f = GATE[k], whyP = why === 'pupuk';
     let o = $('unl'); if (!o) { o = document.createElement('div'); o.id = 'unl'; screenEl.appendChild(o); }
     o.innerHTML = '<div class="unlbox"><div class="unlk"><img class="unl-lock" src="src/assets/images/kit/lock.webp" alt=""><span class="unl-key">🔑</span></div>'
-      + '<h3>' + f.n + ' Terbuka!</h3><p>' + (isInv ? 'Hasil panenmu kini tersimpan di Inventori. Kamu dapat 1 bibit apel lagi.' : isH ? 'Kuncinya pas! Pintu rumah kini terbuka.' : 'Bibitmu habis. Beli bibit baru dengan koin pertamamu!') + '</p>'
-      + '<button class="ubtn" type="button">' + (isInv ? 'Tanam Lagi' : isH ? 'Masuk' : 'Ke Shop') + '</button></div>';
+      + '<h3>' + f.n + ' Terbuka!</h3><p>' + (isInv ? 'Hasil panenmu kini tersimpan di Inventori, bersama 1 bibit apel baru. Yuk lihat!' : isH ? 'Kuncinya pas! Pintu rumah kini terbuka.' : whyP ? 'Pupuk gratismu sudah habis. Beli pupuk dengan koinmu di Shop!' : 'Bibitmu habis. Beli bibit baru dengan koin pertamamu!') + '</p>'
+      + '<button class="ubtn" type="button">' + (isInv ? 'Lihat Inventori' : isH ? 'Masuk' : 'Ke Shop') + '</button></div>';
     o.hidden = false; o.className = ''; void o.offsetWidth; o.classList.add('play');
     Snd.sfx('harvest', 0); setTimeout(() => Snd.sfx('buy', 0), 1250);
     setTimeout(() => { const lk = o.querySelector('.unlk'); for (let i = 0; i < 12; i++) { const s = document.createElement('i'); s.textContent = '✨'; s.style.setProperty('--a', (i * 30) + 'deg'); lk.appendChild(s); } }, 1250);
     if (isInv) S.seeds.apel += 1;
-    o.querySelector('.ubtn').onclick = () => { o.hidden = true; applyGates(); render(); if (isH) { $('hotHouse').click(); return; } if (!isInv) { const t = document.querySelector('[data-tab="Shop"]'); t && t.click(); } else toast('Ayo ke Rawat, tanam pohon lagi!', 'star'); };
+    o.querySelector('.ubtn').onclick = () => { o.hidden = true; applyGates(); render(); if (isH) { $('hotHouse').click(); return; } const t = document.querySelector('[data-tab="' + (isInv ? 'Inventori' : 'Shop') + '"]'); t && t.click(); };
     applyGates(); render();
   }
-  const GD = { tab: false, plot: -1 };
+  const GD = { tab: false, plot: -1, inv: false };
   function updateGuide() {
     const tg = $('rwtg'); if (tg) tg.style.display = S.unlInv ? '' : 'none';
-    const need = !S.cleaned || (S.unlInv && !S.unlShop && seedsTotal() > 0 && !S.planted);
+    const unlOpen = $('unl') && !$('unl').hidden, invOpen = !!document.querySelector('#inv:not([hidden])');
+    const needInv = S.unlInv && !S.invSeen && !unlOpen;
+    const need = !S.cleaned || (S.unlInv && S.invSeen && !S.unlShop && seedsTotal() > 0 && !S.planted);
     const t = document.querySelector('.tab[data-tab="Rawat"]'); if (t) t.classList.toggle('guide', need && !screenEl.classList.contains('rawat'));
-    const fi = OWN.findIndex(Boolean), pg = S.cleaned && fi >= 0 && screenEl.classList.contains('rawat') && !PL[fi].planted && !PL[fi].prep && seedsTotal() > 0 && (!S.unlInv || (S.unlInv && !S.unlShop)) && $('seedpick').hidden;
+    const ti = document.querySelector('.tab[data-tab="Inventori"]'); if (ti) ti.classList.toggle('guide', needInv && !invOpen);
+    GD.inv = needInv && !invOpen;
+    // sorotan petak (tutorial tanam) hanya untuk penanaman pertama; penanaman berikutnya bebas
+    const fi = OWN.findIndex(Boolean), pg = S.cleaned && fi >= 0 && screenEl.classList.contains('rawat') && !PL[fi].planted && !PL[fi].prep && seedsTotal() > 0 && !S.unlInv && $('seedpick').hidden;
     plotEls.forEach((el, i) => el.classList.toggle('pguide', !!pg && i === fi));
     GD.tab = need && !screenEl.classList.contains('rawat'); GD.plot = pg ? fi : -1;
   }
@@ -1834,6 +1838,7 @@
         const h = [...document.querySelectorAll('#rwdirty .hmr')].find(b => !b.hidden && !b.classList.contains('hit'));
         return h ? [h, 10] : null;
       }
+      if (GD.inv) return [document.querySelector('.tab[data-tab="Inventori"]'), 14];
       if (GD.tab) return [document.querySelector('.tab[data-tab="Rawat"]'), 14];
       if (rawat && GD.plot >= 0) return [plotEls[GD.plot].querySelector('.glow'), 8];
       if (!rawat && !screenEl.classList.contains('peta')) {
