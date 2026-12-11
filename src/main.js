@@ -1653,13 +1653,13 @@
     pangkas:{ lv: 6,  n: 'Pangkas', d: 'Tambah hasil panen dengan memangkas.' },
     cuaca:  { lv: 7,  n: 'Cuaca', d: 'Hujan, badai, dan cerah memengaruhi kebun.' },
     peta:   { lv: 8,  n: 'Peta Biome', d: 'Jelajahi pulau dan biome baru.' },
-    house:  { lv: 10, n: 'Rumah & Dapur', d: 'Masuk rumah dan memasak hasil kebunmu.' },
+    house:  { flag: 'unlHouse', n: 'Rumah & Dapur', d: 'Masuk rumah dan memasak hasil kebunmu.', how: 'Capai Level 10, temukan kunci yang tersembunyi, lalu buka gemboknya.' },
   };
   const maxFor = lv => Math.round(60 * Math.pow(lv, 1.45));
   function newGame() {
     Object.assign(S, { gold: 120, gem: 0, exp: 0, lv: 1, max: maxFor(1), grow: 0, collected: 0, goal: 20, moist: 50, soil: 60,
       fertEnd: 0, soilCd: 0, tapE: TAP_MAX, tapNext: 0, claimed: false, planted: false, pruned: 0, dead: false, dry: 0, prep: 0,
-      nextFert: now() + 45000, cleaned: false, potUse: 'clay', unlInv: false, unlShop: false });
+      nextFert: now() + 45000, cleaned: false, potUse: 'clay', unlInv: false, unlShop: false, unlHouse: false, houseKey: false, houseIn: false });
     S.gem = 10;   // bekal gem untuk mempercepat panen pertama
     S.ferts = { soil: 1, coal: 0, gold: 0, crystal: 0, magic: 0, fast: 0, time: 0 };   // 1 pupuk gratis untuk panen pertama
     S.seeds = { apel: 1, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };
@@ -1688,6 +1688,7 @@
     (o.OWN || []).forEach((v, i) => { OWN[i] = v; });
     Object.keys(o.wState || {}).forEach(k => { if (wState[k]) wState[k] = o.wState[k]; });
     if (o.D) D = o.D;
+    if (S.unlHouse === undefined) { S.unlHouse = S.lv >= 10; S.houseKey = S.houseIn = S.unlHouse; }
     if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv;
     return true;
   }
@@ -1703,6 +1704,7 @@
   function applyGates() {
     document.querySelectorAll('[data-feat]').forEach(el => el.classList.toggle('flk', flk(el.dataset.feat)));
     Wx.enable(!flk('cuaca'));
+    updateHouse();
   }
   function popup(html) {
     let m = $('lvpop'); if (!m) { m = document.createElement('div'); m.id = 'lvpop'; screenEl.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('.ubtn')) m.hidden = true; }); }
@@ -1713,6 +1715,11 @@
     const f = GATE[el.dataset.feat]; if (!flk(el.dataset.feat)) return;
     e.stopImmediatePropagation(); e.preventDefault();
     Snd.sfx('click', 150);
+    if (el.dataset.feat === 'house') {
+      const st = houseStep();
+      if (st === 2) return unlockFeat('house');
+      return popup('<div class="lvlock"></div><h3>Rumah Terkunci</h3>' + (st === 1 ? '<p>Kunci rumah disembunyikan di sebuah <b>kotak</b> di sekitar rumah. Cari dan ketuk kotaknya!</p>' : '<p>Gembok ini butuh sebuah kunci.</p><p class="lvreq">Kunci muncul di <b>Level 10</b></p><p class="lvnow">Levelmu sekarang: ' + S.lv + '</p>'));
+    }
     popup('<div class="lvlock"></div><h3>' + f.n + ' Terkunci</h3><p>' + f.d + '</p>' + (f.flag ? '<p class="lvreq"><b>' + f.how + '</b></p>' : '<p class="lvreq">Buka di <b>Level ' + f.lv + '</b></p><p class="lvnow">Levelmu sekarang: ' + S.lv + '</p>'));
   }, true);
   onLevelUp = (from, to) => {
@@ -1724,22 +1731,37 @@
   };
   document.addEventListener('keydown', () => {});
 
+
+  // ================= RUMAH: kunci tersembunyi di kotak -> buka gembok -> masuk =================
+  const houseStep = () => S.unlHouse ? (S.houseIn ? 0 : 3) : S.lv < 10 ? 0 : S.houseKey ? 2 : 1;
+  function updateHouse() {
+    const st = houseStep(), pop = $('hpop'), bx = $('hotBox'); if (!pop) return;
+    bx.style.display = st === 1 ? '' : 'none';
+    pop.hidden = !st; pop.dataset.st = st; pop.innerHTML = ['', '<i>🔑</i> Kunci', '<i>🔓</i> Buka', '<i>🚪</i> Masuk'][st];
+  }
+  $('hotBox').addEventListener('click', () => {
+    if (S.houseKey) return; S.houseKey = true; saveGame(); Snd.sfx('harvest', 0);
+    popup('<div class="lvkey">🔑</div><h3>Kunci Ditemukan!</h3><p>Sekarang ketuk gembok di pintu rumah untuk membukanya.</p>'); updateHouse();
+  });
+  $('hpop').addEventListener('click', () => { if (houseStep() === 1) $('hotBox').click(); else $('hotHouse').click(); });
+  $('hotHouse').addEventListener('click', () => { if (S.unlHouse && !S.houseIn) { S.houseIn = true; saveGame(); updateHouse(); } });
+
   // ================= ALUR AWAL: buka gembok Inventori (setelah panen pertama) & Shop (setelah bibit habis) =================
   const seedsTotal = () => Object.values(S.seeds).reduce((a, b) => a + b, 0);
   function afterHarvest() { if (S.cleaned && !S.unlInv) setTimeout(() => unlockFeat('inv'), 900); }
   function seedCheck() { if (S.unlInv && !S.unlShop && seedsTotal() === 0) setTimeout(() => unlockFeat('shop'), 1600); }
   function unlockFeat(k) {
     if (S[GATE[k].flag]) return; S[GATE[k].flag] = true; saveGame();
-    const isInv = k === 'inv', f = GATE[k];
+    const isInv = k === 'inv', isH = k === 'house', f = GATE[k];
     let o = $('unl'); if (!o) { o = document.createElement('div'); o.id = 'unl'; screenEl.appendChild(o); }
     o.innerHTML = '<div class="unlbox"><div class="unlk"><img class="unl-lock" src="src/assets/images/kit/lock.webp" alt=""><span class="unl-key">🔑</span></div>'
-      + '<h3>' + f.n + ' Terbuka!</h3><p>' + (isInv ? 'Hasil panenmu kini tersimpan di Inventori. Kamu dapat 1 bibit apel lagi.' : 'Bibitmu habis. Beli bibit baru dengan koin pertamamu!') + '</p>'
-      + '<button class="ubtn" type="button">' + (isInv ? 'Tanam Lagi' : 'Ke Shop') + '</button></div>';
+      + '<h3>' + f.n + ' Terbuka!</h3><p>' + (isInv ? 'Hasil panenmu kini tersimpan di Inventori. Kamu dapat 1 bibit apel lagi.' : isH ? 'Kuncinya pas! Pintu rumah kini terbuka.' : 'Bibitmu habis. Beli bibit baru dengan koin pertamamu!') + '</p>'
+      + '<button class="ubtn" type="button">' + (isInv ? 'Tanam Lagi' : isH ? 'Masuk' : 'Ke Shop') + '</button></div>';
     o.hidden = false; o.className = ''; void o.offsetWidth; o.classList.add('play');
     Snd.sfx('harvest', 0); setTimeout(() => Snd.sfx('buy', 0), 1250);
     setTimeout(() => { const lk = o.querySelector('.unlk'); for (let i = 0; i < 12; i++) { const s = document.createElement('i'); s.textContent = '✨'; s.style.setProperty('--a', (i * 30) + 'deg'); lk.appendChild(s); } }, 1250);
     if (isInv) S.seeds.apel += 1;
-    o.querySelector('.ubtn').onclick = () => { o.hidden = true; applyGates(); render(); if (!isInv) { const t = document.querySelector('[data-tab="Shop"]'); t && t.click(); } else toast('Ayo ke Rawat, tanam pohon lagi!', 'star'); };
+    o.querySelector('.ubtn').onclick = () => { o.hidden = true; applyGates(); render(); if (isH) { $('hotHouse').click(); return; } if (!isInv) { const t = document.querySelector('[data-tab="Shop"]'); t && t.click(); } else toast('Ayo ke Rawat, tanam pohon lagi!', 'star'); };
     applyGates(); render();
   }
   function updateGuide() {
