@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="src/components/profile/profile.css">
 <link rel="preload" as="image" href="src/assets/images/loader/bg.webp"><link rel="preload" as="image" href="src/assets/images/loader/logo.webp"><link rel="preload" as="image" href="src/assets/images/loader/bar_frame.webp">
 <style>
-#loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(5vh,env(safe-area-inset-top)) 0 max(5vh,env(safe-area-inset-bottom));background:#7fd0ff url(src/assets/images/loader/bg.webp) center bottom/cover no-repeat;font-family:"Lilita One","Baloo 2",system-ui,sans-serif;transition:opacity .4s}
+#loader{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,calc(100vh*941/1670));transform:translateX(-50%);z-index:9999;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(5vh,env(safe-area-inset-top)) 0 max(5vh,env(safe-area-inset-bottom));background:#7fd0ff url(src/assets/images/loader/bg.webp) center bottom/cover no-repeat;font-family:"Lilita One","Baloo 2",system-ui,sans-serif;transition:opacity .4s}
 #loader.out{opacity:0;pointer-events:none}
-#loader .ldlogo{width:min(88vw,460px);height:auto;margin-top:2vh;filter:drop-shadow(0 6px 0 rgba(70,35,8,.25));animation:ldb 2.4s ease-in-out infinite}
+#loader .ldlogo{width:min(56%,270px);height:auto;margin-top:2vh;filter:drop-shadow(0 6px 0 rgba(70,35,8,.25));animation:ldb 2.4s ease-in-out infinite}
 #loader .ldbot{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
-#loader .ldtrack{position:relative;width:min(84vw,430px);aspect-ratio:4.356/1}
+#loader .ldtrack{position:relative;width:min(78%,360px);aspect-ratio:4.356/1}
 #loader .ldtrack>*{position:absolute}
 #loader .ldin{left:4.84%;width:90.31%;top:52.97%;height:32.31%;border-radius:999px;background:linear-gradient(#5a2f10,#7a4519);box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
 #loader .ldbar{left:4.84%;width:90.31%;top:52.97%;height:32.31%;background:url(src/assets/images/loader/bar_fill.webp) 0 0/100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .15s}
