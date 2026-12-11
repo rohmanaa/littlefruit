@@ -1825,6 +1825,6 @@
 /* ===== Modal hadiah v3: card dengan border kayu tebal; pita & keranjang turun menumpuk di tepi atas card ===== */
 .rwfx .kmodal { border:1.8cqw solid #a8662a; border-radius:5cqw; background:linear-gradient(#fff6dc,#f3d493) !important; box-shadow:inset 0 0 0 .6cqw #e7b56a, inset 0 -1cqw 0 rgba(120,60,15,.25), 0 1.4cqw 3cqw rgba(0,0,0,.4); padding:0 0 3cqw; }
 .rwfx.kov .kmodal .umbody { padding-top:20cqw; }
-.rwfx .shop-head .rw-rib { top:-3cqw; width:72cqw; transform:translateX(-50%); }
+.rwfx .shop-head .rw-rib { top:-6cqw; width:72cqw; transform:translateX(-50%); }
 .rwfx .shop-head b.gt { top:2.4cqw; height:10cqw; }
-.rwfx .rw-bk { top:-29cqw; }
+.rwfx .rw-bk { top:-32cqw; }
