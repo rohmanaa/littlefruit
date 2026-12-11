@@ -1550,7 +1550,7 @@
   function renderFertPick() {
     const list = FERTS.filter((f, k, arr) => S.ferts[f.type] > 0 && arr.findIndex(x => x.type === f.type) === k);
     $('fpGrid').innerHTML = list.length ? list.map(f => `<div class="sd" data-fert="${f.type}"><div class="sdi"><img src="${f.img}" alt="">${seedBdg(S.ferts[f.type])}</div><b>${f.name.replace('Pupuk ', '')}</b><small>${f.perk}</small><span class="sdp">Pakai</span></div>`).join('')
-      : '<div class="sd-empty"><b>Pupuk habis</b><span>Kamu belum punya pupuk.</span>' + (S.unlShop ? '<button class="sdgo" data-shop="1">Beli di Shop</button>' : '<small>Shop belum terbuka. Pupuk didapat dari hadiah level.</small>') + '</div>';
+      : '<div class="sd-empty"><b>Pupuk habis</b><span>Kamu belum punya pupuk.</span>' + (S.unlShop ? '<button class="sdgo" data-shop="1">Beli di Shop</button>' : '<small>Shop terbuka setelah semua bibitmu habis ditanam. Pupuk juga didapat dari hadiah level.</small>') + '</div>';
   }
   function doFert(type) {
     const p = checkFert(); if (!p) return;
@@ -1566,6 +1566,9 @@
   }
   $('bPupuk').addEventListener('click', () => {
     if (S.busy) return; const p = checkFert(true); if (!p) return;
+    if (!p.planted && p.prep === 5 && S.fertStock <= 0) {   // tahap pupuk saat menanam: tanpa stok pupuk -> dilewati (pupuk opsional), jangan buntu
+      p.prep = 6; floatText('Lewati pupuk', 'fert', ...pc(sel)); toast('Pupuk habis, tahap ini dilewati. Lanjut siram!', 'info'); render(); return;
+    }
     const owned = Object.keys(S.ferts).filter(k => S.ferts[k] > 0);
     if (owned.length === 1) { doFert(owned[0]); return; }   // cuma satu jenis: langsung pakai (1 tap)
     renderFertPick(); $('fertpick').hidden = false; renderPlots();
