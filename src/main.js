@@ -46,10 +46,19 @@
     [['lantern', 'dcLantern'], ['well', 'dcWell'], ['scare', 'dcScare']].forEach(([id, el]) => { const e = document.getElementById(el); if (e) { e.hidden = !S.toolsOwned[id]; const sp = document.querySelector('.dcspk[data-for="' + el + '"]'); if (sp) sp.hidden = e.hidden; } });
   }
   // Rak Alat: satu data kepemilikan (S.toolsOwned); rak menentukan alat mana yang aktif (S.toolsOn). Dekor kebun selalu aktif.
-  const TOOL_SLOTS = 4, DECOR_T = ['well', 'lantern', 'scare']; S.toolsOn = {};
+  const TOOL_SLOTS = 6, DECOR_T = ['well', 'lantern', 'scare']; S.toolsOn = {}; S.toolSlots = Array(TOOL_SLOTS).fill(null);   // rak = tempat equipment: hanya alat di slot yang aktif
   const toolActive = id => !!S.toolsOwned[id] && (DECOR_T.includes(id) || !!S.toolsOn[id]);
   const toolsOnCount = () => TOOLS.filter(t => !DECOR_T.includes(t.id) && S.toolsOwned[t.id] && S.toolsOn[t.id]).length;
-  function giveTool(id) { S.toolsOwned[id] = true; if (!DECOR_T.includes(id) && toolsOnCount() < TOOL_SLOTS) S.toolsOn[id] = true; }
+  function equipTool(id, slot) {   // pasang alat ke slot rak (kosong pertama jika slot tidak diberi); tukar jika sudah di slot lain
+    if (!S.toolsOwned[id] || DECOR_T.includes(id)) return false;
+    const at = S.toolSlots.indexOf(id);
+    if (slot == null) { if (at >= 0) return true; slot = S.toolSlots.indexOf(null); if (slot < 0) return false; }
+    const old = S.toolSlots[slot];
+    if (at >= 0) S.toolSlots[at] = old; else if (old) delete S.toolsOn[old];
+    S.toolSlots[slot] = id; S.toolsOn[id] = true; return true;
+  }
+  function unequipTool(id) { const i = S.toolSlots.indexOf(id); if (i >= 0) S.toolSlots[i] = null; delete S.toolsOn[id]; }
+  function giveTool(id) { S.toolsOwned[id] = true; if (!DECOR_T.includes(id)) equipTool(id); }
   const toolFx = k => TOOLS.reduce((a, t) => a + (toolActive(t.id) && t.fx[k] || 0), 0);
   const pruneBonus = () => 3 + toolFx('prune');
   const yieldOf = () => 8 + toolFx('yield');
@@ -59,7 +68,7 @@
   const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
   const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
   const drainMult = () => Math.max(.2, 1 - toolFx('drain')) * Wx.drain();
-  Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + b, 0); } });
+  Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + (+b || 0), 0); } });
   const tier = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
   const raining = () => Wx.rain() > 0;            // hujan/badai: tanaman disiram otomatis
   const wetGain = () => raining() ? 4 : 0;
@@ -250,7 +259,8 @@
     { id: 'fBoost',   type: 'boost',   name: 'Growth Booster',     img: 'src/assets/images/fert/boost.webp',   gem: 6,    give: 1, mult: 4,   ms: 120000, perk: 'Mempercepat waktu tumbuh · 4x, 2 menit' }
   ];
   const PK = 'src/assets/images/pack/';
-  S.seeds = { apel: 3, stroberi: 2, semangka: 1, wortel: 3, tomat: 2, jagung: 2 };   // stok bibit (angka contoh)
+  S.seeds = { apel: 3, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };   // stok bibit: hanya yang dimiliki/dibeli; apel 3 dari tutorial
+  FERTS.forEach(f => { if (!(+S.ferts[f.type] >= 0)) S.ferts[f.type] = 0; });   // semua jenis pupuk ada & angka (tidak NaN)
   const SEED_LV = { apel: 1, wortel: 2, tomat: 3, stroberi: 4, jagung: 6, semangka: 8 };   // buah & sayur terbuka bertahap per level
   const seedLv = k => SEED_LV[k] || 1;
   const SEEDS = [
@@ -547,9 +557,9 @@
       invToast(got ? (e.f ? 'Diambil ' : 'Disimpan ') + got + ' ' + e.it.name + (e.f ? ' ke Tas' : ' di Kulkas') : 'Kulkas penuh!'); return;
     }
     if (e.k === 'tool') {   // pasang / lepas dari rak
-      if (S.toolsOn[e.it.id]) { delete S.toolsOn[e.it.id]; invToast(e.it.name + ' dilepas'); }
-      else if (toolsOnCount() >= TOOL_SLOTS) { invToast('Slot alat penuh (' + TOOL_SLOTS + '/' + TOOL_SLOTS + '). Lepas satu dulu.'); return; }
-      else { S.toolsOn[e.it.id] = true; invToast(e.it.name + ' dipasang!'); }
+      if (S.toolsOn[e.it.id]) { unequipTool(e.it.id); invToast(e.it.name + ' dilepas'); }
+      else if (!equipTool(e.it.id)) { invToast('Slot alat penuh (' + TOOL_SLOTS + '/' + TOOL_SLOTS + '). Lepas satu dulu.'); return; }
+      else { invToast(e.it.name + ' dipasang!'); }
       $('invDetail').hidden = true; invSel = null; render(); renderInv(); return;
     }
     $('icText').textContent = (e.k === 'fruit' ? 'Jual ' : e.k === 'gift' ? 'Buka ' : e.k === 'pot' ? 'Pakai ' : 'Gunakan ') + e.it.name + (q > 1 ? ' x' + q : '') + '?';
@@ -605,7 +615,50 @@
   $('fManage').addEventListener('click', () => { fridgeMan = !fridgeMan; renderFridge(); });
   $('fShelves').addEventListener('click', e => { const b = e.target.closest('.fit'); if (!b) return; if (fridgeMan) fridgeTake(b.dataset.f); else toast(DEX.find(f => f.id === b.dataset.f).name + ' tersimpan awet di Kulkas'); });
   $('fPanel').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) fridgeStore(b.dataset.s); });
-  $('hotCab').addEventListener('click', () => setInvView('tools'));
+  // ================= RAK ALAT: layar sendiri, 6 slot equipment (terhubung ke Rawat). Tap slot -> pilih alat yang dipakai =================
+  const RAK_X = [[11.5, 36.5], [52.5, 36.5]], RAK_Y = [[21, 16.8], [41.5, 15.2], [59.8, 14.7]];   // kiri/lebar dan atas/tinggi tiap lubang rak (% gambar)
+  let rackFrom = 'inv', rackPick = null;   // rackPick: null = tertutup, nomor slot, atau -1 = Gudang Alat (laci)
+  const rackTools = () => TOOLS.filter(t => S.toolsOwned[t.id] && !DECOR_T.includes(t.id));
+  function renderRakMini() {
+    $('rakMini').innerHTML = S.toolSlots.map(id => { const t = id && TOOLS.find(x => x.id === id); return '<i>' + (t ? `<img src="${t.img}" alt="">` : '') + '</i>'; }).join('');
+  }
+  function renderRack() {
+    let h = '';
+    for (let i = 0; i < TOOL_SLOTS; i++) {
+      const id = S.toolSlots[i], t = id && TOOLS.find(x => x.id === id), x = RAK_X[i % 2], y = RAK_Y[Math.floor(i / 2)];
+      h += `<button class="rslot${rackPick === i ? ' sel' : ''}" data-i="${i}" aria-label="Slot ${i + 1}" style="left:${x[0]}%;top:${y[0]}%;width:${x[1]}%;height:${y[1]}%">${t ? `<img src="${t.img}" alt="${t.name}">` : '<i class="rplus"></i>'}</button>`;
+    }
+    h += '<button class="rdraw" data-d="1" aria-label="Laci kiri" style="left:7.8%;top:79.6%;width:40.8%;height:9%"></button><button class="rdraw" data-d="2" aria-label="Laci kanan" style="left:51.8%;top:79.6%;width:40.8%;height:9%"></button>';
+    $('rackSlots').innerHTML = h; $('rackInfo').textContent = 'Terpasang ' + toolsOnCount() + '/' + TOOL_SLOTS;
+    const P = $('rackPanel'); P.hidden = rackPick === null;
+    if (rackPick !== null) {
+      const list = rackTools(), s = rackPick;
+      P.innerHTML = `<button class="rpx" data-x="1" aria-label="Tutup">&times;</button><h5>${s >= 0 ? 'Pasang Alat di Slot ' + (s + 1) : 'Gudang Alat'}</h5><p>${s >= 0 ? 'Pilih alat yang akan dipakai. Hanya alat di rak yang aktif di Rawat.' : 'Semua alat yang kamu punya. Tap Pasang untuk menaruhnya di rak.'}</p>` +
+        (list.length ? list.map(t => { const at = S.toolSlots.indexOf(t.id), lab = at >= 0 && (s < 0 || at === s) ? 'Lepas' : at >= 0 ? 'Pindah' : 'Pasang';
+          return `<div class="frw"><img src="${t.img}" alt=""><span>${t.name}<small>${t.perk}${at >= 0 ? ' · di rak' : ''}</small></span><button data-t="${t.id}" class="${lab === 'Lepas' ? 'rm' : ''}">${lab}</button></div>`; }).join('') : '<p>Belum punya alat.<br>Beli di Shop &gt; Alat.</p>');
+    }
+    renderRakMini();
+  }
+  function openRack(from) { rackFrom = from; rackPick = null; $('inv').hidden = true; $('fridge').hidden = true; $('rack').hidden = false; renderRack(); }
+  function closeRack() { $('rack').hidden = true; rackPick = null; if (rackFrom === 'inv') openInv(); }
+  $('hotCab').addEventListener('click', () => openRack('inv'));
+  $('rakRawat').addEventListener('click', () => openRack('rawat'));
+  $('rackBack').addEventListener('click', closeRack);
+  $('rackHelp').addEventListener('click', () => toast('Tap slot untuk memilih alat yang dipakai. Alat di rak aktif di Rawat.'));
+  $('rackSlots').addEventListener('click', e => {
+    const s = e.target.closest('.rslot'), d = e.target.closest('.rdraw');
+    if (s) { const i = +s.dataset.i; rackPick = rackPick === i ? null : i; renderRack(); } else if (d) { rackPick = rackPick === -1 ? null : -1; renderRack(); }
+  });
+  $('rackPanel').addEventListener('click', e => {
+    if (e.target.closest('[data-x]')) { rackPick = null; renderRack(); return; }
+    const b = e.target.closest('button[data-t]'); if (!b) return;
+    const id = b.dataset.t, t = TOOLS.find(x => x.id === id), at = S.toolSlots.indexOf(id), s = rackPick;
+    if (at >= 0 && (s < 0 || at === s)) { unequipTool(id); toast(t.name + ' dilepas dari rak'); }
+    else if (s >= 0) { equipTool(id, s); toast(t.name + ' dipasang di slot ' + (s + 1)); rackPick = null; }
+    else if (equipTool(id)) toast(t.name + ' dipasang di rak');
+    else { toast('Rak penuh. Tap slot untuk menggantinya.'); return; }
+    render(); renderRack();
+  });
   $('hotMain').addEventListener('click', () => setInvView('main'));
   $('icNo').addEventListener('click', () => { $('invConfirm').hidden = true; });
   $('icX').addEventListener('click', () => $('icNo').click());
@@ -1426,15 +1479,13 @@
     { id: 'corn',       crop: 'corn',       key: 'jagung',   name: 'Bibit Jagung',   img: PK + 'bag_corn.webp',       price: 90 },
     { name: 'Bibit Pisang', img: PK + 'bag_banana.webp' }, { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.webp' }];
   let pickIdx = -1;
-  function renderPick() {
-    $('spGrid').innerHTML = SEEDS2.map(it => {
-      const nm = it.name.replace('Bibit ', '');
-      if (!it.id) return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Segera</span></div>`;
-      if (seedLv(it.key) > S.lv) return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Lv.${seedLv(it.key)}</span></div>`;
-      const n = S.seeds[it.key];
-      if (PL[pickIdx] === S && it.crop !== 'apple') return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt=""></div><b>${nm}</b><span class="sdp">Petak Rumah</span></div>`;
-      return `<div class="sd" data-pick="${it.id}"><div class="sdi"><img src="${it.img}" alt="">${seedBdg(n)}</div><b>${nm}</b><span class="sdp ${n > 0 ? 'own' : S.gold >= it.price ? '' : 'poor'}">${n > 0 ? 'Pakai' : '<i class="coin"></i>' + it.price}</span></div>`;
-    }).join('');
+  function renderPick() {   // hanya bibit yang sudah dibeli/dimiliki (stok > 0)
+    const own = SEEDS2.filter(it => it.id && (+S.seeds[it.key] || 0) > 0);
+    $('spGrid').innerHTML = own.length ? own.map(it => {
+      const nm = it.name.replace('Bibit ', ''), n = S.seeds[it.key];
+      if (PL[pickIdx] === S && it.crop !== 'apple') return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt="">${seedBdg(n)}</div><b>${nm}</b><span class="sdp">Petak Rumah</span></div>`;
+      return `<div class="sd" data-pick="${it.id}"><div class="sdi"><img src="${it.img}" alt="">${seedBdg(n)}</div><b>${nm}</b><span class="sdp own">Pakai</span></div>`;
+    }).join('') : '<div class="sd-empty"><b>Bibit habis</b><span>Kamu belum punya bibit.</span>' + (S.unlShop ? '<button class="sdgo" data-shop="1">Beli di Shop</button>' : '<small>Shop terbuka setelah semua bibitmu habis ditanam.</small>') + '</div>';
   }
   function openPick(i) { pickIdx = i; renderPick(); $('seedpick').hidden = false; }
   $('spClose').addEventListener('click', () => { $('seedpick').hidden = true; sel = -1; renderPlots(); });
@@ -1461,10 +1512,11 @@
     S.gem -= c; p.grow = 100; if (p === S) checkStage(true); Snd.sfx('grow', 0); floatText('Percepat!', 'xp', ...pc(sel)); toast('Tumbuh instan! -' + c + ' Gem', 'star'); render();
   });
   $('spGrid').addEventListener('click', e => {
+    if (e.target.closest('[data-shop]')) { if (!S.unlShop) return; $('seedpick').hidden = true; showTab('Shop'); return; }
     const b = e.target.closest('[data-pick]'); if (!b) return;
     const it = SEEDS2.find(x => x.id === b.dataset.pick) || SEEDS2[0];
-    if (S.seeds[it.key] > 0) { S.seeds[it.key]--; seedCheck(); }
-    else { if (S.gold < it.price) { toast('Gold kurang'); return; } S.gold -= it.price; Snd.sfx('buy', 200); bump($('curGold')); }
+    if (!(S.seeds[it.key] > 0)) { toast('Bibit habis. Beli di Shop'); renderPick(); return; }
+    S.seeds[it.key]--; seedCheck();
     Object.assign(PL[pickIdx], { crop: it.crop, prep: 3, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
     $('seedpick').hidden = true; sel = pickIdx; Snd.sfx('grow', 300); floatText('Bibit masuk', 'xp', ...pc(pickIdx)); render();
   });
