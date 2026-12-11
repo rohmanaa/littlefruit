@@ -1813,3 +1813,11 @@
 .rwfx .umbody { margin-top:9cqw; }
 .rwfx #rwBody .rw-sub { margin:0 0 1cqw; }
 .rwfx .shop-head button { display:none; }
+
+/* ===== Modal hadiah v2: outline tipis; pita & keranjang buah berada DI LUAR panel (menempel di atas) ===== */
+.rwfx .kmodal { background:linear-gradient(#fff8e4,#f6dba3) !important; background-image:none !important; border:.5cqw solid #b5803f; border-radius:4cqw; box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.35); padding:0 0 2.4cqw; overflow:visible; }
+.rwfx .kmodal .umbody { margin-top:0; padding-top:13cqw; background:none; box-shadow:none; }
+.rwfx .shop-head { position:absolute; left:0; right:0; top:0; height:0; margin:0; padding:0; z-index:3; display:block; }
+.rwfx .shop-head .rw-rib { top:-10.5cqw; width:80cqw; z-index:0; }
+.rwfx .shop-head b.gt { position:absolute; left:0; right:0; top:-15.5cqw; height:10cqw; display:grid; place-items:center; flex:none; font-size:6cqw; z-index:1; }
+.rwfx .rw-bk { top:-45cqw; width:38cqw; }
