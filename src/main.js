@@ -1534,13 +1534,13 @@
       if (p.dead) { toast('Pohon sudah layu'); return null; }
       if (now() < p.fertEnd) { toast('Pupuk masih aktif ' + mmss(p.fertEnd - now())); return null; }
     }
-    if (S.fertStock <= 0 && !soft) { toast('Pupuk habis. Beli di Shop'); return null; }
+    if (S.fertStock <= 0 && !soft) { toast(S.unlShop ? 'Pupuk habis. Beli di Shop' : 'Pupuk habis. Dapatkan dari hadiah level'); return null; }
     return p;
   }
   function renderFertPick() {
     const list = FERTS.filter((f, k, arr) => S.ferts[f.type] > 0 && arr.findIndex(x => x.type === f.type) === k);
     $('fpGrid').innerHTML = list.length ? list.map(f => `<div class="sd" data-fert="${f.type}"><div class="sdi"><img src="${f.img}" alt="">${seedBdg(S.ferts[f.type])}</div><b>${f.name.replace('Pupuk ', '')}</b><small>${f.perk}</small><span class="sdp">Pakai</span></div>`).join('')
-      : '<div class="sd-empty"><b>Pupuk habis</b><span>Kamu belum punya pupuk.</span><button class="sdgo" data-shop="1">Beli di Shop</button></div>';
+      : '<div class="sd-empty"><b>Pupuk habis</b><span>Kamu belum punya pupuk.</span>' + (S.unlShop ? '<button class="sdgo" data-shop="1">Beli di Shop</button>' : '<small>Shop belum terbuka. Pupuk didapat dari hadiah level.</small>') + '</div>';
   }
   function doFert(type) {
     const p = checkFert(); if (!p) return;
@@ -1564,7 +1564,7 @@
   $('fpPrev').addEventListener('click', () => $('fpGrid').scrollBy({ left: -$('fpGrid').clientWidth * .8, behavior: 'smooth' }));
   $('fpNext').addEventListener('click', () => $('fpGrid').scrollBy({ left: $('fpGrid').clientWidth * .8, behavior: 'smooth' }));
   $('fpGrid').addEventListener('click', e => {
-    if (e.target.closest('[data-shop]')) { $('fertpick').hidden = true; showTab('Shop'); return; }
+    if (e.target.closest('[data-shop]')) { if (!S.unlShop) return; $('fertpick').hidden = true; showTab('Shop'); return; }
     const b = e.target.closest('[data-fert]'); if (b) doFert(b.dataset.fert);
   });
   function target() {

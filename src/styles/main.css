@@ -1698,7 +1698,7 @@
 .lvbox ul { list-style:none; margin:calc(8*var(--u)) 0 calc(14*var(--u)); padding:0; font-weight:700; color:#3a7a1a; }
 .lvbox .lvreq b { color:#c2410c; }
 .lvbox .lvnow { font-size:calc(32*var(--u)); opacity:.7; }
-.lvbox .ubtn { margin-top:calc(18*var(--u)); }
+.lvbox .ubtn { display:grid; margin:calc(18*var(--u)) auto 0; }
 /* Rawat: kebun kotor, gosok untuk bersihkan */
 #rwdirty { position:absolute; left:0; top:0; width:100%; height:calc(1670*var(--u)); z-index:8; touch-action:none; pointer-events:auto; transition:opacity .8s; }
 #rwdirty[hidden] { display:none; }
@@ -1751,3 +1751,5 @@
 
 /* Rawat kotor: overlay hanya menutupi kebun; HUD atas dan nav bawah tetap di atasnya */
 .screen.rawat:has(#rwdirty:not([hidden])) .ly-mid { z-index:2; }
+.sd-empty small { font-size:calc(26*var(--u)); font-weight:700; opacity:.75; text-align:center; padding:0 calc(30*var(--u)); }
+#unl .ubtn { display:grid; margin-left:auto; margin-right:auto; }
