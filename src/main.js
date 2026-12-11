@@ -177,13 +177,19 @@
   }
   const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); if (el.id === 'curGold' || el.id === 'curGem') Snd.sfx('coin', 250); };
   const pop = () => { treeEls.forEach(e => { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }); };
+  // kilau kecil saat tanaman naik tahap
+  function sparkle(host, ms = 900) {
+    const d = document.createElement('div'); d.className = 'spk-burst';
+    d.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7].map(k => '<i style="--a:' + k * 45 + 'deg"></i>').join('');
+    host.appendChild(d); setTimeout(() => d.remove(), ms);
+  }
   let onLevelUp = () => {};
   function levelCheck() { if (S.exp >= S.max) { const from = S.lv; while (S.exp >= S.max) { S.exp -= S.max; S.lv++; S.max = maxFor(S.lv); } onLevelUp(from, S.lv); } }
   function plantCenter() { const r = $('hit').getBoundingClientRect(); return [r.left + r.width / 2 - 20, r.top + r.height * .45]; }
 
   function checkStage(announce) {
     const s = stageOf(S.grow);
-    if (s !== stage) { stage = s; pop(); }
+    if (s !== stage) { if (s > stage) sparkle($('hit')); stage = s; pop(); }
   }
 
   // ================= EFEK ALAT (siram / pupuk / skop) =================
@@ -1339,7 +1345,7 @@
   const OWN = PL.map((_, i) => !PLK[i] || !!PLK[i].own);
   const plkOk = i => { const c = PLK[i]; return !c || (c.k === 'lv' ? S.lv >= c.lv : c.k === 'area' ? wState[c.area].open : true); };
   const plkLabel = i => { const c = PLK[i]; return c.k === 'buy' ? fmt(c.price) : c.k === 'lv' ? 'Lv.' + c.lv : 'Buka ' + c.area; };
-  const plotsEl = $('plots'), plotEls = [];
+  const plotsEl = $('plots'), plotEls = [], plotStg = [];
   PL.forEach((p, i) => {
     const el = document.createElement('div');
     el.className = 'plot r' + (Math.floor(i / 3) + 1); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
@@ -1384,6 +1390,9 @@
     if (sel >= 0 && !PL[sel].planted && !prepping(PL[sel]) && $('seedpick').hidden) sel = -1;   // petak kosong tanpa panel: batal pilih
     PL.forEach((p, i) => {
       const el = plotEls[i], s = spr(p), img = el.querySelector('.pimg'), bub = el.querySelector('.bub');
+      const ns = p.planted ? stageOf(p.grow) : -1;
+      if (ns >= 0 && plotStg[i] !== undefined && ns > plotStg[i]) sparkle(el, 900);
+      plotStg[i] = ns;
       el.classList.toggle('locked', !OWN[i]); if (!OWN[i]) { el.querySelector('.plk b').textContent = plkLabel(i); el.classList.toggle('ready', PLK[i].k !== 'buy' && plkOk(i)); }
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted); el.classList.toggle('prepping', prepping(p)); el.dataset.prep = prepping(p) ? p.prep : 0;
       el.classList.remove('inpot');   // bibit & tunas langsung di tanah, tanpa pot
