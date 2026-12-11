@@ -189,7 +189,7 @@
 
   function checkStage(announce) {
     const s = stageOf(S.grow);
-    if (s !== stage) { if (s > stage) sparkle($('hit')); stage = s; pop(); }
+    if (s !== stage) { stage = s; pop(); }
   }
 
   // ================= EFEK ALAT (siram / pupuk / skop) =================
