@@ -967,7 +967,8 @@
     rm.classList.add('rwfx'); rm.dataset.rib = o.ribbon || 'red';
     if (!box.querySelector('.rw-bk')) { box.insertAdjacentHTML('afterbegin', '<img class="rw-bk" src="src/assets/images/rw/ic_basket.webp" alt="">'); head.insertAdjacentHTML('afterbegin', '<img class="rw-rib" src="src/assets/images/rw/rib_red.webp" alt="">'); }
     box.querySelector('.rw-rib').src = 'src/assets/images/rw/rib_' + rm.dataset.rib + '.webp';
-    $('rwTitle').textContent = o.title;
+    // judul melengkung mengikuti kelengkungan pita (SVG textPath)
+    $('rwTitle').innerHTML = '<svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="rwArc" d="M4 20 Q50 13 96 20"/></defs><text><textPath href="#rwArc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg>';
     $('rwBody').innerHTML = (o.sub ? '<p class="rw-sub">' + o.sub + '</p>' : '')
       + '<div class="ditems">' + o.items.map(it => '<div class="ditem" title="' + it[2] + '"><img src="' + it[0] + '" alt=""><b>×' + fmt(it[1]) + '</b></div>').join('') + '</div>'
       + '<button class="ubtn" id="rwOk" type="button">' + (o.btn || 'Ambil') + '</button>';
