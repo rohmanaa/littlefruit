@@ -82,7 +82,7 @@
 
   const stageOf = g => Math.min(7, Math.floor(g / 12.5));
   // Gelembung perawatan: air muncul setiap ganti tahap (atau saat tanah layu), pupuk cukup sekali lagi saat pohon sudah besar
-  const needWater = p => p.planted && !p.dead && p.grow < 100 && !raining() && ((p.wStage | 0) < stageOf(p.grow) || tier(p.moist) === 'wilt');
+  const needWater = p => p.planted && !p.dead && p.grow < 100 && !raining() && (p.wStage | 0) < stageOf(p.grow);   // air sekali per tahap tumbuh
   const needFert = p => p.planted && !p.dead && p.grow >= 50 && p.grow < 90 && !p.fert2 && now() >= p.fertEnd && S.fertStock > 0;
   let stage = stageOf(S.grow), lastWater = waterLv();
   // Ukuran pohon di Home = progres target panen (collected/goal), bukan tahap tumbuh pohon yang sedang ditanam
@@ -1411,8 +1411,8 @@
     const hb = pr ? st.btn : null;
     $('bSekop').classList.toggle('off', !(pr && [1, 3, 4].includes(p.prep)));
     $('bBibit').classList.toggle('off', !(pr && p.prep === 2));
-    $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || p.moist >= 95 || raining()));
-    $('bPupuk').classList.toggle('off', pr ? p.prep !== 5 : (!on || S.fertStock <= 0 || now() < p.fertEnd));
+    $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || !needWater(p)));
+    $('bPupuk').classList.toggle('off', pr ? p.prep !== 5 : (!on || p.fert2 || S.fertStock <= 0 || now() < p.fertEnd));
     $('bPangkas').classList.toggle('off', !on || p.grow < 30 || !!p.pruned);
     $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
     ['bSekop', 'bBibit', 'bPupuk', 'bSiram'].forEach(id => $(id).classList.toggle('hint', id === hb));
@@ -1599,7 +1599,7 @@
     }
     if (p.dead) { toast('Pohon sudah layu'); return; }
     if (raining()) { toast('Sedang hujan, tanaman tidak perlu disiram'); return; }
-    if (p.moist >= 95) { toast('Tanah sudah basah. Tidak perlu disiram'); return; }
+    if (!needWater(p)) { toast('Sudah disiram untuk tahap ini. Siram lagi saat tanaman naik tahap'); return; }
     pourAt(i, 'water');
     playTool('water', () => { wetFx(i); qadd('water'); p.moist = Math.min(100, p.moist + WATER + toolFx('water')); p.wStage = stageOf(p.grow); S.exp += 3; if (p === S) lastWater = waterLv();
       floatText('+' + (WATER + toolFx('water')) + ' air', 'water', ...pc(i)); levelCheck(); render(); });
@@ -1612,6 +1612,7 @@
       if (p.prep !== 5) { stepMsg(p); return null; }
     } else {
       if (p.dead) { toast('Pohon sudah layu'); return null; }
+      if (p.fert2) { toast('Tanaman ini sudah dipupuk'); return null; }
       if (now() < p.fertEnd) { toast('Pupuk masih aktif ' + mmss(p.fertEnd - now())); return null; }
     }
     if (S.fertStock <= 0 && !soft) { toast(S.unlShop ? 'Pupuk habis. Beli di Shop' : 'Pupuk habis. Dapatkan dari hadiah level'); return null; }
