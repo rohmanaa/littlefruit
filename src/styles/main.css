@@ -1704,7 +1704,7 @@
 #rwdirty[hidden] { display:none; }
 #rwdirty.fade { opacity:0; pointer-events:none; }
 #rwdirty canvas { width:100%; height:100%; display:block; }
-#rwhint { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(560*var(--u)); z-index:2; background:rgba(255,246,220,.95); border:calc(5*var(--u)) solid #b5803f; border-radius:calc(30*var(--u)); padding:calc(16*var(--u)) calc(30*var(--u)); color:#5a3a15; font-weight:800; font-size:calc(38*var(--u)); pointer-events:none; text-align:center; }
+#rwhint { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(560*var(--u)); z-index:9; background:rgba(255,246,220,.95); border:calc(5*var(--u)) solid #b5803f; border-radius:calc(30*var(--u)); padding:calc(16*var(--u)) calc(30*var(--u)); color:#5a3a15; font-weight:800; font-size:calc(38*var(--u)); pointer-events:none; text-align:center; }
 #rwhint[hidden] { display:none; }
 .plate.flk b, .plate.flk .bd, .plate.flk [id$="Badge"], .plate.flk .nb { display:none !important; }
 .plate.flk .qd, .plate.flk .badge { display:none !important; }
@@ -1748,3 +1748,6 @@
 #ispeed span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:calc(6*var(--u)); font-size:calc(34*var(--u)); }
 #ispeed span img { width:calc(40*var(--u)); }
 #ispeed b { font-size:calc(36*var(--u)); color:#fff; -webkit-text-stroke:calc(7*var(--u)) #7a4a00; paint-order:stroke fill; }
+
+/* Rawat kotor: overlay hanya menutupi kebun; HUD atas dan nav bawah tetap di atasnya */
+.screen.rawat:has(#rwdirty:not([hidden])) .ly-mid { z-index:2; }

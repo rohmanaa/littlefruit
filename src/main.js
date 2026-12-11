@@ -1791,7 +1791,7 @@
     box.querySelectorAll('.hmr').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); const k = b.dataset.k; if (!ready || done || fixed[k]) return;
       fixed[k] = true; b.classList.add('hit'); Snd.sfx('dig', 0); setTimeout(() => Snd.sfx('dig', 0), 260);
-      const [cx, cy] = SP[k]; puffs(cx, cy); box.classList.add('shake'); setTimeout(() => box.classList.remove('shake'), 500);
+      const [cx, cy] = SP[k]; puffs(k === "house" ? 700 : cx, k === "house" ? 470 : cy); box.classList.add('shake'); setTimeout(() => box.classList.remove('shake'), 500);
       setTimeout(() => { reveal(k, 900); b.hidden = true; setHint(); }, 450);
       if (nFixed() === 3) setTimeout(finish, 1700);
     }));
@@ -1799,6 +1799,7 @@
     new MutationObserver(sync).observe(screenEl, { attributes: true, attributeFilter: ['class'] });
     window.__cleanNow = finish; window.__lf = { S, levelCheck, unlockFeat, afterHarvest, seedCheck };
     sync();
+    if (!S.cleaned) setTimeout(() => { if (!S.cleaned && !inRawat()) { const t = document.querySelector('.tab[data-tab="Rawat"]'); t && t.click(); toast('Kebunmu rusak! Perbaiki dengan palu.', 'star'); } }, 2200);
   })();
   Snd.bgm('garden'); Snd.amb(Wx.info.amb);
   updateDeco();
