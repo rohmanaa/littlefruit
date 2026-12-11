@@ -1821,3 +1821,10 @@
 .rwfx .shop-head .rw-rib { top:-10.5cqw; width:80cqw; z-index:0; }
 .rwfx .shop-head b.gt { position:absolute; left:0; right:0; top:-15.5cqw; height:10cqw; display:grid; place-items:center; flex:none; font-size:6cqw; z-index:1; }
 .rwfx .rw-bk { top:-45cqw; width:38cqw; }
+
+/* ===== Modal hadiah v3: card dengan border kayu tebal; pita & keranjang turun menumpuk di tepi atas card ===== */
+.rwfx .kmodal { border:1.8cqw solid #a8662a; border-radius:5cqw; background:linear-gradient(#fff6dc,#f3d493) !important; box-shadow:inset 0 0 0 .6cqw #e7b56a, inset 0 -1cqw 0 rgba(120,60,15,.25), 0 1.4cqw 3cqw rgba(0,0,0,.4); padding:0 0 3cqw; }
+.rwfx.kov .kmodal .umbody { padding-top:20cqw; }
+.rwfx .shop-head .rw-rib { top:-3cqw; width:72cqw; transform:translateX(-50%); }
+.rwfx .shop-head b.gt { top:2.4cqw; height:10cqw; }
+.rwfx .rw-bk { top:-29cqw; }
