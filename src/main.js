@@ -1771,6 +1771,8 @@
     const tg = $('rwtg'); if (tg) tg.style.display = S.unlInv ? '' : 'none';
     const need = !S.cleaned || (S.unlInv && !S.unlShop && seedsTotal() > 0 && !S.planted);
     const t = document.querySelector('.tab[data-tab="Rawat"]'); if (t) t.classList.toggle('guide', need && !screenEl.classList.contains('rawat'));
+    const fi = OWN.findIndex(Boolean), pg = S.cleaned && fi >= 0 && screenEl.classList.contains('rawat') && !PL[fi].planted && !PL[fi].prep && seedsTotal() > 0 && (!S.unlInv || (S.unlInv && !S.unlShop)) && $('seedpick').hidden;
+    plotEls.forEach((el, i) => el.classList.toggle('pguide', !!pg && i === fi));
   }
   setInterval(updateGuide, 800);
 
@@ -1825,7 +1827,7 @@
     new MutationObserver(sync).observe(screenEl, { attributes: true, attributeFilter: ['class'] });
     window.__cleanNow = finish; window.__lf = { S, levelCheck, unlockFeat, afterHarvest, seedCheck };
     sync();
-    if (!S.cleaned) setTimeout(() => { if (!S.cleaned && !inRawat()) { const t = document.querySelector('.tab[data-tab="Rawat"]'); t && t.click(); toast('Kebunmu rusak! Perbaiki dengan palu.', 'star'); } }, 2200);
+    if (!S.cleaned) setTimeout(() => { if (!S.cleaned && !inRawat()) toast('Ketuk Rawat untuk mulai berkebun!', 'star'); }, 1500);
   })();
   Snd.bgm('garden'); Snd.amb(Wx.info.amb);
   updateDeco();

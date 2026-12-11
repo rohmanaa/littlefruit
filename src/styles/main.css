@@ -1775,3 +1775,12 @@
 @keyframes hpBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(calc(-12*var(--u))); } }
 .screen.rawat #hotBox, .screen.peta #hotBox, .screen.rawat #hpop, .screen.peta #hpop, .screen:has(#shop:not([hidden]), #inv:not([hidden])) :is(#hotBox, #hpop) { display:none !important; }
 .lvbox .lvkey { font-size:calc(150*var(--u)); animation:hpBob 1s ease-in-out infinite; }
+
+/* ===== Tutorial: denyut nav Rawat, overlay kotor menutup atas & tidak bocor saat getar, petak panduan ===== */
+.tab.guide::before { content:""; position:absolute; left:50%; top:46%; width:calc(150*var(--u)); height:calc(150*var(--u)); margin:calc(-75*var(--u)) 0 0 calc(-75*var(--u)); border-radius:50%; border:calc(8*var(--u)) solid #ffe066; box-shadow:0 0 calc(20*var(--u)) #ffd23a; pointer-events:none; animation:tabRing 1.2s ease-out infinite; }
+@keyframes tabRing { 0% { transform:scale(.7); opacity:.95; } 100% { transform:scale(1.7); opacity:0; } }
+#rwdirty::before { content:""; position:absolute; left:0; right:0; bottom:100%; height:calc(400*var(--u)); background:url("../assets/images/rawat_dirty.webp") top center/100% calc(1670*var(--u)) no-repeat; transform:scaleY(-1); pointer-events:none; }
+#rwdirty.shake { animation:rwShake2 .45s; }
+@keyframes rwShake2 { 0%,100% { transform:scale(1.03); } 20% { transform:translate(calc(-8*var(--u)),calc(4*var(--u))) scale(1.03); } 40% { transform:translate(calc(8*var(--u)),calc(-4*var(--u))) scale(1.03); } 60% { transform:translate(calc(-6*var(--u)),calc(-3*var(--u))) scale(1.03); } 80% { transform:translate(calc(5*var(--u)),calc(3*var(--u))) scale(1.03); } }
+.plot.pguide .glow { animation:plotPulse 1s ease-in-out infinite; }
+@keyframes plotPulse { 0%,100% { opacity:.15; transform:scale(.97); } 50% { opacity:1; transform:scale(1.03); } }
