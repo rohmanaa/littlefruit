@@ -960,6 +960,21 @@
   });
   const qUpdate0 = qUpdate; qUpdate = () => { qUpdate0(); const dt = $('achDot'); if (dt) dt.hidden = !Object.keys(ACH).reduce((s, k) => s + aClaimable(k), 0); };
 
+  // ================= MODAL HADIAH (satu untuk semua: panen, quest, daily, achievement, level, pembelian) =================
+  // rwShow({ title, sub, items: [[ikon, jumlah, nama]], btn, ribbon: 'red' | 'blue' | 'yellow' }). Tanpa header & tombol close.
+  const RW = 'src/assets/images/rw/', RWI = { gold: 'ic_coin', gem: 'ic_gem', seed: 'ic_seedsack', fert: 'ic_sack', potion: 'ic_potion', chest: 'ic_chest', can: 'ic_can', basket: 'ic_basket', crate: 'ic_crate', pot: 'ic_pot', shears: 'ic_shears', timer: 'ic_timer' };
+  function rwShow(o) {
+    let m = $('rwModal');
+    if (!m) { m = document.createElement('div'); m.id = 'rwModal'; m.className = 'rwm'; screenEl.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('#rwOk')) m.hidden = true; }); }
+    const rib = o.ribbon && o.ribbon !== 'red' ? o.ribbon : 'red';
+    m.innerHTML = '<div class="rw-card ' + rib + '"><img class="rw-bd" src="' + RW + 'rw_board.webp" alt="">'
+      + (rib !== 'red' ? '<img class="rw-rib" src="' + RW + 'rib_' + rib + '.webp" alt="">' : '')
+      + '<div class="rw-title">' + o.title + '</div>' + (o.sub ? '<div class="rw-sub">' + o.sub + '</div>' : '')
+      + '<div class="rw-grid' + (o.items.length > 4 ? ' g8' : '') + '">' + o.items.map(it => '<div class="rw-t" title="' + it[2] + '"><img src="' + RW + RWI[it[0]] + '.webp" alt=""><b>x' + fmt(it[1]) + '</b></div>').join('') + '</div>'
+      + '<button class="rw-ok" id="rwOk" type="button"><span>' + (o.btn || 'Ambil') + '</span></button></div>';
+    m.hidden = false;
+  }
+
   // ================= DAILY REWARD =================
   // angka hadiah masih contoh. Siklus 10 hari berulang; bonus login berturut-turut di hari 7/14/21/28.
   const DI = 'src/assets/images/', DKEY = 'lf_daily';
@@ -1008,50 +1023,37 @@
     $('drClaim').disabled = done; $('drClaim').textContent = done ? 'Sudah Diklaim' : 'Klaim';
     dShown = dayNo() + '|' + D.last;
   }
-  // modal kecil: Detail Hadiah / Klaim Hadiah? / Kamu Mendapatkan!
-  function dPop(title, html) {
-    $('dpTitle').textContent = title; $('dpTitle').classList.toggle('two', title.length > 14); $('dpBody').innerHTML = html; $('dPop').hidden = false;
-  }
-  const dPopClose = () => { $('dPop').hidden = true; };
-  // tier tinggi (Peti, Penyiram, bonus streak) diberi cahaya berputar di belakangnya
-  const dRare = r => !!(r.chest || r.can);
-  const dRays = html => '<div class="drare"><img class="drays" src="' + DI + 'daily/rays.webp" alt="">' + html + '</div>';
-  const dItems = (r, rare = dRare(r)) => { const h = '<div class="ditems">' + Object.keys(r).map(k => `<div class="ditem"><img src="${DIT[k].img}" alt="${DIT[k].n}"><b>×${fmt(r[k])}</b></div>`).join('') + '</div>'; return rare ? dRays(h) : h; };
+  const dItemsOf = r => Object.keys(r).map(k => [k, r[k], DIT[k].n]);
   function dDetail(r, note) {
-    const keys = Object.keys(r), one = keys.length === 1;
-    dPop('Detail Hadiah', `<div class="ditems">${keys.map(k => `<div class="ditem"><img src="${DIT[k].img}" alt="">${one ? '' : '<b>×' + fmt(r[k]) + '</b>'}</div>`).join('')}</div>
-      <h4>${one ? DIT[keys[0]].n + ' ×' + fmt(r[keys[0]]) : note}</h4><p>${one ? DIT[keys[0]].d : dText(r)}</p><button class="ubtn" data-d="close">OK</button>`);
+    const ks = Object.keys(r);
+    rwShow({ title: 'Detail Hadiah', sub: note || (ks.length === 1 ? DIT[ks[0]].d : ''), items: dItemsOf(r), btn: 'OK' });
   }
-  function dAsk() {
-    if (dClaimed()) { renderDaily(); return; }
-    dPop('Klaim Hadiah?', `<img class="dbig" src="${DI}v2/tg_gift.webp" alt=""><h4>Klaim hadiah<br>Hari ke-${dFocus()} sekarang?</h4>
-      <div class="ubtns"><button class="ubtn b" data-d="close">Batal</button><button class="ubtn" data-d="claim">Klaim</button></div>`);
-  }
+  // klaim langsung (tanpa konfirmasi), lalu tampilkan hadiah di modal
   function dClaim() {
-    if (dClaimed()) { dPopClose(); renderDaily(); return; }
+    if (dClaimed()) { renderDaily(); return; }
     const day = dFocus(), r = dReward(day), m = dMile(day);
     D = { last: dayNo(), streak: day };
     try { localStorage.setItem(DKEY, JSON.stringify(D)); } catch (e) {}
     dGive(r); if (m) dGive(m);
     render(); renderDaily();
-    dPop('Kamu Mendapatkan!', dItems(r) + (m ? `<h4>Bonus ${day} hari berturut-turut!</h4>` + dItems(m, true) : '') + '<button class="ubtn" data-d="close">OK</button>');
+    rwShow({ title: 'Daily Reward', ribbon: 'blue', sub: 'Login hari ke-' + day + (m ? ' · Bonus ' + day + ' hari!' : ''), items: dItemsOf(r).concat(m ? dItemsOf(m) : []) });
   }
   function dUpdate() {
     $('dailyBadge').style.display = dClaimed() ? 'none' : '';
-    if (!$('dreward').hidden && dShown !== dayNo() + '|' + D.last) { dPopClose(); renderDaily(); }   // ganti hari saat layar terbuka
+    if (!$('dreward').hidden && dShown !== dayNo() + '|' + D.last) renderDaily();   // ganti hari saat layar terbuka
   }
+  // buka Daily Reward otomatis saat app dibuka / kembali di hari itu dan belum diklaim
+  let dAutoDay = -1;
+  function dAutoOpen() { if (!dClaimed() && dAutoDay !== dayNo()) { dAutoDay = dayNo(); openDaily(); } }
+  setTimeout(dAutoOpen, 900);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) dAutoOpen(); });
   function openDaily() { closeShop(); closeInv(); $('koleksi').hidden = true; $('quest').hidden = true; $('dreward').hidden = false; renderDaily(); }
-  function closeDaily() { $('dreward').hidden = true; dPopClose(); }
+  function closeDaily() { $('dreward').hidden = true; }
   $('daily').addEventListener('click', openDaily);
   $('drClose').addEventListener('click', closeDaily);
-  $('drClaim').addEventListener('click', dAsk);
+  $('drClaim').addEventListener('click', dClaim);
   $('drGrid').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) dDetail(dReward(+b.dataset.day)); });
   $('drMiles').addEventListener('click', e => { const b = e.target.closest('[data-mile]'); if (b) dDetail(dMile(+b.dataset.mile), 'Bonus ' + b.dataset.mile + ' hari berturut-turut'); });
-  $('dPop').addEventListener('click', e => {
-    const b = e.target.closest('[data-d]');
-    if (b && b.dataset.d === 'close') dPopClose();
-    else if (b && b.dataset.d === 'claim') dClaim();
-  });
 
   function showTab(name, fromRoute) {
     Prof.close(true);
@@ -1745,23 +1747,13 @@
     return t;
   }
   function lvUpShow(from, to) {
-    const r = lvRewardSum(from, to), tiles = [];
-    S.gold += r.gold; S.gem += r.gem; tiles.push(['coin', r.gold, 'Koin']); if (r.gem) tiles.push(['gem', r.gem, 'Gem']);
-    Object.keys(r.seeds).forEach(k => { S.seeds[k] = (S.seeds[k] || 0) + r.seeds[k]; const sd = SEEDS.find(x => x.key === k); tiles.push([sd.img, r.seeds[k], sd.name]); });
-    Object.keys(r.ferts).forEach(k => { S.ferts[k] += r.ferts[k]; const f = FERTS.find(x => x.type === k); tiles.push([f.img, r.ferts[k], f.name]); });
-    Object.keys(r.potions).forEach(k => { S.potions[k] += r.potions[k]; const pt = POTIONS.find(x => x.key === k); tiles.push([QV + pt.img + '.webp', r.potions[k], pt.name]); });
+    const r = lvRewardSum(from, to), items = [['gold', r.gold, 'Koin']];
+    S.gold += r.gold; S.gem += r.gem; if (r.gem) items.push(['gem', r.gem, 'Gem']);
+    Object.keys(r.seeds).forEach(k => { S.seeds[k] = (S.seeds[k] || 0) + r.seeds[k]; items.push(['seed', r.seeds[k], SEEDS.find(x => x.key === k).name]); });
+    Object.keys(r.ferts).forEach(k => { S.ferts[k] += r.ferts[k]; items.push(['fert', r.ferts[k], FERTS.find(x => x.type === k).name]); });
+    Object.keys(r.potions).forEach(k => { S.potions[k] += r.potions[k]; items.push(['potion', r.potions[k], POTIONS.find(x => x.key === k).name]); });
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
-    const KT = 'src/assets/images/kit/', conf = Array.from({ length: 16 }, (_, i) => `<i class="lu-cf" style="--x:${(i * 6.9) % 100}%;--d:${(i % 5) * .35}s;--c:${['#ffd23a', '#ff5d73', '#6bd16b', '#6aa8ff', '#c07af0'][i % 5]}"></i>`).join('');
-    const ic = t => t[0] === 'coin' ? KT + 'lu_coin.webp' : t[0] === 'gem' ? KT + 'lu_gem.webp' : t[0];
-    let m = $('luUp'); if (!m) { m = document.createElement('div'); m.id = 'luUp'; screenEl.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('#luOk')) { m.hidden = true; Snd.sfx('click', 150); } }); }
-    m.innerHTML = conf + `<div class="lu-card"><img class="lu-bd" src="${KT}lu_board.webp" alt="">`
-      + `<div class="lu-title">Naik Level!</div><i class="lu-glow"></i><i class="lu-rays"></i>`
-      + `<img class="lu-girl" src="${KT}lu_girl.webp" alt=""><div class="lu-star"><img src="${KT}lu_laurel.webp" alt=""><span>Lv.<b>${to}</b></span></div><img class="lu-cat" src="${KT}lu_cat.webp" alt="">`
-      + `<div class="lu-tag">Hadiah Level ${to}</div>`
-      + `<div class="lu-grid n${tiles.length > 4 ? 'm' : tiles.length}">${tiles.map(t => `<div class="lu-t" title="${t[2]}"><img class="lu-tb" src="${KT}lu_tile.webp" alt=""><img class="lu-ti" src="${ic(t)}" alt=""><b>x${fmt(t[1])}</b></div>`).join('')}</div>`
-      + `<button class="lu-ok" id="luOk" type="button"><img src="${KT}lu_btn.webp" alt=""><span>Ambil</span></button></div>`
-      + (nw.length ? `<p class="lu-new">Terbuka: <b>${nw.join(', ')}</b></p>` : '');
-    m.hidden = false;
+    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? ' · Terbuka: <b>' + nw.join(', ') + '</b>' : ''), items });
   }
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
