@@ -1536,7 +1536,7 @@
   $('ispeed').addEventListener('click', e => {   // percepat tumbuh dengan gem (1 gem per ~5 menit)
     e.stopPropagation(); const p = PL[sel], c = +$('ispeed').dataset.c; if (!p || !p.planted || p.dead || p.grow >= 100) return;
     if (S.gem < c) { toast('Gem kurang (' + S.gem + '/' + c + ')'); return; }
-    S.gem -= c; p.grow = 100; if (p === S) checkStage(true); Snd.sfx('grow', 0); floatText('Percepat!', 'xp', ...pc(sel)); toast('Tumbuh instan! -' + c + ' Gem', 'star'); render();
+    S.gem -= c; S.spdSeen = true; p.grow = 100; if (p === S) checkStage(true); Snd.sfx('grow', 0); floatText('Percepat!', 'xp', ...pc(sel)); toast('Tumbuh instan! -' + c + ' Gem', 'star'); render();
   });
   $('spGrid').addEventListener('click', e => {
     if (e.target.closest('[data-shop]')) { if (!S.unlShop) return; $('seedpick').hidden = true; showTab('Shop'); return; }
@@ -1921,6 +1921,8 @@
       if (GD.inv) return [document.querySelector('.tab[data-tab="Inventori"]'), 14];
       if (GD.tab) return [document.querySelector('.tab[data-tab="Rawat"]'), 14];
       if (rawat && GD.plot >= 0) return [plotEls[GD.plot].querySelector('.glow'), 8];
+      // tanaman sudah ditanam & sedang tumbuh: arahkan ke percepatan pakai gem (sekali saja)
+      if (rawat && sel >= 0 && !S.spdSeen && !$('ispeed').hidden && +$('ispeed').dataset.c <= S.gem) return [$('ispeed'), 8];
       if (!rawat && !screenEl.classList.contains('peta')) {
         const st = houseStep();
         if (st === 1 && $('hotBox').style.display !== 'none') return [$('hotBox'), 6];
