@@ -1812,3 +1812,4 @@
 .rwfx .shop-head button { position:absolute; right:1cqw; top:-15.5cqw; z-index:4; width:9cqw; height:9cqw; }
 .rwfx .umbody { margin-top:9cqw; }
 .rwfx #rwBody .rw-sub { margin:0 0 1cqw; }
+.rwfx .shop-head button { display:none; }
