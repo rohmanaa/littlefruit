@@ -1829,6 +1829,6 @@
 .rwfx .shop-head b.gt { top:2.4cqw; height:10cqw; }
 .rwfx .rw-bk { top:-27cqw; z-index:1; }
 
-.rwfx .shop-head b.gt { left:12%; right:12%; top:-2.5cqw; height:10cqw; }
+.rwfx .shop-head b.gt { left:12%; right:12%; top:-4cqw; height:10cqw; }
 .rwfx .shop-head b.gt svg { display:block; width:100%; height:100%; overflow:visible; }
 .rwfx .shop-head b.gt text { font-family:"Lilita One","Baloo 2",system-ui,sans-serif; font-size:9.5px; font-weight:400 !important; fill:var(--tc); stroke:var(--ts); stroke-width:2.6px; stroke-linejoin:round; paint-order:stroke fill; }
