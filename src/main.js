@@ -1767,14 +1767,55 @@
     o.querySelector('.ubtn').onclick = () => { o.hidden = true; applyGates(); render(); if (isH) { $('hotHouse').click(); return; } if (!isInv) { const t = document.querySelector('[data-tab="Shop"]'); t && t.click(); } else toast('Ayo ke Rawat, tanam pohon lagi!', 'star'); };
     applyGates(); render();
   }
+  const GD = { tab: false, plot: -1 };
   function updateGuide() {
     const tg = $('rwtg'); if (tg) tg.style.display = S.unlInv ? '' : 'none';
     const need = !S.cleaned || (S.unlInv && !S.unlShop && seedsTotal() > 0 && !S.planted);
     const t = document.querySelector('.tab[data-tab="Rawat"]'); if (t) t.classList.toggle('guide', need && !screenEl.classList.contains('rawat'));
     const fi = OWN.findIndex(Boolean), pg = S.cleaned && fi >= 0 && screenEl.classList.contains('rawat') && !PL[fi].planted && !PL[fi].prep && seedsTotal() > 0 && (!S.unlInv || (S.unlInv && !S.unlShop)) && $('seedpick').hidden;
     plotEls.forEach((el, i) => el.classList.toggle('pguide', !!pg && i === fi));
+    GD.tab = need && !screenEl.classList.contains('rawat'); GD.plot = pg ? fi : -1;
   }
   setInterval(updateGuide, 800);
+
+
+  // ================= TUTORIAL: sorotan gelap + kursor tangan =================
+  (() => {
+    const hole = document.createElement('div'), cur = document.createElement('img');
+    hole.id = 'spot'; cur.id = 'spcur'; cur.src = 'src/assets/images/ui/cursor_hand.webp'; cur.alt = '';
+    hole.hidden = cur.hidden = true; screenEl.appendChild(hole); screenEl.appendChild(cur);
+    const vis = id => { const e = $(id); return e && !e.hidden && e.style.display !== 'none'; };
+    function target() {
+      if (vis('lvpop') || vis('unl')) return null;
+      if (document.querySelector('#kitchen:not([hidden])')) return null;
+      const rawat = screenEl.classList.contains('rawat');
+      if (!S.cleaned) {
+        if (!rawat) return [document.querySelector('.tab[data-tab="Rawat"]'), 14];
+        const h = [...document.querySelectorAll('#rwdirty .hmr')].find(b => !b.hidden && !b.classList.contains('hit'));
+        return h ? [h, 10] : null;
+      }
+      if (GD.tab) return [document.querySelector('.tab[data-tab="Rawat"]'), 14];
+      if (rawat && GD.plot >= 0) return [plotEls[GD.plot].querySelector('.glow'), 8];
+      if (!rawat && !screenEl.classList.contains('peta')) {
+        const st = houseStep();
+        if (st === 1 && $('hotBox').style.display !== 'none') return [$('hotBox'), 6];
+        if (st >= 2 && !$('hpop').hidden) return [$('hpop'), 10];
+      }
+      return null;
+    }
+    function tick() {
+      let t = null; try { t = target(); } catch (e) {}
+      if (!t || !t[0]) { hole.hidden = cur.hidden = true; return; }
+      const r = t[0].getBoundingClientRect(), sr = screenEl.getBoundingClientRect(), pd = t[1];
+      if (!r.width || !r.height) { hole.hidden = cur.hidden = true; return; }
+      hole.hidden = cur.hidden = false;
+      const w = Math.max(r.width + pd * 2, 54), h = Math.max(r.height + pd * 2, 54), cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
+      Object.assign(hole.style, { left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: h + 'px' });
+      const cw = Math.max(54, sr.width * .17); cur.style.width = cw + 'px';
+      cur.style.left = (cx - cw * .42) + 'px'; cur.style.top = (cy - cw * .02) + 'px';
+    }
+    setInterval(tick, 90); tick();
+  })();
 
   // ================= RAWAT: perbaiki kebun dengan 3 tombol palu (kincir, bangunan, ladang) =================
   (() => {

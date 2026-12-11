@@ -1784,3 +1784,12 @@
 @keyframes rwShake2 { 0%,100% { transform:scale(1.03); } 20% { transform:translate(calc(-8*var(--u)),calc(4*var(--u))) scale(1.03); } 40% { transform:translate(calc(8*var(--u)),calc(-4*var(--u))) scale(1.03); } 60% { transform:translate(calc(-6*var(--u)),calc(-3*var(--u))) scale(1.03); } 80% { transform:translate(calc(5*var(--u)),calc(3*var(--u))) scale(1.03); } }
 .plot.pguide .glow { animation:plotPulse 1s ease-in-out infinite; }
 @keyframes plotPulse { 0%,100% { opacity:.15; transform:scale(.97); } 50% { opacity:1; transform:scale(1.03); } }
+
+/* ===== Tutorial: sorotan gelap + kursor tangan (menggantikan denyut) ===== */
+.tab.guide { animation:none !important; }
+.tab.guide::before { display:none !important; }
+.plot.pguide .glow { animation:none !important; opacity:0; }
+#spot { position:absolute; z-index:55; pointer-events:none; border-radius:calc(34*var(--u)); box-shadow:0 0 0 3000px rgba(8,6,2,.68); transition:left .25s, top .25s, width .25s, height .25s; }
+#spot[hidden], #spcur[hidden] { display:none; }
+#spcur { position:absolute; z-index:56; pointer-events:none; height:auto; filter:drop-shadow(0 calc(6*var(--u)) calc(6*var(--u)) rgba(0,0,0,.5)); transform-origin:42% 2%; animation:spTap 1s ease-in-out infinite; }
+@keyframes spTap { 0%,100% { transform:translate(0,calc(26*var(--u))) scale(1); } 45% { transform:translate(0,0) scale(.9); } 60% { transform:translate(0,0) scale(.86); } }
