@@ -1800,3 +1800,15 @@
 #rwBody .ditem { width:18cqw; }
 #rwBody .ditem img { width:15cqw; height:15cqw; }
 #rwBody .ditem b { font-size:5cqw; }
+
+/* ===== Modal hadiah = modal bawaan + pita & keranjang buah dari aset rw/. Susunan dibuat berjarak agar tidak tumpang tindih ===== */
+.rwfx .kmodal { overflow:visible; --tc:#fff3b0; --ts:#8c1d12; }
+.rwfx[data-rib="yellow"] .kmodal { --tc:#fff8d0; --ts:#8a4a00; }
+.rwfx[data-rib="blue"] .kmodal { --tc:#e8f4ff; --ts:#123f8c; }
+.rwfx .rw-bk { position:absolute; left:50%; top:-12cqw; width:40cqw; transform:translateX(-50%); z-index:3; pointer-events:none; filter:drop-shadow(0 1.2cqw 0 rgba(70,35,8,.35)); }
+.rwfx .shop-head { position:relative; margin-top:19cqw; height:17cqw; flex:none; padding:0 0 0 2cqw; }
+.rwfx .shop-head .rw-rib { position:absolute; left:50%; top:50%; width:80cqw; height:auto; transform:translate(-50%,-50%); z-index:0; pointer-events:none; filter:drop-shadow(0 1cqw 0 rgba(70,35,8,.3)); }
+.rwfx .shop-head b.gt { position:relative; z-index:1; flex:1; text-align:center; padding-right:0; font-size:6.4cqw; line-height:1; color:var(--tc); -webkit-text-stroke:1.2cqw var(--ts); paint-order:stroke fill; }
+.rwfx .shop-head button { position:absolute; right:1cqw; top:-15.5cqw; z-index:4; width:9cqw; height:9cqw; }
+.rwfx .umbody { margin-top:9cqw; }
+.rwfx #rwBody .rw-sub { margin:0 0 1cqw; }

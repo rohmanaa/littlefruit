@@ -963,6 +963,10 @@
   // ================= MODAL HADIAH: modal bawaan (data-modal="rwModal") =================
   // rwShow({ title, sub, items: [[gambar, jumlah, nama]], btn })
   function rwShow(o) {
+    const rm = $('rwModal'), box = rm.querySelector('.kmodal'), head = box.querySelector('.shop-head');
+    rm.classList.add('rwfx'); rm.dataset.rib = o.ribbon || 'red';
+    if (!box.querySelector('.rw-bk')) { box.insertAdjacentHTML('afterbegin', '<img class="rw-bk" src="src/assets/images/rw/ic_basket.webp" alt="">'); head.insertAdjacentHTML('afterbegin', '<img class="rw-rib" src="src/assets/images/rw/rib_red.webp" alt="">'); }
+    box.querySelector('.rw-rib').src = 'src/assets/images/rw/rib_' + rm.dataset.rib + '.webp';
     $('rwTitle').textContent = o.title;
     $('rwBody').innerHTML = (o.sub ? '<p class="rw-sub">' + o.sub + '</p>' : '')
       + '<div class="ditems">' + o.items.map(it => '<div class="ditem" title="' + it[2] + '"><img src="' + it[0] + '" alt=""><b>×' + fmt(it[1]) + '</b></div>').join('') + '</div>'
@@ -1032,7 +1036,7 @@
     try { localStorage.setItem(DKEY, JSON.stringify(D)); } catch (e) {}
     dGive(r); if (m) dGive(m);
     render(); renderDaily();
-    rwShow({ title: 'Daily Reward', sub: 'Login hari ke-' + day + (m ? ' · Bonus ' + day + ' hari!' : ''), items: dItemsOf(r).concat(m ? dItemsOf(m) : []) });
+    rwShow({ title: 'Daily Reward', ribbon: 'blue', sub: 'Login hari ke-' + day + (m ? ' · Bonus ' + day + ' hari!' : ''), items: dItemsOf(r).concat(m ? dItemsOf(m) : []) });
   }
   function dUpdate() {
     $('dailyBadge').style.display = dClaimed() ? 'none' : '';
@@ -1749,7 +1753,7 @@
     Object.keys(r.ferts).forEach(k => { S.ferts[k] += r.ferts[k]; items.push([FERTS.find(x => x.type === k).img, r.ferts[k], FERTS.find(x => x.type === k).name]); });
     Object.keys(r.potions).forEach(k => { S.potions[k] += r.potions[k]; items.push([QV + POTIONS.find(x => x.key === k).img + '.webp', r.potions[k], POTIONS.find(x => x.key === k).name]); });
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
-    rwShow({ title: 'Naik Level!', sub: 'Level ' + to + (nw.length ? ' · Terbuka: <b>' + nw.join(', ') + '</b>' : ''), items });
+    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? ' · Terbuka: <b>' + nw.join(', ') + '</b>' : ''), items });
   }
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
