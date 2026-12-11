@@ -1746,17 +1746,23 @@
   }
   function lvUpShow(from, to) {
     const r = lvRewardSum(from, to), tiles = [];
-    S.gold += r.gold; S.gem += r.gem; tiles.push([QV + 'hd_coin.webp', r.gold, 'Koin']); if (r.gem) tiles.push([QV + 'hd_gem.webp', r.gem, 'Gem']);
+    S.gold += r.gold; S.gem += r.gem; tiles.push(['coin', r.gold, 'Koin']); if (r.gem) tiles.push(['gem', r.gem, 'Gem']);
     Object.keys(r.seeds).forEach(k => { S.seeds[k] = (S.seeds[k] || 0) + r.seeds[k]; const sd = SEEDS.find(x => x.key === k); tiles.push([sd.img, r.seeds[k], sd.name]); });
     Object.keys(r.ferts).forEach(k => { S.ferts[k] += r.ferts[k]; const f = FERTS.find(x => x.type === k); tiles.push([f.img, r.ferts[k], f.name]); });
     Object.keys(r.potions).forEach(k => { S.potions[k] += r.potions[k]; const pt = POTIONS.find(x => x.key === k); tiles.push([QV + pt.img + '.webp', r.potions[k], pt.name]); });
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
-    $('luBody').innerHTML = Array.from({ length: 14 }, (_, i) => `<i class="lu-cf" style="--x:${(i * 7.3) % 100}%;--d:${(i % 5) * .35}s;--c:${['#ffd23a', '#ff5d73', '#6bd16b', '#6aa8ff', '#c07af0'][i % 5]}"></i>`).join('') + `<div class="lu-hero"><img class="lu-girl" src="src/assets/images/kit/lu_girl.webp" alt=""><div class="lu-star"><i class="lu-rays"></i><img src="src/assets/images/kit/star.webp" alt=""><span>Lv.<b>${to}</b></span></div><img class="lu-cat" src="src/assets/images/kit/lu_cat.webp" alt=""></div>`
-      + `<div class="lu-tag">Hadiah Level ${to}</div><div class="lu-grid">${tiles.map(t => `<div class="lu-t"><img src="${t[0]}" alt=""><b>x${fmt(t[1])}</b><small>${t[2]}</small></div>`).join('')}</div>`
-      + (nw.length ? `<p class="lu-new">Terbuka: <b>${nw.join(', ')}</b></p>` : '') + `<button class="ubtn big" id="luOk" type="button">Ambil</button>`;
-    $('luUp').hidden = false; $('luOk').onclick = () => { $('luUp').hidden = true; Snd.sfx('click', 150); };
+    const KT = 'src/assets/images/kit/', conf = Array.from({ length: 16 }, (_, i) => `<i class="lu-cf" style="--x:${(i * 6.9) % 100}%;--d:${(i % 5) * .35}s;--c:${['#ffd23a', '#ff5d73', '#6bd16b', '#6aa8ff', '#c07af0'][i % 5]}"></i>`).join('');
+    const ic = t => t[0] === 'coin' ? KT + 'lu_coin.webp' : t[0] === 'gem' ? KT + 'lu_gem.webp' : t[0];
+    let m = $('luUp'); if (!m) { m = document.createElement('div'); m.id = 'luUp'; screenEl.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('#luOk')) { m.hidden = true; Snd.sfx('click', 150); } }); }
+    m.innerHTML = conf + `<div class="lu-card"><img class="lu-bd" src="${KT}lu_board.webp" alt="">`
+      + `<div class="lu-title">Naik Level!</div><i class="lu-glow"></i><i class="lu-rays"></i>`
+      + `<img class="lu-girl" src="${KT}lu_girl.webp" alt=""><div class="lu-star"><img src="${KT}lu_laurel.webp" alt=""><span>Lv.<b>${to}</b></span></div><img class="lu-cat" src="${KT}lu_cat.webp" alt="">`
+      + `<div class="lu-tag">Hadiah Level ${to}</div>`
+      + `<div class="lu-grid n${tiles.length > 4 ? 'm' : tiles.length}">${tiles.map(t => `<div class="lu-t" title="${t[2]}"><img class="lu-tb" src="${KT}lu_tile.webp" alt=""><img class="lu-ti" src="${ic(t)}" alt=""><b>x${fmt(t[1])}</b></div>`).join('')}</div>`
+      + `<button class="lu-ok" id="luOk" type="button"><img src="${KT}lu_btn.webp" alt=""><span>Ambil</span></button></div>`
+      + (nw.length ? `<p class="lu-new">Terbuka: <b>${nw.join(', ')}</b></p>` : '');
+    m.hidden = false;
   }
-  $('luX').addEventListener('click', () => { $('luUp').hidden = true; });
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
     lvUpShow(from, to);
