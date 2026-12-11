@@ -635,7 +635,6 @@
   let rackFrom = 'inv', rackPick = null;   // rackPick: null = tertutup, nomor slot, atau -1 = Gudang Alat (laci)
   const rackTools = () => TOOLS.filter(t => S.toolsOwned[t.id] && !DECOR_T.includes(t.id));
   function renderRakMini() {
-    $('rakMini').innerHTML = S.toolSlots.map(id => { const t = id && TOOLS.find(x => x.id === id); return '<i>' + (t ? `<img src="${t.img}" alt="">` : '') + '</i>'; }).join('');
   }
   function renderRack() {
     let h = '';
@@ -657,7 +656,6 @@
   function openRack(from) { rackFrom = from; rackPick = null; $('inv').hidden = true; $('fridge').hidden = true; $('rack').hidden = false; renderRack(); }
   function closeRack() { $('rack').hidden = true; rackPick = null; if (rackFrom === 'inv') openInv(); }
   $('hotCab').addEventListener('click', () => openRack('inv'));
-  $('rakRawat').addEventListener('click', () => openRack('rawat'));
   $('rackBack').addEventListener('click', closeRack);
   $('rackHelp').addEventListener('click', () => toast('Tap slot untuk memilih alat yang dipakai. Alat di rak aktif di Rawat.'));
   $('rackSlots').addEventListener('click', e => {
