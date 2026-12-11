@@ -1765,10 +1765,10 @@
 /* ===== Rumah: kunci di kotak, popover Kunci / Buka / Masuk ===== */
 #hotBox { left:calc(273*var(--u)); top:calc(560*var(--u)); width:calc(220*var(--u)); height:calc(180*var(--u)); z-index:4; background:none; }
 #hotBox::before { content:"✨"; position:absolute; right:calc(20*var(--u)); top:calc(10*var(--u)); font-size:calc(50*var(--u)); animation:lockBob 1.6s ease-in-out infinite; }
-#hpop { z-index:5; width:auto; height:auto; padding:calc(12*var(--u)) calc(30*var(--u)); background:#fff6dc; border:calc(5*var(--u)) solid #b5803f; border-radius:calc(30*var(--u)); color:#5a3a15; font-weight:800; font-size:calc(40*var(--u)); white-space:nowrap; box-shadow:0 calc(8*var(--u)) 0 rgba(60,30,5,.35); animation:hpBob 1.3s ease-in-out infinite; cursor:pointer; }
+#hpop { z-index:5; width:calc(150*var(--u)); height:auto; padding:0; background:none; border:0; cursor:pointer; animation:hpBob 1.3s ease-in-out infinite; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(60,30,5,.3)); }
+#hpop .hb { width:100%; display:block; }
+#hpop .hi { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); max-width:54%; max-height:48%; width:auto; height:auto; }
 #hpop[hidden] { display:none; }
-#hpop i { font-style:normal; margin-right:calc(8*var(--u)); }
-#hpop::after { content:""; position:absolute; left:50%; bottom:calc(-22*var(--u)); margin-left:calc(-16*var(--u)); border:calc(16*var(--u)) solid transparent; border-top-color:#b5803f; border-bottom:0; }
 #hpop { translate:-50% -100%; }
 #hpop[data-st="1"] { left:calc(383*var(--u)); top:calc(560*var(--u)); }
 #hpop[data-st="2"], #hpop[data-st="3"] { left:calc(621*var(--u)); top:calc(668*var(--u)); }

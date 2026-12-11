@@ -1734,10 +1734,13 @@
 
   // ================= RUMAH: kunci tersembunyi di kotak -> buka gembok -> masuk =================
   const houseStep = () => S.unlHouse ? (S.houseIn ? 0 : 3) : S.lv < 10 ? 0 : S.houseKey ? 2 : 1;
+  const KEYSVG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g stroke="#7a4a08" stroke-width="5" stroke-linejoin="round" fill="#ffc928"><circle cx="30" cy="38" r="22"/><path d="M46 52 L88 88 L96 80 L90 74 L96 68 L84 56 L76 62 L56 40 Z"/></g><circle cx="30" cy="38" r="9" fill="#fff6dc" stroke="#7a4a08" stroke-width="4"/></svg>');
   function updateHouse() {
     const st = houseStep(), pop = $('hpop'), bx = $('hotBox'); if (!pop) return;
     bx.style.display = st === 1 ? '' : 'none';
-    pop.hidden = !st; pop.dataset.st = st; pop.innerHTML = ['', '<i>🔑</i> Kunci', '<i>🔓</i> Buka', '<i>🚪</i> Masuk'][st];
+    pop.hidden = !st; pop.dataset.st = st;
+    const ic = ['', KEYSVG, 'src/assets/images/kit/lock.webp', 'src/assets/images/kit/signpost.webp'][st];
+    const k = 'hp' + st; if (pop.dataset.k !== k) { pop.dataset.k = k; pop.innerHTML = '<img class="hb" src="src/assets/images/v2/rw_b_empty.webp" alt=""><img class="hi" src="' + ic + '" alt="">'; }
   }
   $('hotBox').addEventListener('click', () => {
     if (S.houseKey) return; S.houseKey = true; saveGame(); Snd.sfx('harvest', 0);
