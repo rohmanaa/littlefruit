@@ -1743,6 +1743,7 @@
     applyGates(); render();
   }
   function updateGuide() {
+    const tg = $('rwtg'); if (tg) tg.style.display = S.unlInv ? '' : 'none';
     const need = !S.cleaned || (S.unlInv && !S.unlShop && seedsTotal() > 0 && !S.planted);
     const t = document.querySelector('.tab[data-tab="Rawat"]'); if (t) t.classList.toggle('guide', need && !screenEl.classList.contains('rawat'));
   }
