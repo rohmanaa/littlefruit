@@ -72,6 +72,9 @@
   const growMult = () => careMult() * (1 + toolFx('grow') + potFx('grow')) * (fertOn() ? (S.fertMult || FERT_MULT) : 1);          // pengaruh tumbuh sendiri
 
   const stageOf = g => Math.min(7, Math.floor(g / 12.5));
+  // Gelembung perawatan: air muncul setiap ganti tahap (atau saat tanah layu), pupuk cukup sekali lagi saat pohon sudah besar
+  const needWater = p => p.planted && !p.dead && p.grow < 100 && !raining() && ((p.wStage | 0) < stageOf(p.grow) || tier(p.moist) === 'wilt');
+  const needFert = p => p.planted && !p.dead && p.grow >= 50 && p.grow < 90 && !p.fert2 && now() >= p.fertEnd && S.fertStock > 0;
   let stage = stageOf(S.grow), lastWater = waterLv();
   // Ukuran pohon di Home = progres target panen (collected/goal), bukan tahap tumbuh pohon yang sedang ditanam
   const viewIdx = () => Math.max(0, Math.min(7, Math.floor(S.collected / S.goal * 8)));
@@ -638,7 +641,7 @@
     if (p.kind === 'seed') { S.seeds[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.seeds[p.it.key] + ')'); }
     if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
-    if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0 }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
+    if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0, wStage: 0, fert2: false }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
     if (p.kind === 'tool') { giveTool(p.it.id); updateDeco(); toast(p.it.name + ' dipasang! ' + p.it.perk); }
     if (p.kind === 'pot') { S.potsOwned[p.it.id] = true; S.potUse = p.it.id; applyPot(); toast(p.it.name + ' dipasang!'); }
     if (p.kind === 'pack') {
@@ -1281,7 +1284,7 @@
   const prepping = p => !p.planted && p.prep > 0;
   const setSrc = (img, src) => { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } };
   const statusOf = p => prepping(p) ? PREP[p.prep].h : !p.planted ? 'Tap + untuk menanam' : p.dead ? 'Pohon Layu' : p.grow >= 100 ? 'Siap Dipanen!'
-    : raining() ? 'Disiram Hujan' : tier(p.moist) !== 'ok' ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : (now() >= p.nextFert && S.fertStock > 0) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
+    : raining() ? 'Disiram Hujan' : needWater(p) ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : needFert(p) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
   const ROWY = [688, 866, 1048, 1232];   // tengah tiap baris petak (u)
   const sheetOpen = () => !$('seedpick').hidden || !$('fertpick').hidden;
   function updatePop(showInfo) {   // popover alat melayang tepat di bawah petak terpilih
@@ -1310,7 +1313,8 @@
       if (s) { const sf = spFor(p, s); setSrc(img, spSrc(sf[0])); img.style.width = 'calc(' + sf[1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
       let b = null;
       if (prepping(p)) b = PREP[p.prep].b;
-      else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : tier(p.moist) !== 'ok' && !raining() ? 'water' : (p.grow < 90 && now() >= p.nextFert && now() >= p.fertEnd && S.fertStock > 0) ? 'bag' : null;
+      else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : needWater(p) ? 'water' : needFert(p) ? 'bag' : null;
+      if (raining() && p.planted) p.wStage = stageOf(p.grow);
       bub.hidden = !b;
       if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? 'src/assets/images/soil/shovel.webp' : V2 + BUB[b][1] + '.webp'); }
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
@@ -1513,7 +1517,7 @@
       if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return; }
       if (p.prep !== 6) { stepMsg(p); return; }
       pourAt(i, 'water');
-      playTool('water', () => { wetFx(i); qadd('plant'); Snd.sfx('grow', 300); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
+      playTool('water', () => { wetFx(i); qadd('plant'); Snd.sfx('grow', 300); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, wStage: 0, fert2: false, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
         floatText('Bibit tumbuh!', 'water', ...pc(i)); levelCheck(); render(); });
       return;
     }
@@ -1521,7 +1525,7 @@
     if (raining()) { toast('Sedang hujan, tanaman tidak perlu disiram'); return; }
     if (p.moist >= 95) { toast('Tanah sudah basah. Tidak perlu disiram'); return; }
     pourAt(i, 'water');
-    playTool('water', () => { wetFx(i); qadd('water'); p.moist = Math.min(100, p.moist + WATER + toolFx('water')); S.exp += 3; if (p === S) lastWater = waterLv();
+    playTool('water', () => { wetFx(i); qadd('water'); p.moist = Math.min(100, p.moist + WATER + toolFx('water')); p.wStage = stageOf(p.grow); S.exp += 3; if (p === S) lastWater = waterLv();
       floatText('+' + (WATER + toolFx('water')) + ' air', 'water', ...pc(i)); levelCheck(); render(); });
   });
   // ---- pupuk: pilih jenis bila punya lebih dari satu ----
@@ -1550,7 +1554,7 @@
     playTool('fert', () => {
       S.ferts[type]--; fertFx(i); qadd('fert'); S.exp += 3;
       if (!p.planted) { p.prep = 6; floatText('Pupuk meresap', 'fert', ...pc(i)); }
-      else { p.fertEnd = now() + f.ms * (p === S ? POT.fert : 1); p.fertMult = f.mult; p.nextFert = p.fertEnd + 120000; floatText('Subur x' + f.mult.toLocaleString('id-ID'), 'fert', ...pc(i)); }
+      else { p.fertEnd = now() + f.ms * (p === S ? POT.fert : 1); p.fertMult = f.mult; p.fert2 = true; p.nextFert = p.fertEnd + 120000; floatText('Subur x' + f.mult.toLocaleString('id-ID'), 'fert', ...pc(i)); }
       levelCheck(); render();
     });
   }
@@ -1601,8 +1605,8 @@
     const p = PL[sel], i = sel;
     if (key !== 'grape') { if (prepping(p) || !p.planted || p.dead) { toast('Pilih petak berisi pohon hidup dulu'); return; } }
     if (key === 'grow') { if (p.grow >= 100) { toast('Pohon sudah matang'); return; } p.grow = Math.min(100, p.grow + 15); if (p === S) checkStage(true); floatText('+15%', 'xp', ...pc(i)); popPlot(i); }
-    if (key === 'water') { if (p.moist >= 95) { toast('Tanah sudah basah'); return; } p.moist = 100; if (p === S) lastWater = waterLv(); wetFx(i); floatText('Air penuh', 'water', ...pc(i)); }
-    if (key === 'flower') { if (now() < p.fertEnd) { toast('Pupuk masih aktif'); return; } p.fertEnd = now() + 180000; p.fertMult = FERT_MULT; p.nextFert = p.fertEnd + 120000; fertFx(i); floatText('Subur x' + FERT_MULT, 'fert', ...pc(i)); }
+    if (key === 'water') { if (p.moist >= 95) { toast('Tanah sudah basah'); return; } p.moist = 100; p.wStage = stageOf(p.grow); if (p === S) lastWater = waterLv(); wetFx(i); floatText('Air penuh', 'water', ...pc(i)); }
+    if (key === 'flower') { if (now() < p.fertEnd) { toast('Pupuk masih aktif'); return; } p.fertEnd = now() + 180000; p.fertMult = FERT_MULT; p.fert2 = true; p.nextFert = p.fertEnd + 120000; fertFx(i); floatText('Subur x' + FERT_MULT, 'fert', ...pc(i)); }
     if (key === 'apple') { if (p.grow >= 100) { toast('Sudah matang. Panen dulu'); return; } if (p.pruned >= 3) { toast('Bonus panen sudah maksimal'); return; } p.pruned++; floatText('Hasil +' + pruneBonus(), 'gold', ...pc(i)); }
     if (key === 'grape') { S.exp += 150; floatText('+150 XP', 'xp', ...pc(i)); }
     S.potions[key]--; levelCheck(); render(); renderPots();
@@ -1624,7 +1628,7 @@
   // hujan menyiram bibit yang sudah ditimbun/dipupuk (langkah Siram otomatis)
   function rainPlant(p, i) {
     wetFx(i); qadd('plant'); Snd.sfx('grow', 300);
-    Object.assign(p, { planted: true, grow: 0, moist: 100, prep: 0, pruned: 0, nextFert: now() + 90000 });
+    Object.assign(p, { planted: true, grow: 0, moist: 100, prep: 0, pruned: 0, wStage: 0, fert2: false, nextFert: now() + 90000 });
     if (p === S) { stage = stageOf(S.grow); setSprite(); }
     S.exp += 5; floatText('Hujan menyiram bibit!', 'water', ...pc(i)); levelCheck(); render();
   }
