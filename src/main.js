@@ -286,7 +286,7 @@
   ];
   S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 };
   const potTotal = () => Object.values(S.potions).reduce((a, b) => a + b, 0);
-  S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'pupuk';
+  S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'bibit', shopMode = 'beli', shopPage = 0;
   const potImg = potEls;
   function applyPot() {
     const p = POTS.find(x => x.id === S.potUse), c = CARE_ON ? p.care : { water: 1, soil: 1, fert: 1 };
@@ -321,21 +321,40 @@
   PACKS.push(FEAT);
   const byId = (arr, id) => arr.find(x => x.id === id);
   const SPECIAL_F = ['fBoost'];
+  const DECOR_IDS = ['well', 'lantern', 'scare'];
   const shopList = tab => {
     const L = [], f = id => byId(FERTS, id), t = id => byId(TOOLS, id);
-    if (tab === 'pupuk') FERTS.filter(x => !x.gem).forEach(x => L.push([x, 'fert']));
     if (tab === 'bibit') SEEDS.forEach(x => L.push([x, 'seed']));
-    if (tab === 'alat') {
-      ['can', 'pruners'].forEach(id => L.push([t(id), 'tool']));
-      POTS.forEach(x => L.push([x, 'pot']));
-      TOOLS.filter(x => (x.tab || 'alat') === 'alat' && !x.gem && x.id !== 'scare' && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
+    if (tab === 'pot') POTS.forEach(x => L.push([x, 'pot']));
+    if (tab === 'pupuk') FERTS.filter(x => !x.gem).forEach(x => L.push([x, 'fert']));
+    if (tab === 'alat') ['can', 'pruners'].forEach(id => L.push([t(id), 'tool'])), TOOLS.filter(x => !x.gem && !DECOR_IDS.includes(x.id) && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
+    if (tab === 'dekor') DECOR_IDS.forEach(id => L.push([t(id), 'tool']));
+    if (tab === 'lain') {
+      POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert']));
+      PACKS.filter(x => x.id).forEach(x => L.push([x, 'pack']));
     }
-    if (tab === 'spesial') { POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert'])); TOOLS.filter(x => (x.tab || 'alat') === 'alat' && (x.gem || x.id === 'scare')).forEach(x => L.push([x, 'tool'])); }
     return L;
   };
+  const BUY_TABS = [['bibit', 'Bibit', 'sprout'], ['pot', 'Pot', 'pot'], ['pupuk', 'Pupuk', 'fert'], ['alat', 'Alat', 'shovel'], ['dekor', 'Dekorasi', 'fence'], ['lain', 'Lainnya', 'star']];
+  const SELL_TABS = [['tas', 'Tas', 'sprout'], ['kulkas', 'Kulkas', 'scale']];
+  const SHIC = 'src/assets/images/shop/ic/', SH_PAGE = 6;
+  const sellValue = (id, inF) => { const fr = DEX.find(x => x.id === id), st = fruitStat(id, inF); return Math.round(st.fresh * fr.sell + st.wilt * fr.sell * WILT_PRICE); };
+  function sellList(tab) {
+    rotCheck(); const inF = tab === 'kulkas', L = [];
+    DEX.forEach(f => { const st = fruitStat(f.id, inF); if (st.n > 0) L.push({ f, st, inF }); });
+    return L;
+  }
+  function sellCard(e) {
+    const { f, st, inF } = e, val = sellValue(f.id, inF);
+    return `<div class="scard"><div class="im"><img src="${FR + f.id + '.webp'}" alt="">${seedBdg(st.n)}</div><h4>${f.name}</h4><p>${st.wilt ? 'Layu ' + st.wilt + ' · ' : ''}Busuk ${fmtLeft(st.left)}</p><button class="sbuy sell" data-sell="${f.id}" data-f="${inF ? 1 : 0}"><i class="coin"></i>${fmt(val)}</button></div>`;
+  }
   function shopCard(it, kind) {
     if (kind === 'seed' && it.active && seedLv(it.key) > S.lv) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Terbuka di Level ${seedLv(it.key)}</p><button class="sbuy poor" disabled>Lv.${seedLv(it.key)}</button></div>`;
     if (kind === 'seed' && !it.active) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p><button class="sbuy poor" disabled>Terkunci</button></div>`;
+    if (kind === 'pack') {
+      const done = it.once && S.packBought[it.id];
+      return `<div class="scard">${it.tag ? `<span class="ptag ${it.tag === 'Terbaik' ? 'best' : ''}">${it.tag}</span>` : ''}<div class="im"><img src="${it.img || it.ban}" alt=""></div><h4>${it.amt ? (it.give.gem ? '' : '') + it.amt + (it.give.gem ? ' Gem' : ' Gold') : it.name}</h4><p>${it.bonus || it.perk}</p>${done ? '<button class="sbuy used" disabled>Dimiliki</button>' : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`}</div>`;
+    }
     const own = kind === 'tool' && S.toolsOwned[it.id];
     const used = kind === 'pot' && S.potUse === it.id, has = kind === 'pot' && S.potsOwned[it.id];
     const buy = `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
@@ -345,32 +364,26 @@
     return `<div class="scard">${own || used ? aktifChip : ''}<div class="im"><img src="${src}" alt="">${seedBdg(cnt)}</div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
   }
   function renderShop() {
-    document.querySelectorAll('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === shopTab));
-    const g = $('shopGrid'); let h = ''; g.parentNode.appendChild($('shopFeat'));
-    shopList(shopTab).forEach(([it, k]) => { h += shopCard(it, k); });
-    if (shopTab === 'koin') h += '<div class="shead">Paket</div>';
-    if (shopTab === 'koin') PACKS.filter(it => it.ban || it.feat).forEach(it => {
-      const done = it.once && S.packBought[it.id];
-      const btn = done ? '<button class="sbuy used" disabled>Dimiliki</button>' : `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
-      if (it.ban) h += `<div class="sban hero${done ? ' done' : ''}"><img src="${it.ban}" alt="${it.name}"><p>${it.perk}</p>${btn.replace('class="sbuy', 'class="sbuy sbp')}</div>`;
-    });
-    if (shopTab === 'koin') [['g', 'Beli Gold'], ['m', 'Beli Gem']].forEach(([pre, head]) => {
-      h += `<div class="shead">${head}</div><div class="pgrid">`;
-      PACKS.filter(it => it.id && it.id[0] === pre).forEach(it => {
-        const ic = it.give.gem ? '<i class="gemi"></i>' : '<i class="coin"></i>';
-        h += `<div class="pcard">${it.tag ? `<span class="ptag ${it.tag === 'Terbaik' ? 'best' : ''}">${it.tag}</span>` : ''}<div class="im"><img src="${it.img}" alt=""></div><h4>${ic}${it.amt}</h4><p>${it.bonus || '&nbsp;'}</p><button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button></div>`;
-      });
-      h += '</div>';
-    });
-    g.innerHTML = h; g.scrollTop = 0;
-    const F = $('shopFeat'); F.hidden = shopTab !== 'pupuk';
-    if (!F.hidden) g.insertBefore(F, g.firstChild);
-    F.innerHTML = `<img class="fr" src="${SH}ribbon_pilihan.webp" alt=""><b class="ft">Item Pilihan</b><span class="fb"><img src="${SH}ribbon_terbatas.webp" alt=""><b>Terbatas!</b></span><img class="fi" src="${SH}bundle.webp" alt=""><div class="fchips"><div class="fc"><img src="${V2}ft_soil.webp" alt=""><b>x5</b></div><div class="fc"><img src="${V2}ft_crystal.webp" alt=""><b>x5</b></div><div class="fc"><img src="${V2}pt_water.webp" alt=""><b>x3</b></div></div><div class="fbar"><h4>${FEAT.name}</h4><button class="fbuy ${canPay(FEAT) ? '' : 'poor'}" data-buy="${FEAT.id}"><i class="gemi"></i>${fmt(FEAT.gem)}</button>`;
+    const buy = shopMode === 'beli', tabs = buy ? BUY_TABS : SELL_TABS;
+    if (!tabs.some(t => t[0] === shopTab)) shopTab = tabs[0][0];
+    document.querySelectorAll('#shopMode button').forEach(b => b.classList.toggle('on', b.dataset.m === shopMode));
+    $('shopTabs').innerHTML = tabs.map(t => `<button data-st="${t[0]}" class="${t[0] === shopTab ? 'on' : ''}"><img src="${SHIC + t[2]}.webp" alt=""><span>${t[1]}</span></button>`).join('');
+    const items = buy ? shopList(shopTab).map(([it, k]) => shopCard(it, k)) : sellList(shopTab).map(sellCard);
+    const pages = Math.max(1, Math.ceil(items.length / SH_PAGE)); shopPage = Math.max(0, Math.min(shopPage, pages - 1));
+    const g = $('shopGrid');
+    g.innerHTML = items.length ? items.slice(shopPage * SH_PAGE, shopPage * SH_PAGE + SH_PAGE).join('') : '<div class="sh-empty"><b>' + (buy ? 'Belum ada barang' : 'Belum ada yang bisa dijual') + '</b><span>' + (buy ? 'Barang akan segera hadir.' : 'Panen buah dulu, lalu jual di sini.') + '</span></div>';
+    g.scrollTop = 0; $('shopFeat').hidden = true;
+    $('shopPg').classList.toggle('one', pages <= 1);
+    $('spDots').innerHTML = Array.from({ length: pages }, (_, i) => `<i class="${i === shopPage ? 'on' : ''}"></i>`).join('');
+    $('spPrev').classList.toggle('off', shopPage <= 0); $('spNext').classList.toggle('off', shopPage >= pages - 1);
   }
-  function openShop() { $('shop').hidden = false; renderShop(); }
+  function openShop() { $('shop').hidden = false; shopPage = 0; renderShop(); }
   function closeShop() { $('shop').hidden = true; $('modal').hidden = true; }
   
-  $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { shopTab = b.dataset.st; renderShop(); } });
+  $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { shopTab = b.dataset.st; shopPage = 0; renderShop(); } });
+  $('shopMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.m !== shopMode) { shopMode = b.dataset.m; shopTab = shopMode === 'beli' ? 'bibit' : 'tas'; shopPage = 0; renderShop(); } });
+  $('spPrev').addEventListener('click', () => { if (shopPage > 0) { shopPage--; renderShop(); } });
+  $('spNext').addEventListener('click', () => { shopPage++; renderShop(); });
 
 
   // ================= INVENTORI =================
@@ -607,7 +620,9 @@
   function closeFridge() { $('fridge').hidden = true; fridgeMan = false; }
   // ---- Dapur: tap rumah di Home -> layar dapur penuh tanpa HUD, hanya tombol Kembali ----
   const openKitchen = () => { $('kitchen').hidden = false; Snd.sfx && Snd.sfx('buy', 120); };
-  const closeKitchen = () => { $('kitchen').hidden = true; };
+  const closeKitchen = () => { $('kitchen').hidden = true; $('stove').hidden = true; };
+  $('hotStove').addEventListener('click', () => { $('stove').hidden = false; });   // tap kompor -> tampilan dekat kompor
+  $('sBack').addEventListener('click', () => { $('stove').hidden = true; });
   $('hotHouse').addEventListener('click', openKitchen);
   $('kBack').addEventListener('click', closeKitchen);
   $('hotFridge').addEventListener('click', openFridge);
@@ -714,6 +729,11 @@
   });
   [$('shopGrid'), $('shopFeat')].forEach(el => el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sell) {   // Jual: semua stok buah ini (dari tas / kulkas)
+      const id = b.dataset.sell, inF = b.dataset.f === '1', st = fruitStat(id, inF); if (st.n <= 0) return;
+      const gold = sellFruit(id, st.n, inF); S.gold += gold; bump($('curGold')); Snd.sfx('buy', 200); render(); renderShop();
+      toast('Terjual ' + st.n + ' ' + DEX.find(x => x.id === id).name + ': +' + fmt(gold) + ' Gold', 'ok'); return;
+    }
     if (b.dataset.use) { S.potUse = b.dataset.use; applyPot(); toast('Pakai ' + POT.name); renderShop(); return; }
     if (b.dataset.buy) {
       const f = FERTS.find(x => x.id === b.dataset.buy); if (f) return ask(f, 'fert');
@@ -1115,7 +1135,7 @@
   function showTab(name, fromRoute) {
     Prof.close(true);
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
-    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; closeInv(); closeDaily();
+    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; closeInv(); closeDaily();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); screenEl.classList.toggle('home', name === 'Home'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');

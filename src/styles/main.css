@@ -1838,3 +1838,49 @@
 .dcspk[data-for="dcWell"] { left:calc(300*var(--u)); top:calc(1312*var(--u)); width:calc(235*var(--u)); height:calc(245*var(--u)); z-index:3; }
 #dcScare { left:calc(690*var(--u)); top:calc(1338*var(--u)); width:calc(122*var(--u)); z-index:3; }
 .dcspk[data-for="dcScare"] { left:calc(690*var(--u)); top:calc(1338*var(--u)); width:calc(122*var(--u)); height:calc(188*var(--u)); z-index:3; }
+/* Kompor: tap kompor di dapur -> tampilan dekat (POV kompor), tombol Kembali ke dapur */
+#kitchen svg.kbg { display:block; }
+#kitchen .khot { fill:transparent; cursor:pointer; pointer-events:all; -webkit-tap-highlight-color:transparent; }
+#stove { inset:0; z-index:61; background:#3a1d08; overflow:hidden; }
+#stove[hidden] { display:none; }
+#stove .kbg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 50%; }
+#stove .bkbtn { z-index:2; }
+
+/* ================= Shop: tampilan baru (latar toko penuh + panel perkamen) ================= */
+#shop { left:0; right:0; top:0; bottom:0; overflow:hidden; background:#a85a1c url("../assets/images/shop/bg_new.webp") top center / calc(941*var(--u)) auto no-repeat; }
+#shop .sh-bld { display:none; }
+#shop .shop-panel.wood { inset:auto; left:calc(34*var(--u)); right:calc(34*var(--u)); top:calc(636*var(--u)); height:calc(886*var(--u)); padding:calc(12*var(--u)) calc(6*var(--u)) 0; gap:calc(10*var(--u)); background:none; border:0; box-shadow:none; border-radius:0; }
+#shop { z-index:2; }   /* di bawah HUD atas & navbar (z 3) */
+.screen:has(#shop:not([hidden])) #dim { opacity:0 !important; }
+
+/* ===== Shop v2: tab Beli/Jual, kategori di kiri, grid 3 kolom + halaman ===== */
+#shop .sh-mode { position:absolute; left:calc(150*var(--u)); top:calc(548*var(--u)); width:calc(650*var(--u)); height:calc(88*var(--u)); display:flex; gap:calc(10*var(--u)); z-index:2; }
+#shop .sh-mode button { flex:1; display:flex; align-items:center; justify-content:center; gap:calc(14*var(--u)); border:calc(3*var(--u)) solid #6b3a14; border-bottom:0; border-radius:calc(32*var(--u)) calc(32*var(--u)) 0 0; background:linear-gradient(#a2612b,#7a4119); color:#f6dfae; font-size:calc(38*var(--u)); font-weight:800; line-height:1; cursor:pointer; text-shadow:0 calc(2*var(--u)) 0 rgba(50,20,0,.45); }
+#shop .sh-mode button img { width:calc(54*var(--u)); height:auto; filter:drop-shadow(0 calc(2*var(--u)) 0 rgba(50,20,0,.35)); }
+#shop .sh-mode button.on { background:linear-gradient(#fff1a6,#f7c53f 70%,#eeb02a); border-color:#b0701c; color:#5a2a0a; text-shadow:none; }
+#shop .shop-panel.wood { flex-direction:row; gap:calc(12*var(--u)); padding:calc(14*var(--u)); }
+#shop .shop-tabs { flex:none; width:calc(214*var(--u)); flex-direction:column; justify-content:flex-start; gap:calc(10*var(--u)); padding:calc(12*var(--u)) calc(10*var(--u)); border-radius:calc(26*var(--u)); background:linear-gradient(#a9702f,#8c5224); box-shadow:inset 0 calc(4*var(--u)) calc(8*var(--u)) rgba(60,25,5,.45); }
+#shop .shop-tabs button { flex:none; width:100%; height:calc(84*var(--u)); display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:calc(10*var(--u)); padding:0 calc(10*var(--u)); border:calc(3*var(--u)) solid #6b3a14 !important; border-radius:calc(22*var(--u)); background:linear-gradient(#d9a05a,#bd843f) !important; color:#4a2408; font-size:calc(29*var(--u)); font-weight:800; text-align:left; box-shadow:0 calc(3*var(--u)) 0 rgba(60,25,5,.35); }
+#shop .shop-tabs button img { width:calc(54*var(--u)); height:calc(54*var(--u)); object-fit:contain; flex:none; }
+#shop .shop-tabs button span { font-size:calc(26*var(--u)); -webkit-text-stroke:0; color:inherit; }
+#shop .shop-tabs button.on { background:linear-gradient(#fff1a6,#f7c53f 70%,#eeb02a) !important; border-color:#b0701c !important; color:#5a2a0a; }
+#shop .shop-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:calc(8*var(--u)); }
+#shop .shop-grid { flex:1; min-height:0; overflow:hidden; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:calc(10*var(--u)); padding:0; background:none; box-shadow:none; border-radius:0; }
+#shop .scard { height:100%; min-width:0; padding:0; gap:calc(2*var(--u)); justify-content:space-between; border-width:calc(22*var(--u)) !important; border-image-width:calc(22*var(--u)) !important; border-image-slice:62 fill !important; }
+#shop .scard .im { height:calc(138*var(--u)); width:100%; }
+#shop .scard .im img { max-height:calc(138*var(--u)); max-width:92%; }
+#shop .scard h4 { font-size:calc(25*var(--u)); text-align:center; }
+#shop .scard p { font-size:calc(16*var(--u)); min-height:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-align:center; }
+#shop .sbuy { height:calc(62*var(--u)); font-size:calc(28*var(--u)); border-width:0 calc(30*var(--u)); border-image-width:0 calc(30*var(--u)) 0 calc(30*var(--u)); }
+#shop .scard .seed-bdg { width:calc(70*var(--u)); height:calc(36*var(--u)); top:calc(-6*var(--u)); right:calc(-14*var(--u)); }
+#shop .scard .tagon, #shop .scard .ptag { transform:scale(.8); transform-origin:top left; }
+#shop .sh-pg { flex:none; height:calc(76*var(--u)); display:flex; align-items:center; justify-content:center; gap:calc(26*var(--u)); }
+#shop .sh-pg button { width:calc(70*var(--u)); height:calc(70*var(--u)); padding:0; border:0; background:none; display:grid; place-items:center; cursor:pointer; }
+#shop .sh-pg button img { width:100%; height:100%; object-fit:contain; }
+#shop .sh-pg button.off { opacity:.35; pointer-events:none; filter:grayscale(.4); }
+#shop .sh-pg.one button { visibility:hidden; }
+#shop #spDots { display:flex; gap:calc(14*var(--u)); }
+#shop #spDots i { width:calc(26*var(--u)); height:calc(26*var(--u)); border-radius:50%; background:#9a5a26; border:calc(3*var(--u)) solid #6b3a14; }
+#shop #spDots i.on { background:#ffd23d; border-color:#a8691a; }
+#shop .sh-empty { grid-column:1 / -1; grid-row:1 / -1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(8*var(--u)); color:#7a4a1c; text-align:center; }
+#shop .sh-empty b { font-size:calc(34*var(--u)); } #shop .sh-empty span { font-size:calc(24*var(--u)); font-weight:700; }

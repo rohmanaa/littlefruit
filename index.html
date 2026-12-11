@@ -123,12 +123,14 @@ html:not(.ready) body{overflow:hidden}
   <span id="klaim" hidden></span><span id="cnum" hidden></span><span id="ckclip" hidden></span>
 
   <section class="a" id="shop" hidden aria-label="Toko">
-    <div class="sh-bld"><img src="src/assets/images/shop/building.webp" alt=""><b class="gt">Shop</b></div>
+    <div class="sh-mode" id="shopMode"><button data-m="beli" class="on"><img src="src/assets/images/shop/ic/cart.webp" alt=""><span>Beli</span></button><button data-m="jual"><img src="src/assets/images/shop/ic/swap.webp" alt=""><span>Jual</span></button></div>
     <div class="wood shop-panel">
-      
-      <div class="shop-grid" id="shopGrid"></div>
+      <div class="shop-tabs" id="shopTabs"></div>
+      <div class="shop-main">
+        <div class="shop-grid" id="shopGrid"></div>
+        <div class="sh-pg" id="shopPg"><button id="spPrev" aria-label="Sebelumnya"><img src="src/assets/images/shop/ic/prev.webp" alt=""></button><div id="spDots"></div><button id="spNext" aria-label="Berikutnya"><img src="src/assets/images/shop/ic/next.webp" alt=""></button></div>
+      </div>
       <div class="sh-feat" id="shopFeat" hidden></div>
-      <div class="shop-tabs" id="shopTabs"><button data-st="pupuk" class="on"><img src="src/assets/images/fert/soil.webp" alt=""><span>Pupuk</span></button><button data-st="bibit"><img src="src/assets/images/v2/rw_i_seed.webp" alt=""><span>Bibit</span></button><button data-st="alat"><img src="src/assets/images/v2/rw_i_shovel.webp" alt=""><span>Alat</span></button><button data-st="spesial"><img src="src/assets/images/shop/ic_spesial.webp" alt=""><span>Spesial</span></button><button data-st="koin"><img src="src/assets/images/shop/ic_koin.webp" alt=""><span>Koin</span></button></div>
     </div>
   </section>
   <section class="a" id="inv" hidden aria-label="Inventori">
@@ -157,7 +159,8 @@ html:not(.ready) body{overflow:hidden}
     <div class="fpanel" id="fPanel" hidden></div>
     <button class="bkbtn" id="fBack" aria-label="Kembali ke Inventori"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button>
   </section>
-  <section class="a" id="kitchen" hidden aria-label="Dapur"><img class="kbg" src="src/assets/images/kitchen/bg.webp" alt=""><button class="bkbtn" id="kBack" aria-label="Kembali ke Home"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button></section>
+  <section class="a" id="kitchen" hidden aria-label="Dapur"><svg class="kbg" viewBox="0 0 941 1672" preserveAspectRatio="xMidYMid slice" aria-hidden="false"><image href="src/assets/images/kitchen/bg.webp" width="941" height="1672"/><rect class="khot" id="hotStove" x="312" y="680" width="200" height="285" rx="24" aria-label="Kompor"/></svg><button class="bkbtn" id="kBack" aria-label="Kembali ke Home"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button></section>
+  <section class="a" id="stove" hidden aria-label="Kompor"><img class="kbg" src="src/assets/images/kitchen/stove.webp" alt=""><button class="bkbtn" id="sBack" aria-label="Kembali ke Dapur"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button></section>
   <section class="a" id="rack" hidden aria-label="Rak Alat">
     <div class="rimg" id="rImg">
       <img class="rbg" src="src/assets/images/rack/bg.webp" alt="">
