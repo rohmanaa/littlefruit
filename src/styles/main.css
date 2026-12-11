@@ -1793,3 +1793,31 @@
 #spot[hidden], #spcur[hidden] { display:none; }
 #spcur { position:absolute; z-index:56; pointer-events:none; height:auto; filter:drop-shadow(0 calc(6*var(--u)) calc(6*var(--u)) rgba(0,0,0,.5)); transform-origin:42% 2%; animation:spTap 1s ease-in-out infinite; }
 @keyframes spTap { 0%,100% { transform:translate(0,calc(26*var(--u))) scale(1); } 45% { transform:translate(0,0) scale(.9); } 60% { transform:translate(0,0) scale(.86); } }
+
+/* ===== Modal Naik Level (bingkai kayu reusable + cahaya CSS) ===== */
+#luUp .kmodal { position:relative; overflow:visible; }
+#luUp .umbody { position:relative; overflow:hidden; padding:2cqw 3cqw 4cqw; gap:2cqw; }
+.lu-hero, .lu-tag, .lu-grid, .lu-new, #luUp .ubtn { z-index:1; } .lu-hero { position:relative; width:100%; height:44cqw; display:flex; align-items:flex-end; justify-content:center; }
+.lu-hero::before { content:""; position:absolute; left:50%; top:46%; width:70cqw; height:70cqw; transform:translate(-50%,-50%); background:radial-gradient(circle,rgba(255,235,120,.95) 0,rgba(255,214,70,.45) 38%,rgba(255,214,70,0) 68%); animation:luGlow 2s ease-in-out infinite; }
+.lu-girl, .lu-cat { position:absolute; bottom:0; width:25cqw; filter:drop-shadow(0 1cqw 0 rgba(70,35,8,.25)); animation:luBob 1.6s ease-in-out infinite; }
+.lu-girl { left:0; } .lu-cat { right:0; animation-delay:-.8s; }
+.lu-star { position:relative; width:38cqw; height:38cqw; display:grid; place-items:center; animation:luStar .7s cubic-bezier(.2,1.6,.4,1) both; }
+.lu-star img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 0 3cqw rgba(255,210,60,.95)); }
+.lu-rays { position:absolute; left:50%; top:50%; width:82cqw; height:82cqw; margin:-41cqw 0 0 -41cqw; border-radius:50%; background:repeating-conic-gradient(rgba(255,236,140,.55) 0 7deg,rgba(255,236,140,0) 7deg 22deg); -webkit-mask:radial-gradient(circle,#000 18%,transparent 66%); mask:radial-gradient(circle,#000 18%,transparent 66%); animation:luSpin 14s linear infinite; }
+.lu-star span { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; line-height:.9; font-weight:800 !important; color:#7a1f10; margin-top:1cqw; font-size:5cqw; }
+.lu-star span b { font-size:13cqw; font-weight:800 !important; -webkit-text-stroke:.8cqw #fff3b0; paint-order:stroke fill; }
+.lu-tag { position:relative; padding:1.2cqw 8cqw 1.5cqw; border-radius:5cqw; font-weight:800 !important; font-size:4.6cqw; color:#5a2a0a; background:linear-gradient(#fff2c8,#f6d890); border:.6cqw solid #c9953f; box-shadow:0 .8cqw 0 rgba(120,70,20,.25); }
+.lu-grid { position:relative; display:flex; flex-wrap:wrap; justify-content:center; gap:2cqw; width:100%; }
+.lu-t { width:19cqw; padding:1.6cqw 0 1.4cqw; display:flex; flex-direction:column; align-items:center; gap:.4cqw; border-radius:3cqw; background:linear-gradient(#fff9e6,#f8e3b0); border:.5cqw solid #e2bd78; animation:luPop .45s cubic-bezier(.2,1.5,.4,1) both; }
+.lu-t:nth-child(2) { animation-delay:.08s } .lu-t:nth-child(3) { animation-delay:.16s } .lu-t:nth-child(4) { animation-delay:.24s } .lu-t:nth-child(5) { animation-delay:.32s } .lu-t:nth-child(6) { animation-delay:.4s }
+.lu-t img { width:12cqw; height:12cqw; object-fit:contain; }
+.lu-t b { font-size:4.4cqw; font-weight:800 !important; color:#5a2a0a; }
+.lu-t small { font-size:2.6cqw; font-weight:700 !important; color:#8a6a45; text-align:center; line-height:1; padding:0 .6cqw; }
+.lu-new { margin:0; font-size:3.4cqw; font-weight:700 !important; color:#5a2a0a; } .lu-new b { color:#3a7a1a; font-weight:800 !important; }
+.lu-cf { z-index:0; position:absolute; top:-3cqw; left:var(--x); width:2cqw; height:3.4cqw; border-radius:.5cqw; background:var(--c); opacity:0; pointer-events:none; animation:luFall 2.6s linear var(--d) infinite; }
+@keyframes luGlow { 50% { opacity:.65; transform:translate(-50%,-50%) scale(1.08); } }
+@keyframes luBob { 50% { transform:translateY(-1.2cqw); } }
+@keyframes luSpin { to { transform:rotate(360deg); } }
+@keyframes luStar { from { transform:scale(.2) rotate(-25deg); opacity:0; } }
+@keyframes luPop { from { transform:scale(.4); opacity:0; } }
+@keyframes luFall { 0% { transform:translateY(0) rotate(0); opacity:1; } 100% { transform:translateY(95cqw) rotate(420deg); opacity:.9; } }

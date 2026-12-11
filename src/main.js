@@ -1726,11 +1726,40 @@
     }
     popup('<div class="lvlock"></div><h3>' + f.n + ' Terkunci</h3><p>' + f.d + '</p>' + (f.flag ? '<p class="lvreq"><b>' + f.how + '</b></p>' : '<p class="lvreq">Buka di <b>Level ' + f.lv + '</b></p><p class="lvnow">Levelmu sekarang: ' + S.lv + '</p>'));
   }, true);
+  // ---- Hadiah naik level: koin, gem, bibit, pupuk, ramuan (tergantung level) ----
+  function lvReward(L) {
+    const r = { gold: 100 + 50 * L, gem: L % 5 === 0 ? 10 + L : L % 2 === 0 ? 5 : 0, seeds: {}, ferts: {}, potions: {} };
+    const ks = Object.keys(SEED_LV).filter(k => SEED_LV[k] <= L), nk = Object.keys(SEED_LV).find(k => SEED_LV[k] === L);
+    r.seeds[nk || ks[L % ks.length]] = nk ? 3 : 2;      // level yang membuka tanaman baru: bibitnya 3
+    if (L === 4) r.ferts.soil = 3;
+    else if (L % 3 === 0) r.ferts[L < 10 ? 'soil' : L < 20 ? 'coal' : 'gold'] = 2;
+    if (L % 5 === 0) r.potions[['grow', 'water', 'flower'][(L / 5 - 1) % 3]] = 1;
+    return r;
+  }
+  function lvRewardSum(from, to) {
+    const t = { gold: 0, gem: 0, seeds: {}, ferts: {}, potions: {} };
+    for (let L = from + 1; L <= to; L++) {
+      const r = lvReward(L); t.gold += r.gold; t.gem += r.gem;
+      ['seeds', 'ferts', 'potions'].forEach(k => Object.keys(r[k]).forEach(x => { t[k][x] = (t[k][x] || 0) + r[k][x]; }));
+    }
+    return t;
+  }
+  function lvUpShow(from, to) {
+    const r = lvRewardSum(from, to), tiles = [];
+    S.gold += r.gold; S.gem += r.gem; tiles.push([QV + 'hd_coin.webp', r.gold, 'Koin']); if (r.gem) tiles.push([QV + 'hd_gem.webp', r.gem, 'Gem']);
+    Object.keys(r.seeds).forEach(k => { S.seeds[k] = (S.seeds[k] || 0) + r.seeds[k]; const sd = SEEDS.find(x => x.key === k); tiles.push([sd.img, r.seeds[k], sd.name]); });
+    Object.keys(r.ferts).forEach(k => { S.ferts[k] += r.ferts[k]; const f = FERTS.find(x => x.type === k); tiles.push([f.img, r.ferts[k], f.name]); });
+    Object.keys(r.potions).forEach(k => { S.potions[k] += r.potions[k]; const pt = POTIONS.find(x => x.key === k); tiles.push([QV + pt.img + '.webp', r.potions[k], pt.name]); });
+    const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
+    $('luBody').innerHTML = Array.from({ length: 14 }, (_, i) => `<i class="lu-cf" style="--x:${(i * 7.3) % 100}%;--d:${(i % 5) * .35}s;--c:${['#ffd23a', '#ff5d73', '#6bd16b', '#6aa8ff', '#c07af0'][i % 5]}"></i>`).join('') + `<div class="lu-hero"><img class="lu-girl" src="src/assets/images/kit/lu_girl.webp" alt=""><div class="lu-star"><i class="lu-rays"></i><img src="src/assets/images/kit/star.webp" alt=""><span>Lv.<b>${to}</b></span></div><img class="lu-cat" src="src/assets/images/kit/lu_cat.webp" alt=""></div>`
+      + `<div class="lu-tag">Hadiah Level ${to}</div><div class="lu-grid">${tiles.map(t => `<div class="lu-t"><img src="${t[0]}" alt=""><b>x${fmt(t[1])}</b><small>${t[2]}</small></div>`).join('')}</div>`
+      + (nw.length ? `<p class="lu-new">Terbuka: <b>${nw.join(', ')}</b></p>` : '') + `<button class="ubtn big" id="luOk" type="button">Ambil</button>`;
+    $('luUp').hidden = false; $('luOk').onclick = () => { $('luUp').hidden = true; Snd.sfx('click', 150); };
+  }
+  $('luX').addEventListener('click', () => { $('luUp').hidden = true; });
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
-    const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => '<li>' + f.n + '</li>').join('') + SEEDS.filter(s => s.active && seedLv(s.key) > from && seedLv(s.key) <= to).map(s => '<li>' + s.name + ' (buah/sayur baru)</li>').join('');
-    popup('<h3>Naik Level! Lv ' + to + '</h3>' + (nw ? '<p>Fitur baru terbuka:</p><ul>' + nw + '</ul>' : '<p>Terus berkebun!</p>'));
-    if (from < 4 && to >= 4) S.ferts.soil += 3;
+    lvUpShow(from, to);
     applyGates(); render();
   };
   document.addEventListener('keydown', () => {});
