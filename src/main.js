@@ -1827,7 +1827,7 @@
   }
   // hadiah naik level: maksimal 4 jenis, dipilih acak, jumlah menyesuaikan level
   function lvUpShow(from, to) {
-    const L = to, n = Math.max(1, to - from), rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
+    const L = to, n = Math.min(3, Math.max(1, to - from)), rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
     const seedKs = Object.keys(SEED_LV).filter(k => SEED_LV[k] <= L), nk = Object.keys(SEED_LV).find(k => SEED_LV[k] > from && SEED_LV[k] <= to);
     const ferK = L < 10 ? 'soil' : L < 20 ? 'chicken' : 'cow', potK = pick(['grow', 'water', 'flower']);
     const pool = [
