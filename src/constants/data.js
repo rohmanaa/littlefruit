@@ -29,7 +29,7 @@ export const FERT_MULT = 1.8;
 export const TOOLS = [
     { id: 'can',     name: 'Penyiram Air', img: ASSET.tools_watering_can_flower, price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
     { id: 'pruners', name: 'Gunting Kebun', img: ASSET.tools_pruners,           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
-    { id: 'trowel',  name: 'Sekop Tangan',  img: ASSET.tools_trowel,  price: 400,  fx: { grow: .05 },  perk: 'Tumbuh sendiri +5%' },
+    { id: 'trowel',  name: 'Sekop',  img: ASSET.tools_trowel,  price: 400,  fx: { grow: .05 },  perk: 'Tumbuh sendiri +5%' },
     { id: 'hoe',     name: 'Cangkul',       img: ASSET.tools_hoe,     price: 900,  fx: { drain: .1 },  perk: 'Air awet +10%' },
     { id: 'sickle',  name: 'Sabit',         img: ASSET.tools_sickle,  price: 800,  fx: { earn: .15 },  perk: 'Koin panen +15%' },
     { id: 'pickaxe', name: 'Beliung',       img: ASSET.tools_pickaxe, price: 700,  fx: { xp: .2 },     perk: 'XP panen +20%' },
@@ -317,10 +317,10 @@ export const PLK = [{ k: 'buy', price: 400 }, { k: 'buy', price: 900 }, null, { 
     { k: 'area', area: 'Mushroom' }, { k: 'area', area: 'Desert' }, { k: 'area', area: 'Snow' }, { k: 'area', area: 'Sakura' }, { k: 'area', area: 'Dappled Forest' }, { k: 'area', area: 'Mangrove' }];
 
 export const PREP = [null,
-    { t: 'Gali tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
+    { t: 'Gali tanah', h: 'Tap tombol Tangan', b: 'shovel', btn: 'bSekop' },
     { t: 'Masukkan bibit', h: 'Tap tombol Bibit', b: 'seed', btn: 'bBibit' },
-    { t: 'Timbun tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
-    { t: 'Ratakan tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
+    { t: 'Timbun tanah', h: 'Tap tombol Tangan', b: 'shovel', btn: 'bSekop' },
+    { t: 'Ratakan tanah', h: 'Tap tombol Tangan', b: 'shovel', btn: 'bSekop' },
     { t: 'Beri pupuk', h: 'Tap tombol Pupuk', b: 'bag', btn: 'bPupuk' },
     { t: 'Beri air', h: 'Tap tombol Siram', b: 'water', btn: 'bSiram' }];
 
