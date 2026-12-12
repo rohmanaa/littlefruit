@@ -282,10 +282,6 @@
     { id: 'sWortel',    key: 'wortel',    name: 'Bibit Wortel',    img: PK + 'bag_carrot.webp',     price: 40,  perk: 'Panen 10 wortel',   active: true },
     { id: 'sTomat',     key: 'tomat',     name: 'Bibit Tomat',     img: PK + 'bag_tomato.webp',     price: 60,  perk: 'Panen 8 tomat',     active: true },
     { id: 'sJagung',    key: 'jagung',    name: 'Bibit Jagung',    img: PK + 'bag_corn.webp',       price: 90,  perk: 'Panen 6 jagung',    active: true },
-    { name: 'Bibit Pisang',     img: PK + 'bag_banana.webp' },
-    { name: 'Bibit Anggur',     img: PK + 'bag_grape.webp' },
-    { name: 'Bibit Jeruk',      img: PK + 'bag_apple.webp' },
-    { name: 'Bibit Mangga',     img: PK + 'bag_apple.webp' }
   ];
   const aktifChip = `<span class="tagon"><img src="src/assets/images/v2/kd_sprout.webp" alt=""><b>Aktif</b></span>`;
   const seedBdg = n => n > 0 ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.webp" alt=""><b>${n}</b></span>` : '';
@@ -1073,7 +1069,7 @@
   const DIT = {
     gold:  { n: 'Gold',        img: DI + 'v2/hd_coin.webp',        d: 'Mata uang untuk membeli bibit, pupuk, dan alat di Toko.' },
     gem:   { n: 'Gem',         img: DI + 'v2/hd_gem.webp',         d: 'Mata uang langka untuk item spesial di Toko.' },
-    seed:  { n: 'Bibit Apel',  img: DI + 'tools/seed_bag.webp',    d: 'Bibit untuk ditanam di petak kebun (menu Rawat).' },
+    seed:  { n: 'Bibit Apel',  img: PK + 'bag_apple.webp',    d: 'Bibit untuk ditanam di petak kebun (menu Rawat).' },
     can:   { n: 'Penyiram',    img: DI + 'tool_can.webp',          d: 'Alat untuk menyiram tanaman di kebunmu. Siram jadi +50 air.' },
     chest: { n: 'Peti Hadiah', img: DI + 'daily/chest_red.webp',   d: 'Masuk ke Inventori. Buka untuk mendapat Gold, Gem, pupuk, dan ramuan.' }
   };
@@ -1515,7 +1511,7 @@
     { id: 'carrot',     crop: 'carrot',     key: 'wortel',   name: 'Bibit Wortel',   img: PK + 'bag_carrot.webp',     price: 40 },
     { id: 'tomato',     crop: 'tomato',     key: 'tomat',    name: 'Bibit Tomat',    img: PK + 'bag_tomato.webp',     price: 60 },
     { id: 'corn',       crop: 'corn',       key: 'jagung',   name: 'Bibit Jagung',   img: PK + 'bag_corn.webp',       price: 90 },
-    { name: 'Bibit Pisang', img: PK + 'bag_banana.webp' }, { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Nanas', img: PK + 'bag_apple.webp' }];
+  ];
   let pickIdx = -1;
   function renderPick() {   // hanya bibit yang sudah dibeli/dimiliki (stok > 0)
     const own = SEEDS2.filter(it => it.id && (+S.seeds[it.key] || 0) > 0);
