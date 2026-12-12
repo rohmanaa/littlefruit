@@ -1753,3 +1753,4 @@
 .screen.rawat:has(#rwdirty:not([hidden])) .ly-mid { z-index:2; }
 .sd-empty small { font-size:calc(26*var(--u)); font-weight:700; opacity:.75; text-align:center; padding:0 calc(30*var(--u)); }
 #unl .ubtn { display:grid; margin-left:auto; margin-right:auto; }
+#dPop ul { list-style:none; padding:0; margin:0; }

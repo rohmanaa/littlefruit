@@ -1688,7 +1688,7 @@
     (o.OWN || []).forEach((v, i) => { OWN[i] = v; });
     Object.keys(o.wState || {}).forEach(k => { if (wState[k]) wState[k] = o.wState[k]; });
     if (o.D) D = o.D;
-    if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv;
+    if (S.giftFirst === undefined) S.giftFirst = S.lv > 1; if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv;
     return true;
   }
   const hadSave = !!localStorage.getItem(SKEY);
@@ -1704,21 +1704,18 @@
     document.querySelectorAll('[data-feat]').forEach(el => el.classList.toggle('flk', flk(el.dataset.feat)));
     Wx.enable(!flk('cuaca'));
   }
-  function popup(html) {
-    let m = $('lvpop'); if (!m) { m = document.createElement('div'); m.id = 'lvpop'; screenEl.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('.ubtn')) m.hidden = true; }); }
-    m.innerHTML = '<div class="lvbox">' + html + '<button class="ubtn" type="button">OK</button></div>'; m.hidden = false;
-  }
+  function popup(title, html) { dPop(title, html + '<button class="ubtn" data-d="close">OK</button>'); }
   document.addEventListener('click', e => {
     const el = e.target.closest && e.target.closest('[data-feat]'); if (!el) return;
     const f = GATE[el.dataset.feat]; if (!flk(el.dataset.feat)) return;
     e.stopImmediatePropagation(); e.preventDefault();
     Snd.sfx('click', 150);
-    popup('<div class="lvlock"></div><h3>' + f.n + ' Terkunci</h3><p>' + f.d + '</p>' + (f.flag ? '<p class="lvreq"><b>' + f.how + '</b></p>' : '<p class="lvreq">Buka di <b>Level ' + f.lv + '</b></p><p class="lvnow">Levelmu sekarang: ' + S.lv + '</p>'));
+    popup(f.n + ' Terkunci', '<p>' + f.d + '</p>' + (f.flag ? '<p class="lvreq"><b>' + f.how + '</b></p>' : '<p class="lvreq">Buka di <b>Level ' + f.lv + '</b></p><p class="lvnow">Levelmu sekarang: ' + S.lv + '</p>'));
   }, true);
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => '<li>' + f.n + '</li>').join('') + SEEDS.filter(s => s.active && seedLv(s.key) > from && seedLv(s.key) <= to).map(s => '<li>' + s.name + ' (buah/sayur baru)</li>').join('');
-    popup('<h3>Naik Level! Lv ' + to + '</h3>' + (nw ? '<p>Fitur baru terbuka:</p><ul>' + nw + '</ul>' : '<p>Terus berkebun!</p>'));
+    popup('Naik Level! Lv ' + to, (nw ? '<p>Fitur baru terbuka:</p><ul>' + nw + '</ul>' : '<p>Terus berkebun!</p>'));
     if (from < 4 && to >= 4) S.ferts.soil += 3;
     applyGates(); render();
   };
@@ -1726,7 +1723,15 @@
 
   // ================= ALUR AWAL: buka gembok Inventori (setelah panen pertama) & Shop (setelah bibit habis) =================
   const seedsTotal = () => Object.values(S.seeds).reduce((a, b) => a + b, 0);
-  function afterHarvest() { if (S.cleaned && !S.unlInv) setTimeout(() => unlockFeat('inv'), 900); }
+  const FIRST_GIFT = { gold: 300, gem: 20, seed: 3 };
+  function afterHarvest() {
+    S.harvN = (S.harvN || 0) + 1;
+    if (S.cleaned && !S.unlInv) setTimeout(() => unlockFeat('inv'), 900);
+    else if (S.harvN >= 2 && !S.giftFirst) {   // panen kedua: hadiah main pertama
+      S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render();
+      setTimeout(() => { Snd.sfx('grow', 0); dPop('Hadiah Pertama!', '<h4>Selamat! Panen keduamu berhasil.</h4>' + dItems(FIRST_GIFT) + '<button class="ubtn" data-d="close">OK</button>'); }, 1200);
+    }
+  }
   function seedCheck() { if (S.unlInv && !S.unlShop && seedsTotal() === 0) setTimeout(() => unlockFeat('shop'), 1600); }
   function unlockFeat(k) {
     if (S[GATE[k].flag]) return; S[GATE[k].flag] = true; saveGame();
