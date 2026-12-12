@@ -941,7 +941,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (!box.querySelector('.rw-bk')) { box.insertAdjacentHTML('afterbegin', '<img class="rw-bk" src="' + ASSET.rw_ic_basket + '" alt="">'); head.insertAdjacentHTML('afterbegin', '<img class="rw-rib" src="' + ASSET.rw_rib_red + '" alt="">'); }
     box.querySelector('.rw-rib').src = ASSET_PREFIX.rw_rib + rm.dataset.rib + '.webp';
     // judul melengkung mengikuti kelengkungan pita (SVG textPath)
-    $('rwTitle').innerHTML = '<svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="rwArc" d="M4 20 Q50 13 96 20"/></defs><text><textPath href="#rwArc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg>';
+    $('rwTitle').innerHTML = '<svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="rwArc" d="M5 21 Q50 9 95 21"/></defs><text><textPath href="#rwArc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg>';
     $('rwBody').innerHTML = (o.sub ? '<p class="rw-sub">' + o.sub + '</p>' : '')
       + '<div class="ditems">' + o.items.map(it => '<div class="ditem" title="' + it[2] + '"><img src="' + it[0] + '" alt=""><b>×' + fmt(it[1]) + '</b></div>').join('') + '</div>'
       + '<button class="ubtn" id="rwOk" type="button">' + (o.btn || 'Ambil') + '</button>';
