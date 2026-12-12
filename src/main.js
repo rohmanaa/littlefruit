@@ -68,7 +68,9 @@
   const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
   const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
   const drainMult = () => Math.max(.2, 1 - toolFx('drain')) * Wx.drain();
-  Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + (+b || 0), 0); } });
+  const num = v => Number.isFinite(v) ? v : 0;
+  const addTo = (o, k, n) => { o[k] = num(o[k]) + n; };   // tambah stok; kunci yang belum ada di save lama tidak jadi NaN (stok beli tidak hilang)
+  Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + num(b), 0); } });
   const tier = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
   const raining = () => Wx.rain() > 0;            // hujan/badai: tanaman disiram otomatis
   const wetGain = () => raining() ? 4 : 0;
@@ -543,8 +545,8 @@
       if ((S.gifts[e.it.id] || 0) < q) return;
       S.gifts[e.it.id] -= q; const g = e.it.give;
       if (g.gold) S.gold += g.gold * q; if (g.gem) S.gem += g.gem * q;
-      Object.keys(g.ferts || {}).forEach(k => { S.ferts[k] += g.ferts[k] * q; });
-      Object.keys(g.potions || {}).forEach(k => { S.potions[k] += g.potions[k] * q; });
+      Object.keys(g.ferts || {}).forEach(k => { addTo(S.ferts, k, g.ferts[k] * q); });
+      Object.keys(g.potions || {}).forEach(k => { addTo(S.potions, k, g.potions[k] * q); });
       if (g.gold) bump($('curGold')); if (g.gem) bump($('curGem'));
       render(); renderInv(); invToast('Berhasil dibuka! ' + giveText(g, q)); return;
     }
@@ -712,9 +714,9 @@
     const q = p.stack ? p.qty : 1;
     if (!canPay(p.it, q)) { toast('Saldo tidak cukup'); return; }
     pay(p.it, q); qadd('buy'); if (p.kind === 'pot') qadd('potbuy'); if (p.kind === 'tool') qadd('deco');
-    if (p.kind === 'fert') { S.ferts[p.it.type] += p.it.give * q; toast('+' + p.it.give * q + ' ' + p.it.name + ' masuk tas (total ' + S.ferts[p.it.type] + ')'); }
-    if (p.kind === 'seed') { S.seeds[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.seeds[p.it.key] + ')'); }
-    if (p.kind === 'potion') { S.potions[p.it.key] += q; toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
+    if (p.kind === 'fert') { addTo(S.ferts, p.it.type, p.it.give * q); toast('+' + p.it.give * q + ' ' + p.it.name + ' masuk tas (total ' + S.ferts[p.it.type] + ')'); }
+    if (p.kind === 'seed') { addTo(S.seeds, p.it.key, q); toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.seeds[p.it.key] + ')'); }
+    if (p.kind === 'potion') { addTo(S.potions, p.it.key, q); toast('+' + q + ' ' + p.it.name + ' masuk tas (total ' + S.potions[p.it.key] + ')'); }
     if (p.kind === 'boost') { const q = PL[p.idx]; q.grow = Math.min(100, q.grow + 25); if (q === S) checkStage(true); floatText('+25%', 'xp', ...pc(p.idx)); toast('Tumbuh lebih cepat!'); }
     if (p.kind === 'plant') { Object.assign(PL[p.idx], { planted: true, grow: 0, moist: 70, fertEnd: 0, pruned: 0, dead: false, dry: 0, wStage: 0, fert2: false }); toast('Bibit apel ditanam! Jangan lupa disiram'); }
     if (p.kind === 'tool') { giveTool(p.it.id); updateDeco(); toast(p.it.name + ' dipasang! ' + p.it.perk); }
@@ -723,8 +725,8 @@
       const g = p.it.give, bits = [];
       if (g.gold) { S.gold += g.gold; bits.push('+' + fmt(g.gold) + ' Gold'); }
       if (g.gem) { S.gem += g.gem; bits.push('+' + fmt(g.gem) + ' Gem'); }
-      Object.keys(g.ferts || {}).forEach(k => { S.ferts[k] += g.ferts[k]; bits.push('+' + g.ferts[k] + ' Pupuk'); });
-      Object.keys(g.potions || {}).forEach(k => { S.potions[k] += g.potions[k]; bits.push('+' + g.potions[k] + ' Ramuan'); });
+      Object.keys(g.ferts || {}).forEach(k => { addTo(S.ferts, k, g.ferts[k]); bits.push('+' + g.ferts[k] + ' Pupuk'); });
+      Object.keys(g.potions || {}).forEach(k => { addTo(S.potions, k, g.potions[k]); bits.push('+' + g.potions[k] + ' Ramuan'); });
       if (p.it.once) S.packBought[p.it.id] = true;
       toast(p.it.name + ': ' + bits.join(', ') + (p.it.rp ? ' (demo, belum ada pembayaran)' : ''));
       Snd.sfx('buy', 200); if (g.gold) bump($('curGold')); if (g.gem || p.it.gem) bump($('curGem')); render(); renderShop(); return;
@@ -874,7 +876,7 @@
   function giveRw(rw) {
     if (rw.gold) S.gold += rw.gold;
     if (rw.gem) S.gem += rw.gem;
-    if (rw.soil) S.ferts.soil += rw.soil;
+    if (rw.soil) addTo(S.ferts, 'soil', rw.soil);
     if (rw.seed) S.seeds.apel += rw.seed;
     if (rw.potion) S.potions.grow += rw.potion;
     if (rw.xp) { S.exp += rw.xp; levelCheck(); }
@@ -1006,7 +1008,7 @@
     $('acCat').innerHTML = `<img class="acci" src="${ACI[{ plant: 'seed', harvest: 'basket', koleksi: 'book', ekonomi: 'gold', jelajah: 'map' }[k]]}" alt=""><div class="acct"><small>Progress Kategori</small><b>${ACAT[k]}</b></div><div class="qbar"><i style="width:${d / t * 100}%"></i><span>${d} / ${t}</span></div><button class="acgift ${ready ? 'ready' : ''}" data-acgift="${k}"><img src="${QV}tg_gift.webp" alt="">${S.aCatGift[k] ? '<i class="ck"></i>' : ''}</button>`;
   }
   function aGive(r) {
-    if (r.gold) S.gold += r.gold; if (r.gem) S.gem += r.gem; if (r.soil) S.ferts.soil += r.soil;
+    if (r.gold) S.gold += r.gold; if (r.gem) S.gem += r.gem; if (r.soil) addTo(S.ferts, 'soil', r.soil);
     if (r.xp) { S.exp += r.xp; levelCheck(); }
     if (r.chest) S.gifts.gChest = (S.gifts.gChest || 0) + r.chest;
     bump($('curGem')); bump($('curGold'));
@@ -1786,6 +1788,9 @@
     if (o.D) D = o.D;
     { const FOLD = { coal: 'chicken', gold: 'cow', crystal: 'fish', fast: 'leaf', time: 'water', magic: 'boost' };
       Object.keys(FOLD).forEach(k => { if (S.ferts[k]) S.ferts[FOLD[k]] = (S.ferts[FOLD[k]] || 0) + S.ferts[k]; delete S.ferts[k]; }); }
+    { const fix = (o, keys) => { keys.forEach(k => { o[k] = Math.max(0, Math.floor(num(o[k]))); }); Object.keys(o).forEach(k => { if (!Number.isFinite(o[k])) o[k] = 0; }); };   // lengkapi kunci stok yang belum ada & buang NaN dari save lama
+      S.ferts = S.ferts || {}; S.seeds = S.seeds || {}; S.potions = S.potions || {};
+      fix(S.ferts, FERTS.map(f => f.type)); fix(S.seeds, ['apel', 'stroberi', 'semangka', 'wortel', 'tomat', 'jagung']); fix(S.potions, POTIONS.map(x => x.key)); }
     if (S.unlHouse === undefined) { S.unlHouse = S.lv >= 10; S.houseKey = S.houseIn = S.unlHouse; }
     if (S.giftFirst === undefined) S.giftFirst = S.lv > 1; if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv; if (S.invSeen === undefined) S.invSeen = S.unlInv;
     return true;
@@ -1839,8 +1844,8 @@
       () => ({ img: QV + 'hd_coin.webp', n: rnd(80, 150) * L * n, name: 'Koin', give: q => { S.gold += q; } }),
       () => ({ img: QV + 'hd_gem.webp', n: rnd(2, 4 + Math.floor(L / 3)) * n, name: 'Gem', give: q => { S.gem += q; } }),
       () => { const k = nk || pick(seedKs), sd = SEEDS.find(x => x.key === k); return { img: sd.img, n: rnd(2, 3 + Math.floor(L / 4)) * n, name: sd.name, give: q => { S.seeds[k] = (S.seeds[k] || 0) + q; } }; },
-      () => { const f = FERTS.find(x => x.type === ferK); return { img: f.img, n: rnd(1, 2 + Math.floor(L / 5)) * n, name: f.name, give: q => { S.ferts[ferK] += q; } }; },
-      () => { const pt = POTIONS.find(x => x.key === potK); return { img: QV + pt.img + '.webp', n: rnd(1, 2) * n, name: pt.name, give: q => { S.potions[potK] += q; } }; }
+      () => { const f = FERTS.find(x => x.type === ferK); return { img: f.img, n: rnd(1, 2 + Math.floor(L / 5)) * n, name: f.name, give: q => { addTo(S.ferts, ferK, q); } }; },
+      () => { const pt = POTIONS.find(x => x.key === potK); return { img: QV + pt.img + '.webp', n: rnd(1, 2) * n, name: pt.name, give: q => { addTo(S.potions, potK, q); } }; }
     ];
     const idx = pool.map((_, k) => k).sort(() => Math.random() - 0.5).slice(0, 4);
     const items = idx.map(k => { const o = pool[k](); o.give(o.n); return [o.img, o.n, o.name]; });
@@ -1873,7 +1878,7 @@
   $('hotHouse').addEventListener('click', () => { if (S.unlHouse && !S.houseIn) { S.houseIn = true; saveGame(); updateHouse(); } });
 
   // ================= ALUR AWAL: buka gembok Inventori (setelah panen pertama) & Shop (setelah bibit habis) =================
-  const seedsTotal = () => Object.values(S.seeds).reduce((a, b) => a + b, 0);
+  const seedsTotal = () => Object.values(S.seeds).reduce((a, b) => a + num(b), 0);
   const FIRST_GIFT = { gold: 300, gem: 20, seed: 3 };
   function afterHarvest() {
     S.harvN = (S.harvN || 0) + 1;
