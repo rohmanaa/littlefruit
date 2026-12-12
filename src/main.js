@@ -1729,7 +1729,7 @@ import { PL, QS, S, mk } from './stores/state.js';
 
 
   // ================= STEK: rawat -> popup konfirmasi -> popup hasil -> Inventori; tanam di rumah kaca =================
-  const CUT = { biasa: { name: 'Ranting Biasa', img: 'src/assets/images/stek/ranting_biasa.webp' }, bagus: { name: 'Ranting Berkualitas', img: 'src/assets/images/stek/ranting_bagus.webp' }, emas: { name: 'Bibit Emas', img: 'src/assets/images/stek/bibit_emas.webp' } };
+  const CUT = { biasa: { name: 'Ranting Biasa', img: 'src/assets/images/stek/odds_biasa.webp' }, bagus: { name: 'Ranting Berkualitas', img: 'src/assets/images/stek/odds_bagus.webp' }, emas: { name: 'Bibit Emas', img: 'src/assets/images/stek/odds_emas.webp' } };
   const STEK_COST = 10;
   const stekRoll = () => Math.random() < 0.10 ? (Math.random() < 0.01 ? 'emas' : 'bagus') : 'biasa';   // 10% ranting berkualitas; 1% dari itu = bibit emas (0,1% total)
   const stkOvs = {};
