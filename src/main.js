@@ -1,56 +1,43 @@
+import { ACAT, ACAT_GIFT, ACHEST, ACI, AS, ASTG, AUTO, BTN, BUB, BUY_TABS, CARE_ON, CHECK, CK, CP, CROPS, CX, DAYS, DECOR_IDS, DECOR_T, DEX, DI, DIT, DKEY, DMILE, DRAIN, DUNIA, EMPTY_TX, FEAT, FERTS, FERT_MS, FERT_MULT, FIRST_GIFT, FR, FRESH_MS, FROW, FRUITS, FR_CAP, FR_X, GATE, GIFTS, HOME_AS, HOME_MAP, HOME_W, INV_PER, IV, KEYSVG, KIT, PACKS, PK, PLK, POTIONS, POTS, PREP, QBONUS, QHEAD, QI, QIC, QR, QRN, QV, RAK, RAK_PER, RAK_X, RAK_Y, RAR, ROM, ROT_MS, ROUTE, ROWY, SEEDS, SEEDS2, SEED_LV, SELL_TABS, SH, SHIC, SH_PAGE, SI, SKEY, SKIP, SOIL_ADD, SOIL_CD, SOIL_DRAIN, SOIL_M, SP, SPECIAL_F, STAGES, TAB_OF, TAP, TAP_MAX, TAP_REGEN, TOOLS, TOOL_SLOTS, V2, WATER, WATER_M, WILT_PRICE, WORLDS, aktifChip, hadSave, mk2 } from './constants/data.js';
+import { ALAT_ID, IVIEW_F, aRewardHtml, addTo, bAge, bump, byId, cropOf, dItemsOf, dMile, dText, dayNo, fmt, fmtLeft, giveText, hms, invHint, invPlot, invSrc, invStack, maxFor, mmss, needWater, now, num, ownCount, pc, plkLabel, popPlot, prepping, priceHtml, raining, rakStyle, routeTab, rpFmt, rwHtml, seedBdg, seedLv, setSrc, shopList, spFor, spSrc, spr, stageOf, tier, timeLabel, wetGain } from './utils/helpers.js';
+import { PL, QS, S, mk } from './stores/state.js';
+
   const $ = id => document.getElementById(id);
   const screenEl = $('screen');
 
   // ================= DATA (angka contoh, belum final) =================
-  const STAGES = ['Benih','Kecambah','Tunas','Pohon Muda','Berkembang','Berbunga','Berbuah','Matang'];
-  const FRUITS = [0,0,0,0,0,0,5,8];
-  const AUTO = 0.02;            // % tumbuh per detik
-  const TAP = 0.8;              // % per tap
-  const TAP_MAX = 20;           // batas tap tersimpan
-  const TAP_REGEN = 6000;       // ms per 1 tap kembali
-  const DRAIN = 0.08;           // air turun per detik
-  const WATER = 35;             // air per siram
-  const SOIL_DRAIN = 0;      // kualitas tanah turun per detik
-  const SOIL_ADD = 40;          // per skop
-  const SOIL_CD = 5000;         // ms jeda skop
-  const FERT_MS = 60000;        // lama pupuk aktif
-  const FERT_MULT = 1.8;        // pengali tumbuh saat pupuk aktif
+  
+  
+              // % tumbuh per detik
+                // % per tap
+             // batas tap tersimpan
+         // ms per 1 tap kembali
+             // air turun per detik
+               // air per siram
+        // kualitas tanah turun per detik
+            // per skop
+           // ms jeda skop
+          // lama pupuk aktif
+          // pengali tumbuh saat pupuk aktif
 
-  const now = () => Date.now();
-  const S = { gold: 12450, gem: 320, exp: 620, max: 1000, lv: 25, grow: 88, collected: 255, goal: 600, plants: 1, slots: 4,
-              moist: 62, soil: 70, fertEnd: 0, soilCd: 0,
-              tapE: TAP_MAX, tapNext: 0, claimed: false, busy: false };
+  
+  
 
   // statistik untuk Quest (dihitung sejak game dibuka)
-  const QS = { harvest: 0, water: 0, plant: 0, fert: 0, tap: 0, buy: 0, potbuy: 0, deco: 0, tclaim: 0, prune: 0, peta: 0 };
+  
   const qadd = (k, n = 1) => { QS[k] += n; if (window.Prof) window.Prof.log(k, n); };
   let qUpdate = () => {};   // diisi oleh modul Quest di bawah
   // tingkat 3 kondisi untuk air & tanah
   S.ferts = { soil: 3, leaf: 0, chicken: 0, fish: 0, cow: 0, honey: 0, flower: 0, water: 0, fruit: 0, boost: 0 };
   // peralatan permanen (dibeli sekali di Toko > Alat); efek dijumlah lewat toolFx()
   S.toolsOwned = {};
-  const TOOLS = [
-    { id: 'can',     name: 'Penyiram Air', img: 'src/assets/images/tools/watering_can_flower.webp', price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
-    { id: 'pruners', name: 'Gunting Kebun', img: 'src/assets/images/tools/pruners.webp',           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
-    { id: 'trowel',  name: 'Sekop Tangan',  img: 'src/assets/images/tools/trowel.webp',  price: 400,  fx: { grow: .05 },  perk: 'Tumbuh sendiri +5%' },
-    { id: 'hoe',     name: 'Cangkul',       img: 'src/assets/images/tools/hoe.webp',     price: 900,  fx: { drain: .1 },  perk: 'Air awet +10%' },
-    { id: 'sickle',  name: 'Sabit',         img: 'src/assets/images/tools/sickle.webp',  price: 800,  fx: { earn: .15 },  perk: 'Koin panen +15%' },
-    { id: 'pickaxe', name: 'Beliung',       img: 'src/assets/images/tools/pickaxe.webp', price: 700,  fx: { xp: .2 },     perk: 'XP panen +20%' },
-    { id: 'fork',    name: 'Garpu Taman',   img: 'src/assets/images/tools/fork.webp',    price: 450,  fx: { tap: 1000 },  perk: 'Tap pulih 1 detik lebih cepat' },
-    { id: 'rake',    name: 'Garu',          img: 'src/assets/images/tools/rake.webp',    price: 350,  fx: { water: 5 },   perk: 'Siram +5 air' },
-    { id: 'axe',     name: 'Kapak',         img: 'src/assets/images/tools/axe.webp',     price: 1200, fx: { grow: .1 },   perk: 'Tumbuh sendiri +10%' },
-    { id: 'brush',   name: 'Sikat Kebun',   img: 'src/assets/images/tools/brush.webp',   price: 300,  fx: { earn: .05 },  perk: 'Koin panen +5%' },
-    { id: 'well',    name: 'Sumur Batu',     img: 'src/assets/images/tools/well.webp',               gem: 12,    fx: { drain: .25 }, perk: 'Air awet +25%' },
-    { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.webp',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' },
-    { id: 'pest',    name: 'Anti Serangga',  img: 'src/assets/images/tools/pesticide_red.webp',      price: 650, fx: { tough: 1 },  perk: 'Pohon tahan kering 5 menit (biasa 3)' },
-    { id: 'scare',   name: 'Orang-orangan',  img: 'src/assets/images/tools/scarecrow.webp',          price: 1000, fx: { yield: 1 }, perk: 'Hasil panen +1 apel', pos: [800, 1325, 120] },
-  ];
+  
   function updateDeco() {
     // dekor di Rawat (lentera, sumur, orang-orangan) hanya tampil setelah dibeli di Shop > Spesial
     [['lantern', 'dcLantern'], ['well', 'dcWell'], ['scare', 'dcScare']].forEach(([id, el]) => { const e = document.getElementById(el); if (e) { e.hidden = !S.toolsOwned[id]; const sp = document.querySelector('.dcspk[data-for="' + el + '"]'); if (sp) sp.hidden = e.hidden; } });
   }
   // Rak Alat: satu data kepemilikan (S.toolsOwned); rak menentukan alat mana yang aktif (S.toolsOn). Dekor kebun selalu aktif.
-  const TOOL_SLOTS = 6, DECOR_T = ['well', 'lantern', 'scare']; S.toolsOn = {}; S.toolSlots = Array(TOOL_SLOTS).fill(null);   // rak = tempat equipment: hanya alat di slot yang aktif
+   S.toolsOn = {}; S.toolSlots = Array(TOOL_SLOTS).fill(null);   // rak = tempat equipment: hanya alat di slot yang aktif
   const toolActive = id => !!S.toolsOwned[id] && (DECOR_T.includes(id) || !!S.toolsOn[id]);
   const toolsOnCount = () => TOOLS.filter(t => !DECOR_T.includes(t.id) && S.toolsOwned[t.id] && S.toolsOn[t.id]).length;
   function equipTool(id, slot) {   // pasang alat ke slot rak (kosong pertama jika slot tidak diberi); tukar jika sudah di slot lain
@@ -72,39 +59,39 @@
   const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
   const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
   const drainMult = () => Math.max(.2, 1 - toolFx('drain')) * Wx.drain();
-  const num = v => Number.isFinite(v) ? v : 0;
-  const addTo = (o, k, n) => { o[k] = num(o[k]) + n; };   // tambah stok; kunci yang belum ada di save lama tidak jadi NaN (stok beli tidak hilang)
+  
+     // tambah stok; kunci yang belum ada di save lama tidak jadi NaN (stok beli tidak hilang)
   Object.defineProperty(S, 'fertStock', { get() { return Object.values(S.ferts).reduce((a, b) => a + num(b), 0); } });
-  const tier = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
-  const raining = () => Wx.rain() > 0;            // hujan/badai: tanaman disiram otomatis
-  const wetGain = () => raining() ? 4 : 0;
-  const WATER_M = { ok: 1, dry: 0.5, wilt: 0.15 };
-  const SOIL_M  = { ok: 1, dry: 0.8, wilt: 0.5 };
+  
+              // hujan/badai: tanaman disiram otomatis
+  
+  
+  
   let POT = { water: 1, soil: 1, fert: 1 };
   const fertOn = () => now() < S.fertEnd;
   const waterLv = () => tier(S.moist), soilLv = () => tier(S.soil);
   const careMult = () => WATER_M[waterLv()] * SOIL_M[soilLv()];            // pengaruh tap
   const growMult = () => careMult() * (1 + toolFx('grow') + potFx('grow')) * (fertOn() ? (S.fertMult || FERT_MULT) : 1);          // pengaruh tumbuh sendiri
 
-  const stageOf = g => Math.min(7, Math.floor(g / 12.5));
+  
   // Gelembung perawatan: air muncul setiap ganti tahap (atau saat tanah layu), pupuk cukup sekali lagi saat pohon sudah besar
-  const needWater = p => p.planted && !p.dead && p.grow < 100 && !raining() && (p.wStage | 0) < stageOf(p.grow);   // air sekali per tahap tumbuh
+     // air sekali per tahap tumbuh
   const needFert = p => p.planted && !p.dead && p.grow >= 50 && p.grow < 90 && !p.fert2 && now() >= p.fertEnd && S.fertStock > 0;
   let stage = stageOf(S.grow), lastWater = waterLv();
   // Ukuran pohon di Home = progres target panen (collected/goal), bukan tahap tumbuh pohon yang sedang ditanam
   const viewIdx = () => Math.max(0, Math.min(7, Math.floor(S.collected / S.goal * 8)));
   let vStage = viewIdx();
-  const fmt = n => n.toLocaleString('id-ID');
-  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const timeLabel = m => m <= 0 ? 'Siap panen!' : '± ' + (m >= 60 ? Math.floor(m / 60) + 'j ' : '') + (m % 60) + 'm';
+  
+  
+  
   const treeImg = $('tree');
 
   const bigImg = $('big'), potEls = ['.pot-back', '.pot-front'].map(q => document.querySelector(q));
   const treeEls = [treeImg, bigImg];
   // Sprite Home: 6 gambar pohon apel (home_1..6) dipetakan ke 8 tahap
-  const HOME_AS = 'src/assets/images/apple_stages/';
-  const HOME_MAP = [1, 1, 2, 2, 3, 4, 5, 6];                 // indeks tahap -> home_N
-  const HOME_W = { 1: 221, 2: 214, 3: 345, 4: 363, 5: 414, 6: 508 };  // lebar (satuan --u)
+  
+                   // indeks tahap -> home_N
+    // lebar (satuan --u)
   function setSprite() {
     if (vStage <= 1) {   // masih bibit: tampil di dalam pot yang dipakai
       $('bigw').style.display = 'none';
@@ -181,7 +168,7 @@
     const r = screenEl.getBoundingClientRect(); f.style.left = (x - r.left) + 'px'; f.style.top = (y - r.top) + 'px';
     screenEl.appendChild(f); setTimeout(() => f.remove(), 1000);
   }
-  const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); if (el.id === 'curGold' || el.id === 'curGem') Snd.sfx('coin', 250); };
+  
   const pop = () => { treeEls.forEach(e => { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }); };
   // kilau kecil saat tanaman naik tahap
   function sparkle(host, ms = 900) {
@@ -247,51 +234,19 @@
 
   // ================= TOKO =================
   // Perk pot fokus ke Home (fx). care = efek air/tanah/pupuk untuk layar Rawat, disimpan dulu dan belum aktif (CARE_ON).
-  const CARE_ON = false;
-  const POTS = [
-    { id: 'clay',  name: 'Pot Tanah Liat', price: 0,    perk: 'Pot awal',                    fx: {},                         care: { water: 1,  soil: 1,   fert: 1 } },
-    { id: 'wood',  name: 'Pot Kayu',       price: 400,  perk: 'Tap maks +5',                 fx: { tap: 5 },                 care: { water: .9, soil: 1,   fert: 1 } },
-    { id: 'stone', name: 'Pot Batu',       price: 900,  perk: 'Tap pulih 15% lebih cepat',   fx: { regen: .15 },             care: { water: .8, soil: 1,   fert: 1 } },
-    { id: 'cream', name: 'Pot Bibit',      price: 1500, perk: 'XP panen +10%',               fx: { xp: .1 },                 care: { water: 1,  soil: .75, fert: 1 } },
-    { id: 'blue',  name: 'Pot Awan',       price: 2800, perk: 'Koin panen +10%',             fx: { earn: .1 },               care: { water: .7, soil: 1,   fert: 1 } },
-    { id: 'gold',  name: 'Pot Emas',       price: 6000, perk: 'Koin +15% & XP +10%',         fx: { earn: .15, xp: .1 },      care: { water: .7, soil: .7,  fert: 1 } },
-    { id: 'magic', name: 'Pot Ajaib',      gem: 25,     perk: 'Tumbuh +10% & pot berkilau',  fx: { grow: .1 },               care: { water: 1,  soil: 1,   fert: 1.5 } }
-  ];
+  
+  
   // 10 jenis pupuk (aset: src/assets/images/fert/). Efek: pengali tumbuh (mult) selama ms; Madu & Buah menambah hasil panen (yield)
-  const FERTS = [
-    { id: 'fSoil',    type: 'soil',    name: 'Pupuk Kompos',       img: 'src/assets/images/fert/soil.webp',    price: 120, give: 1, mult: 1.8, ms: 60000,  perk: 'Menambah kesuburan · tumbuh 1,8x, 1 menit' },
-    { id: 'fLeaf',    type: 'leaf',    name: 'Pupuk Daun',         img: 'src/assets/images/fert/leaf.webp',    price: 180, give: 1, mult: 1.5, ms: 120000, perk: 'Mempercepat pertumbuhan daun · 1,5x, 2 menit' },
-    { id: 'fChicken', type: 'chicken', name: 'Pupuk Kotoran Ayam', img: 'src/assets/images/fert/chicken.webp', price: 250, give: 1, mult: 2,   ms: 90000,  perk: 'Menambah nutrisi · 2x, 1,5 menit' },
-    { id: 'fFish',    type: 'fish',    name: 'Pupuk Ikan',         img: 'src/assets/images/fert/fish.webp',    price: 350, give: 1, mult: 2,   ms: 120000, perk: 'Memperkuat akar · 2x, 2 menit' },
-    { id: 'fCow',     type: 'cow',     name: 'Pupuk Kotoran Sapi', img: 'src/assets/images/fert/cow.webp',     price: 450, give: 1, mult: 2.5, ms: 60000,  perk: 'Memperbaiki kualitas tanah · 2,5x, 1 menit' },
-    { id: 'fHoney',   type: 'honey',   name: 'Pupuk Madu',         img: 'src/assets/images/fert/honey.webp',   gem: 4,    give: 1, mult: 1.5, ms: 120000, yield: 2, perk: 'Meningkatkan kualitas tanaman · +2 hasil panen' },
-    { id: 'fFlower',  type: 'flower',  name: 'Pupuk Bunga',        img: 'src/assets/images/fert/flower.webp',  price: 600, give: 1, mult: 3,   ms: 60000,  perk: 'Mempercepat pembungaan · 3x, 1 menit' },
-    { id: 'fWater',   type: 'water',   name: 'Pupuk Hidrasi',      img: 'src/assets/images/fert/water.webp',   price: 700, give: 1, mult: 1.5, ms: 600000, perk: 'Menjaga kelembapan · 1,5x, 10 menit' },
-    { id: 'fFruit',   type: 'fruit',   name: 'Pupuk Buah',         img: 'src/assets/images/fert/fruit.webp',   price: 900, give: 1, mult: 1,   ms: 60000,  yield: 3, perk: 'Meningkatkan hasil panen · +3 hasil panen' },
-    { id: 'fBoost',   type: 'boost',   name: 'Growth Booster',     img: 'src/assets/images/fert/boost.webp',   gem: 6,    give: 1, mult: 4,   ms: 120000, perk: 'Mempercepat waktu tumbuh · 4x, 2 menit' }
-  ];
-  const PK = 'src/assets/images/pack/';
+  
+  
   S.seeds = { apel: 3, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };   // stok bibit: hanya yang dimiliki/dibeli; apel 3 dari tutorial
   FERTS.forEach(f => { if (!(+S.ferts[f.type] >= 0)) S.ferts[f.type] = 0; });   // semua jenis pupuk ada & angka (tidak NaN)
-  const SEED_LV = { apel: 1, wortel: 2, tomat: 3, stroberi: 4, jagung: 6, semangka: 8 };   // buah & sayur terbuka bertahap per level
-  const seedLv = k => SEED_LV[k] || 1;
-  const SEEDS = [
-    { id: 'sApel', key: 'apel', name: 'Bibit Apel', img: PK + 'bag_apple.webp', price: 50, perk: 'Panen 8 apel', active: true },
-    { id: 'sStroberi',  key: 'stroberi',  name: 'Bibit Stroberi',  img: PK + 'bag_strawberry.webp', price: 80,  perk: 'Panen 10 stroberi', active: true },
-    { id: 'sSemangka',  key: 'semangka',  name: 'Bibit Semangka',  img: PK + 'bag_watermelon.webp', price: 150, perk: 'Panen 4 semangka',  active: true },
-    { id: 'sWortel',    key: 'wortel',    name: 'Bibit Wortel',    img: PK + 'bag_carrot.webp',     price: 40,  perk: 'Panen 10 wortel',   active: true },
-    { id: 'sTomat',     key: 'tomat',     name: 'Bibit Tomat',     img: PK + 'bag_tomato.webp',     price: 60,  perk: 'Panen 8 tomat',     active: true },
-    { id: 'sJagung',    key: 'jagung',    name: 'Bibit Jagung',    img: PK + 'bag_corn.webp',       price: 90,  perk: 'Panen 6 jagung',    active: true },
-  ];
-  const aktifChip = `<span class="tagon"><img src="src/assets/images/v2/kd_sprout.webp" alt=""><b>Aktif</b></span>`;
-  const seedBdg = n => n > 0 ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.webp" alt=""><b>${n}</b></span>` : '';
-  const POTIONS = [
-    { id: 'pGrow',   key: 'grow',   name: 'Ramuan Tumbuh', img: 'pt_grow',   price: 300, perk: 'Tumbuh +15% di petak terpilih' },
-    { id: 'pWater',  key: 'water',  name: 'Ramuan Air',    img: 'pt_water',  price: 150, perk: 'Air petak terisi penuh' },
-    { id: 'pFlower', key: 'flower', name: 'Ramuan Subur',  img: 'pt_flower', price: 400, perk: 'Pupuk aktif 3 menit tanpa pupuk' },
-    { id: 'pApple',  key: 'apple',  name: 'Ramuan Panen',  img: 'pt_apple',  gem: 8,     perk: 'Hasil panen petak +3 apel' },
-    { id: 'pGrape',  key: 'grape',  name: 'Ramuan Ilmu',   img: 'pt_grape',  gem: 5,     perk: '+150 XP langsung' }
-  ];
+     // buah & sayur terbuka bertahap per level
+  
+  
+  
+  
+  
   S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 };
   const potTotal = () => Object.values(S.potions).reduce((a, b) => a + b, 0);
   S.potsOwned = { clay: true }; S.potUse = 'clay'; let shopTab = 'bibit', shopMode = 'beli', shopPage = 0;
@@ -304,48 +259,23 @@
     if (S.tapE < tapMax() && !S.tapNext) S.tapNext = now() + tapRegen();        // pot lebih besar: mulai isi ulang
   }
   // Tab Paket: beli Gold (bayar Gem), beli Gem (uang asli, DEMO: belum ada payment gateway) dan paket bundel
-  const SH = 'src/assets/images/shop/';
-  const PACKS = [
-    { head: 'Penawaran' },
-    { id: 'bP1', ban: SH + 'ban_pemula.webp', hero: true, name: 'Paket Pemula', rp: 29000, once: true, give: { gold: 3000, gem: 50, ferts: { soil: 5 } }, perk: '3.000 Gold, 50 Gem, 5 Pupuk Tanah (1x beli)' },
-    { id: 'bP2', ban: SH + 'ban_spesial.webp', name: 'Penawaran Spesial', gem: 80, give: { gold: 8000, ferts: { soil: 5 }, potions: { grow: 3, water: 3 } }, perk: '8.000 Gold, 5 Pupuk, 6 Ramuan' },
-    { id: 'bP3', ban: SH + 'ban_diskon.webp', name: 'Diskon Terbatas', gem: 99, once: true, give: { gold: 20000 }, perk: '20.000 Gold, hemat (1x beli)' },
-    { head: 'Beli Gold' },
-    { id: 'gP1', amt: '1.000', tag: '', bonus: '', name: 'Kantong Koin', img: SH + 'gold_1.webp', gem: 10,  give: { gold: 1000 },  perk: '1.000 Gold' },
-    { id: 'gP2', amt: '6.000', tag: 'Populer', bonus: '+20% lebih banyak', name: 'Tumpukan Koin', img: SH + 'gold_2.webp', gem: 50,  give: { gold: 6000 },  perk: '6.000 Gold, lebih hemat' },
-    { id: 'gP3', amt: '15.000', tag: 'Terbaik', bonus: '+50% lebih banyak', name: 'Gunung Koin', img: SH + 'gold_3.webp', gem: 100, give: { gold: 15000 }, perk: '15.000 Gold, paling hemat' },
-    { head: 'Beli Gem' },
-    { id: 'mP1', amt: '60', tag: '', bonus: '', name: 'Segenggam Gem', img: SH + 'gem_1.webp', rp: 15000,  give: { gem: 60 },  perk: '60 Gem' },
-    { id: 'mP2', amt: '330', tag: 'Populer', bonus: 'Bonus 10%', name: 'Kantong Gem',   img: SH + 'gem_2.webp', rp: 79000,  give: { gem: 330 }, perk: '330 Gem, bonus 10%' },
-    { id: 'mP3', amt: '700', tag: 'Terbaik', bonus: 'Bonus 17%', name: 'Peti Gem',      img: SH + 'gem_3.webp', rp: 159000, give: { gem: 700 }, perk: '700 Gem, bonus 17%' }
-  ];
+  
+  
   S.packBought = {};
-  const rpFmt = n => 'Rp ' + n.toLocaleString('id-ID');
-  const priceHtml = (it, q = 1) => it.rp ? rpFmt(it.rp * q) : it.gem ? '<i class="gemi"></i>' + fmt(it.gem * q) : '<i class="coin"></i>' + fmt(it.price * q);
+  
+  
   const canPay = (it, q = 1) => it.rp ? true : it.gem ? S.gem >= it.gem * q : S.gold >= it.price * q;
   const pay = (it, q = 1) => { if (it.rp) return; if (it.gem) S.gem -= it.gem * q; else S.gold -= it.price * q; };
 
-  const FEAT = { id: 'bP4', feat: true, name: 'Paket Petani', gem: 150, give: { ferts: { soil: 5, fish: 5 }, potions: { water: 3 } }, perk: '5 Pupuk Tanah, 5 Pupuk Kristal, 3 Ramuan Air' };
+  
   PACKS.push(FEAT);
-  const byId = (arr, id) => arr.find(x => x.id === id);
-  const SPECIAL_F = ['fBoost'];
-  const DECOR_IDS = ['well', 'lantern', 'scare'];
-  const shopList = tab => {
-    const L = [], f = id => byId(FERTS, id), t = id => byId(TOOLS, id);
-    if (tab === 'bibit') SEEDS.forEach(x => L.push([x, 'seed']));
-    if (tab === 'pot') POTS.forEach(x => L.push([x, 'pot']));
-    if (tab === 'pupuk') FERTS.filter(x => !x.gem).forEach(x => L.push([x, 'fert']));
-    if (tab === 'alat') ['can', 'pruners'].forEach(id => L.push([t(id), 'tool'])), TOOLS.filter(x => !x.gem && !DECOR_IDS.includes(x.id) && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
-    if (tab === 'dekor') DECOR_IDS.forEach(id => L.push([t(id), 'tool']));
-    if (tab === 'lain') {
-      POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert']));
-      PACKS.filter(x => x.id).forEach(x => L.push([x, 'pack']));
-    }
-    return L;
-  };
-  const BUY_TABS = [['bibit', 'Bibit', 'sprout'], ['pot', 'Pot', 'pot'], ['pupuk', 'Pupuk', 'fert'], ['alat', 'Alat', 'shovel'], ['dekor', 'Dekorasi', 'fence'], ['lain', 'Lainnya', 'star']];
-  const SELL_TABS = [['tas', 'Tas', 'sprout'], ['kulkas', 'Kulkas', 'scale']];
-  const SHIC = 'src/assets/images/shop/ic/', SH_PAGE = 6;
+  
+  
+  
+  
+  
+  
+  
   const sellValue = (id, inF) => { const fr = DEX.find(x => x.id === id), st = fruitStat(id, inF); return Math.round(st.fresh * fr.sell + st.wilt * fr.sell * WILT_PRICE); };
   function sellList(tab) {
     rotCheck(); const inF = tab === 'kulkas', L = [];
@@ -395,21 +325,15 @@
 
 
   // ================= INVENTORI =================
-  const IV = 'src/assets/images/inv/';
+  
   // hadiah & kantong (angka contoh): paket hadiah, kantong Gold/Gem
-  const GIFTS = [
-    { id: 'gDaily',  cat: 'paket',   name: 'Hadiah Harian',  img: 'src/assets/images/v2/tg_gift.webp', give: { gold: 300, ferts: { soil: 1 } },                  perk: 'Hadiah login harian' },
-    { id: 'gQuest',  cat: 'paket',   name: 'Hadiah Misi',    img: 'src/assets/images/v2/tg_gift.webp', give: { gold: 500, potions: { water: 1 } },               perk: 'Hadiah menyelesaikan misi' },
-    { id: 'gPetani', cat: 'paket',   name: 'Paket Petani',   img: 'src/assets/images/v2/ft_pack.webp', give: { ferts: { soil: 5, fish: 5 }, potions: { water: 3 } }, perk: 'Paket pupuk & ramuan' },
-    { id: 'gChest',  cat: 'paket',   name: 'Peti Hadiah',    img: 'src/assets/images/daily/chest_red.webp', give: { gold: 500, gem: 10, ferts: { soil: 2 }, potions: { water: 1 } }, perk: 'Peti dari Daily Reward' },
-    { id: 'gSpec',   cat: 'spesial', name: 'Peti Spesial', img: SH + 'ic_spesial.webp', give: { gem: 20, ferts: { boost: 1 } },              perk: 'Hadiah event spesial' }
-  ];
+  
   S.gifts = { gDaily: 1, gQuest: 2, gPetani: 1, gSpec: 1 };
   // hasil panen masuk Inventori sebagai batch bertanggal; buah membusuk seiring waktu
-  const FRESH_MS = 30 * 60000, ROT_MS = 60 * 60000, WILT_PRICE = .6;   // di tas: segar 30 mnt, layu sampai 60 mnt (harga 60%), lalu busuk & hilang
-  const FR_X = 6, FR_CAP = 30;   // di kulkas: umur bertambah 6x lebih lambat (segar 3 jam, busuk 6 jam), muat 30 buah
+     // di tas: segar 30 mnt, layu sampai 60 mnt (harga 60%), lalu busuk & hilang
+     // di kulkas: umur bertambah 6x lebih lambat (segar 3 jam, busuk 6 jam), muat 30 buah
   S.fruitB = [];
-  const bAge = b => (b.a0 || 0) + (now() - b.t) * (b.f ? 1 / FR_X : 1);   // umur buah (ms setara di tas)
+     // umur buah (ms setara di tas)
   const addFruit = (id, n) => { if (n > 0) S.fruitB.push({ id, n, t: now() }); };
   const fridgeN = () => S.fruitB.filter(b => b.f).reduce((a, b) => a + b.n, 0);
   function rotCheck() {
@@ -424,7 +348,7 @@
     S.fruitB.filter(b => b.id === id && !!b.f === !!f).forEach(b => { const a = bAge(b); if (a < FRESH_MS) r.fresh += b.n; else r.wilt += b.n; r.n += b.n; r.left = Math.min(r.left, (ROT_MS - a) * (b.f ? FR_X : 1)); });
     return r;
   }
-  const fmtLeft = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(mm).padStart(2, '0') + ':' + ss : mm + ':' + ss; };
+  
   function sellFruit(id, q, f) {   // jual yang paling lama dulu; layu dihargai 60%
     const fr = DEX.find(x => x.id === id); let gold = 0, left = q;
     S.fruitB.filter(b => b.id === id && !!b.f === !!f).sort((a, b) => bAge(b) - bAge(a)).forEach(b => {
@@ -444,7 +368,7 @@
   }
   setInterval(() => { rotCheck(); if (!$('fridge').hidden) renderFridge(); if (!$('inv').hidden && invView === 'fridge' && $('invDetail').hidden && $('invConfirm').hidden) renderInv(); }, 5000);
   let invTab = 'item', invView = 'main', invSel = null, invQty = 1;
-  const ALAT_ID = it => 'Terpasang';
+  
   function invEntries(tab) {
     const L = [], f = id => byId(FERTS, id);
     const fert = it => { const n = S.ferts[it.type] || 0; if (n > 0) L.push({ k: 'fert', it, n, key: it.id }); };
@@ -464,20 +388,16 @@
     GIFTS.filter(g => g.cat === tab).forEach(it => { const n = S.gifts[it.id] || 0; if (n > 0) L.push({ k: 'gift', it, n, key: it.id }); });
     return L;
   }
-  const invSrc = e => e.k === 'pot' ? 'src/assets/images/pot_' + e.it.id + '.webp' : e.k === 'potion' ? V2 + e.it.img + '.webp' : e.it.img;
+  
   const invBtn = e => e.k === 'fruit' ? (e.f ? 'Ambil' : 'Simpan') : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? (S.potUse === e.it.id ? 'Dipakai' : 'Pakai') : e.k === 'tool' ? (DECOR_T.includes(e.it.id) ? 'Di kebun' : S.toolsOn[e.it.id] ? 'Lepas' : 'Pasang') : 'Gunakan';
   const invDisabled = e => (e.k === 'tool' && DECOR_T.includes(e.it.id)) || (e.k === 'pot' && S.potUse === e.it.id);
-  let invPage = 0; const INV_PER = 12, RAK_PER = 6;   // Rak Alat: 6 kotak per halaman
+  let invPage = 0;    // Rak Alat: 6 kotak per halaman
   const perPage = () => invView === 'tools' ? RAK_PER : INV_PER;
   // posisi kotak rak pada gambar rak_alat_bg (1438x2576): pusat kolom & lantai tiap baris
-  const RAK = { w: 1438, h: 2576, cx: [430, 1015], floor: [975, 1460, 1925], sw: 500, sh: 420 };
-  const rakStyle = i => { const r = Math.floor(i / 2), c = i % 2; return 'left:' + ((RAK.cx[c] - RAK.sw / 2) / RAK.w * 100).toFixed(2) + '%;top:' + ((RAK.floor[r] - RAK.sh) / RAK.h * 100).toFixed(2) + '%;width:' + (RAK.sw / RAK.w * 100).toFixed(2) + '%;height:' + (RAK.sh / RAK.h * 100).toFixed(2) + '%'; };
-  const EMPTY_TX = { kulkas: 'Kulkas masih kosong.<br>Pindahkan buah dari Tas agar awet.', tas: 'Tas kosong.<br>Panen apel untuk mengisinya.', alat: 'Belum punya alat.<br>Beli di Shop &gt; Alat.', pot: 'Belum punya pot.<br>Beli di Shop.' };
-  const IVIEW_F = () => ({   // tiap objek di ruangan punya halaman & fungsi sendiri
-    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', 'src/assets/images/fert/soil.webp'], ['pot', 'Pot', 'src/assets/images/pot_clay.webp'], ['paket', 'Paket', V2 + 'tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
-    fridge: { title: 'Kulkas', first: 'kulkas', tabs: [['kulkas', 'Kulkas', FR + 'apple.webp'], ['tas', 'Tas', SH + 'ic_item.webp']] },
-    tools: { title: 'Rak Alat', first: 'alat', tabs: [['alat', 'Alat', V2 + 'rw_i_shovel.webp']] }
-  });
+  
+  
+  
+  
   function setInvView(v) {
     const IV_ = IVIEW_F()[v]; invView = v; invTab = IV_.first; invPage = 0; $('inv').dataset.view = v; $('invTtl').textContent = IV_.title; $('hotMain').hidden = v === 'main';
     $('invTabs').innerHTML = IV_.tabs.map(t => `<button class="ui-tab" data-it="${t[0]}"><img src="${t[2]}" alt=""><span>${t[1]}</span></button>`).join('');
@@ -506,17 +426,10 @@
   $('invNext').addEventListener('click', () => invGo(1));
   function invFind(key) { return invEntries(invTab).find(e => e.key === key); }
   // item yang butuh petak (dijalankan lewat game di Rawat); sisanya langsung
-  const invPlot = e => e.k === 'fert' || e.k === 'potion' || e.k === 'seed';
-  const invStack = e => e.k === 'gift' || e.k === 'fruit';
-  const invHint = e => e.k === 'fruit' ? (e.f ? 'Di kulkas buah awet 6x lebih lama (segar 3 jam, busuk 6 jam).' : 'Di tas buah cepat layu (30 mnt) dan busuk (1 jam). Simpan di kulkas atau jual!')
-    : e.k === 'tool' ? (DECOR_T.includes(e.it.id) ? 'Dekor kebun, selalu aktif di Rawat.' : 'Pasang di rak agar efeknya aktif. Slot terbatas ' + TOOL_SLOTS + '.') : e.k === 'gift' ? 'Buka untuk menerima isinya.'
-    : e.k === 'seed' ? 'Dipakai di Rawat: pilih petak, lalu tanam.'
-    : e.k === 'potion' && e.it.key === 'grape' ? 'Langsung menambah XP.'
-    : invPlot(e) ? 'Dipakai di petak terpilih (menu Rawat).'
-    : e.k === 'pot' ? 'Pot dipakai untuk pohon di Home.' : 'Efeknya aktif otomatis.';
-  const giveText = (g, q) => { const b = []; if (g.gold) b.push('+' + fmt(g.gold * q) + ' Gold'); if (g.gem) b.push('+' + fmt(g.gem * q) + ' Gem');
-    Object.keys(g.ferts || {}).forEach(k => b.push('+' + g.ferts[k] * q + ' ' + (FERTS.find(x => x.type === k) || {}).name));
-    Object.keys(g.potions || {}).forEach(k => b.push('+' + g.potions[k] * q + ' ' + (POTIONS.find(x => x.key === k) || {}).name)); return b.join(', '); };
+  
+  
+  
+  
   function openInvDetail(key) {
     const e = invFind(key); if (!e) return;
     invSel = e; invQty = 1;
@@ -593,7 +506,7 @@
   });
   // ================= LAYAR KULKAS: tap kulkas di ruang Inventori -> zoom -> layar kulkas sendiri (pakai penyimpanan kulkas yang sama) =================
   let fridgeMan = false;
-  const FROW = [31.4, 42.0, 53.0, 63.4, 73.2];   // posisi dasar tiap rak (% tinggi gambar)
+     // posisi dasar tiap rak (% tinggi gambar)
   function fridgeStore(id) {
     rotCheck(); const have = fruitStat(id, false).n; if (have <= 0) { toast('Tidak ada buah di Tas'); return; }
     const got = moveFruit(id, have, true);
@@ -639,7 +552,7 @@
   $('fShelves').addEventListener('click', e => { const b = e.target.closest('.fit'); if (!b) return; if (fridgeMan) fridgeTake(b.dataset.f); else toast(DEX.find(f => f.id === b.dataset.f).name + ' tersimpan awet di Kulkas'); });
   $('fPanel').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) fridgeStore(b.dataset.s); });
   // ================= RAK ALAT: layar sendiri, 6 slot equipment (terhubung ke Rawat). Tap slot -> pilih alat yang dipakai =================
-  const RAK_X = [[11.5, 36.5], [52.5, 36.5]], RAK_Y = [[21, 16.8], [41.5, 15.2], [59.8, 14.7]];   // kiri/lebar dan atas/tinggi tiap lubang rak (% gambar)
+     // kiri/lebar dan atas/tinggi tiap lubang rak (% gambar)
   let rackFrom = 'inv', rackPick = null;   // rackPick: null = tertutup, nomor slot, atau -1 = Gudang Alat (laci)
   const rackTools = () => TOOLS.filter(t => S.toolsOwned[t.id] && !DECOR_T.includes(t.id));
   function renderRakMini() {
@@ -754,31 +667,9 @@
 
   // ================= KOLEKSI =================
   // angka contoh (belum final): hanya Apel yang sudah bisa ditanam; sisanya sampel progres koleksi
-  const FR = 'src/assets/images/fruits/', BTN = 'src/assets/images/btn/';
-  const RAR = { common: { n: 'Common', ic: 'ic_clover' }, uncommon: { n: 'Uncommon', ic: 'ic_crystal' }, rare: { n: 'Rare', ic: 'ic_gem' }, epic: { n: 'Epic', ic: 'ic_crown' } };
-  const DEX = [
-    { id: 'apple',       name: 'Apel',        tree: 'Apel',        rar: 'common',   grow: 83,  sell: 35,  desc: 'Buah favorit yang manis dan menyegarkan.' },
-    { id: 'carrot',      name: 'Wortel',      tree: 'Wortel',      rar: 'common',   grow: 60,  sell: 25,  desc: 'Renyah, oranye, dan kaya vitamin A.' },
-    { id: 'tomato',      name: 'Tomat',       tree: 'Tomat',       rar: 'common',   grow: 75,  sell: 35,  desc: 'Merah ranum, segar dimakan atau dimasak.' },
-    { id: 'corn',        name: 'Jagung',      tree: 'Jagung',      rar: 'uncommon', grow: 95,  sell: 50,  desc: 'Biji kuning manis dalam kelobot hijau.' },
-    { id: 'banana',      name: 'Pisang',      tree: 'Pisang',      rar: 'common',   grow: 90,  sell: 30,  desc: 'Manis, lembut, dan penuh energi.' },
-    { id: 'orange',      name: 'Jeruk',       tree: 'Jeruk',       rar: 'common',   grow: 100, sell: 40,  desc: 'Segar dengan vitamin C yang melimpah.' },
-    { id: 'lemon',       name: 'Lemon',       tree: 'Lemon',       rar: 'common',   grow: 105, sell: 45,  desc: 'Asam menyegarkan, cocok untuk minuman.' },
-    { id: 'lime',        name: 'Jeruk Nipis', tree: 'Jeruk Nipis', rar: 'common',   grow: 110, sell: 45,  desc: 'Kecil, hijau, dan sangat segar.' },
-    { id: 'strawberry',  name: 'Stroberi',    tree: 'Stroberi',    rar: 'uncommon', grow: 150, sell: 70,  desc: 'Merah mungil dengan rasa manis asam.' },
-    { id: 'grape',       name: 'Anggur',      tree: 'Anggur',      rar: 'uncommon', grow: 160, sell: 75,  desc: 'Bergerombol manis, enak dimakan langsung.' },
-    { id: 'peach',       name: 'Persik',      tree: 'Persik',      rar: 'uncommon', grow: 165, sell: 80,  desc: 'Lembut, harum, dan berair.' },
-    { id: 'cherry',      name: 'Ceri',        tree: 'Ceri',        rar: 'uncommon', grow: 170, sell: 85,  desc: 'Mungil merah mengilap, selalu berpasangan.' },
-    { id: 'blueberry',   name: 'Blueberry',   tree: 'Blueberry',   rar: 'uncommon', grow: 180, sell: 90,  desc: 'Bulat biru kecil yang kaya antioksidan.' },
-    { id: 'mango',       name: 'Mangga',      tree: 'Mangga',      rar: 'rare',     grow: 240, sell: 140, desc: 'Raja buah tropis yang manis dan harum.' },
-    { id: 'watermelon',  name: 'Semangka',    tree: 'Semangka',    rar: 'rare',     grow: 250, sell: 150, desc: 'Besar, merah, dan penuh air.' },
-    { id: 'pineapple',   name: 'Nanas',       tree: 'Nanas',       rar: 'rare',     grow: 260, sell: 160, desc: 'Bermahkota daun, manis asam tropis.' },
-    { id: 'kiwi',        name: 'Kiwi',        tree: 'Kiwi',        rar: 'rare',     grow: 270, sell: 170, desc: 'Kulit cokelat berbulu, isi hijau segar.' },
-    { id: 'pomegranate', name: 'Delima',      tree: 'Delima',      rar: 'rare',     grow: 280, sell: 180, desc: 'Berisi butiran merah yang berkilau.' },
-    { id: 'durian',      name: 'Durian',      tree: 'Durian',      rar: 'epic',     grow: 360, sell: 300, desc: 'Berduri, beraroma kuat, dijuluki raja buah.' },
-    { id: 'mangosteen',  name: 'Manggis',     tree: 'Manggis',     rar: 'epic',     grow: 380, sell: 340, desc: 'Ratu buah dengan isi putih yang lembut.' },
-    { id: 'dragonfruit', name: 'Buah Naga',   tree: 'Buah Naga',   rar: 'epic',     grow: 400, sell: 400, desc: 'Merah muda mencolok dengan biji hitam kecil.' }
-  ];
+  
+  
+  
   S.dex = { apple: 1, banana: 1, orange: 1, strawberry: 1, grape: 1, mango: 1 };
   let kTab = 'all', kSel = 'apple', kGifted = false;
   const dexOwned = () => DEX.filter(f => S.dex[f.id]).length;
@@ -817,17 +708,15 @@
 
   // navigasi bawah: Shop membuka toko, tab lain menutupnya
   // ---- routing SPA berbasis hash: #/home #/peta #/rawat #/inventori #/shop (tombol Back & refresh ikut bekerja) ----
-  const ROUTE = { Home: 'home', Peta: 'peta', Rawat: 'rawat', Inventori: 'inventori', Shop: 'shop' };
-  const TAB_OF = Object.fromEntries(Object.entries(ROUTE).map(([k, v]) => [v, k]));
-  const routeTab = () => TAB_OF[location.hash.replace(/^#\/?/, '')] || 'Home';
+  
+  
+  
   // ================= QUEST: Harian / Mingguan / Utama / Event =================
   // st = nama statistik (QS) atau fn = nilai dihitung dari kondisi game. go = tujuan tombol "Pergi".
-  const QI = 'src/assets/images/', QV = QI + 'v2/';
-  const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tool_can.webp', seed: QV + 'kd_sprout.webp', soil: 'src/assets/images/fert/soil.webp', apple: QI + 'fruits/apple.webp',
-                shop: QV + 'nv_ic_shop.webp', pot: QI + 'pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'tg_gift.webp',
-                book: QI + 'ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'stage_5.webp', plot: QI + 'tools/trowel.webp', target: QV + 'tg_apple.webp' };
-  const QR = { gold: QV + 'hd_coin.webp', gem: QV + 'hd_gem.webp', soil: QI + 'fert/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'pt_grow.webp', xp: QI + 'res_star.webp' };
-  const QRN = { gold: 'Gold', gem: 'Gem', soil: 'Pupuk Kompos', seed: 'Bibit Apel', potion: 'Ramuan Tumbuh', xp: 'XP' };
+  
+  
+  
+  
   const QUESTS = {
     harian: [
       { id: 'd1', t: 'Panen 5 buah apa saja', ic: 'basket', st: 'harvest', goal: 5,  go: 'Rawat', rw: { gold: 100, gem: 5 } },
@@ -862,8 +751,8 @@
     ]
   };
   // hadiah besar (kotak terakhir) saat semua quest di tab sudah diklaim
-  const QBONUS = { harian: { gem: 20, gold: 300 }, mingguan: { gem: 50, gold: 1000, soil: 2 }, event: { gem: 80, potion: 2, gold: 800 } };
-  const QHEAD = { harian: { ic: 'cal', n: 'Harian' }, mingguan: { ic: 'cal7', n: 'Mingguan' }, event: { ic: 'basket', n: 'Event' } };
+  
+  
   S.qDone = {}; S.qBonus = {}; S.eventEnd = now() + (5 * 24 + 12) * 3600e3;
   let qTab = 'harian';
 
@@ -872,7 +761,7 @@
   const qCount = k => QUESTS[k].filter(q => S.qDone[q.id]).length;
   const qBonusReady = k => k !== 'utama' && qCount(k) === QUESTS[k].length && !S.qBonus[k];
   const qClaimable = k => QUESTS[k].filter(q => qState(q) === 'claim').length + (qBonusReady(k) ? 1 : 0);
-  const rwHtml = (rw, cls = '') => Object.keys(rw).map(k => `<span class="qri ${cls}"><img src="${QR[k]}" alt=""><b>${fmt(rw[k])}</b></span>`).join('');
+  
   function giveRw(rw) {
     if (rw.gold) S.gold += rw.gold;
     if (rw.gem) S.gem += rw.gem;
@@ -945,11 +834,11 @@
 
   // ================= PENCAPAIAN (berjenjang Stage I-V, mengacu Fruvia_Tales_Achievement_System.md) =================
   // Hanya chain yang fiturnya sudah ada di game. Progres dihitung sejak game dibuka (belum disimpan permanen).
-  const ROM = ['I', 'II', 'III', 'IV', 'V'];
-  const ASTG = [ { gold: 100, xp: 20, chest: 1 }, { gold: 250, xp: 40, soil: 1, chest: 1 }, { gold: 500, gem: 10, chest: 1 }, { gold: 1000, gem: 20, chest: 2 }, { gold: 3000, gem: 50, chest: 3 } ];
-  const ACAT = { plant: 'Berkebun', harvest: 'Panen Buah', koleksi: 'Koleksi', ekonomi: 'Ekonomi', jelajah: 'Eksplorasi' };
-  const ACAT_GIFT = { gem: 100, gold: 2000 };
-  const ownCount = o => Object.keys(o || {}).filter(k => o[k]).length;
+  
+  
+  
+  
+  
   const ACH = {
     plant: [
       { id: 'p1', t: 'Petani Pemula',    ic: 'seed',   st: 'plant',   g: [1, 5, 15, 30, 50],          d: n => `Tanam ${fmt(n)} tanaman.`, go: 'Rawat' },
@@ -981,8 +870,8 @@
       { id: 'j2', t: 'Pengetuk Pohon',   ic: 'apple',  st: 'tap',     g: [50, 200, 600, 1500, 4000],  d: n => `Tap pohon di Home ${fmt(n)} kali.`, go: 'Home' }
     ]
   };
-  const ACI = Object.assign({}, QIC, { prune: QI + 'tools/pruners.webp', map: QV + 'nv_ic_map.webp', gold: QV + 'hd_coin.webp', crown: QV + 'sd_ic_crown.webp' });
-  const ACHEST = QI + 'daily/chest_red.webp';
+  
+  
   S.aSt = {}; S.aCatGift = {}; let aTab = 'plant';
   const aSt = c => S.aSt[c.id] || 0;
   const aDoneIn = (cat, skip) => ACH[cat].reduce((s, c) => s + (c.id === skip ? 0 : aSt(c)), 0);
@@ -992,8 +881,7 @@
   const aState = c => aSt(c) >= 5 ? 'done' : aVal(c) >= aGoal(c) ? 'claim' : 'go';
   const aClaimable = k => ACH[k].filter(c => aState(c) === 'claim').length;
   const aCatTot = k => ACH[k].length * 5, aCatDone = k => ACH[k].reduce((s, c) => s + aSt(c), 0);
-  const aRewardHtml = r => { const cur = r.gem ? ['gem', QV + 'hd_gem.webp', r.gem] : ['gold', QV + 'hd_coin.webp', r.gold];
-    return `<span><img src="${cur[1]}" alt=""><b>x${fmt(cur[2])}</b></span><span><img class="ch" src="${ACHEST}" alt=""><b>x${r.chest}</b></span>`; };
+  
   function renderAch() {
     const keys = Object.keys(ACH), tot = keys.reduce((s, k) => s + aCatTot(k), 0), n = keys.reduce((s, k) => s + aCatDone(k), 0), pct = Math.round(n / tot * 100);
     $('acSum').innerHTML = `<img class="acmed" src="${QI}btn/ic_star.webp" alt=""><div class="acst"><small>Total Pencapaian</small><b>${n} / ${tot}</b></div><div class="qbar acbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>`;
@@ -1065,17 +953,11 @@
 
   // ================= DAILY REWARD =================
   // angka hadiah masih contoh. Siklus 10 hari berulang; bonus login berturut-turut di hari 7/14/21/28.
-  const DI = 'src/assets/images/', DKEY = 'lf_daily';
-  const DIT = {
-    gold:  { n: 'Gold',        img: DI + 'v2/hd_coin.webp',        d: 'Mata uang untuk membeli bibit, pupuk, dan alat di Toko.' },
-    gem:   { n: 'Gem',         img: DI + 'v2/hd_gem.webp',         d: 'Mata uang langka untuk item spesial di Toko.' },
-    seed:  { n: 'Bibit Apel',  img: PK + 'bag_apple.webp',    d: 'Bibit untuk ditanam di petak kebun (menu Rawat).' },
-    can:   { n: 'Penyiram',    img: DI + 'tool_can.webp',          d: 'Alat untuk menyiram tanaman di kebunmu. Siram jadi +50 air.' },
-    chest: { n: 'Peti Hadiah', img: DI + 'daily/chest_red.webp',   d: 'Masuk ke Inventori. Buka untuk mendapat Gold, Gem, pupuk, dan ramuan.' }
-  };
-  const DAYS = [ { gold: 200 }, { gem: 10 }, { seed: 2 }, { can: 1 }, { gold: 300 }, { seed: 3 }, { chest: 1 }, { gem: 20 }, { seed: 3 }, { chest: 1 } ];
-  const DMILE = [ { gold: 500, gem: 20 }, { gem: 40, chest: 1 }, { gold: 2000, chest: 2 }, { gem: 100, chest: 3 } ];
-  const dayNo = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };   // tanggal lokal HP
+  
+  
+  
+  
+     // tanggal lokal HP
   let D = { last: 0, streak: 0 };
   try { const v = JSON.parse(localStorage.getItem(DKEY)); if (v && Number.isInteger(v.last) && Number.isInteger(v.streak) && v.streak >= 0) D = v; } catch (e) {}
   const dClaimed = () => D.last >= dayNo();
@@ -1083,8 +965,8 @@
   const dFocus = () => dClaimed() ? dStreak() : dStreak() + 1;
   // Penyiram adalah alat permanen: kalau sudah punya, diganti Gold
   const dReward = day => { const r = DAYS[(day - 1) % DAYS.length]; return r.can && S.toolsOwned.can && day > dStreak() ? { gold: 300 } : r; };
-  const dMile = day => day % 7 === 0 ? DMILE[(day / 7 - 1) % DMILE.length] : null;
-  const dText = r => Object.keys(r).map(k => '+' + fmt(r[k]) + ' ' + DIT[k].n).join(', ');
+  
+  
   function dGive(r) {
     if (r.gold) { S.gold += r.gold; bump($('curGold')); }
     if (r.gem) { S.gem += r.gem; bump($('curGem')); }
@@ -1111,7 +993,7 @@
     $('drClaim').disabled = done; $('drClaim').textContent = done ? 'Sudah Diklaim' : 'Klaim';
     dShown = dayNo() + '|' + D.last;
   }
-  const dItemsOf = r => Object.keys(r).map(k => [DIT[k].img, r[k], DIT[k].n]);
+  
   function dDetail(r, note) {
     const ks = Object.keys(r);
     rwShow({ title: 'Detail Hadiah', sub: note || (ks.length === 1 ? DIT[ks[0]].d : ''), items: dItemsOf(r), btn: 'OK' });
@@ -1158,53 +1040,11 @@
   document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
 
   // ================= PETA: dunia-dunia (Grassland = dunia pertama) =================
-  const KIT = 'src/assets/images/kit/';
-  const WORLDS = [
-    { n: '??? Biome', cx: 170, cy: 300, lv: 56, x: 170, y: 330, d: 'Wilayah misterius yang diselimuti awan gelap dan penuh rahasia.' },
-    { n: 'Volcanic', cx: 515, cy: 300, lv: 51, x: 515, y: 330, d: 'Pulau gunung berapi dengan buah berapi yang sangat langka.' },
-    { n: 'Pale Garden', cx: 740, cy: 520, lv: 46, x: 715, y: 570, d: 'Taman misterius berbunga ungu dengan kristal yang bercahaya.' },
-    { n: 'Dappled Forest', cx: 410, cy: 590, lv: 36, x: 410, y: 590, d: 'Hutan musim gugur berdaun emas dengan panen berlimpah.' },
-    { n: 'Sakura', cx: 160, cy: 700, lv: 31, x: 150, y: 740, d: 'Area spesial dengan buah langka dan tanaman unik.' },
-    { n: 'Mangrove', cx: 690, cy: 770, lv: 41, x: 690, y: 770, d: 'Rawa bakau dengan akar raksasa dan buah dari air.' },
-    { n: 'Snow', cx: 430, cy: 890, lv: 26, x: 430, y: 890, d: 'Dataran bersalju dengan kristal es dan buah beku.' },
-    { n: 'Desert', cx: 205, cy: 1080, lv: 21, x: 210, y: 1100, d: 'Gurun luas dengan kaktus dan buah yang tahan panas.' },
-    { n: 'Mushroom', cx: 640, cy: 1090, lv: 16, x: 640, y: 1090, d: 'Taman jamur raksasa penuh warna dengan buah ajaib.' },
-    { n: 'Forest', cx: 405, cy: 1365, lv: 6, x: 410, y: 1370, d: 'Hutan pinus yang rindang dengan kayu dan buah hutan.' },
-    { n: 'Jungle', cx: 695, cy: 1385, lv: 11, x: 690, y: 1370, d: 'Hutan tropis lebat dengan air terjun dan buah eksotis.' },
-    { n: 'Grassland', cx: 175, cy: 1460, lv: 1, x: 150, y: 1395, open: true, d: 'Area perkebunan apel yang subur dengan hasil buah melimpah.' }
-  ];
+  
+  
   // Dunia 2-4: (lx, ly) = pusat ikon gembok di gambar peta 941x1672; (cx, cy) = pusat pulau
-  const mk2 = (n, lv, lx, ly, cx, cy, d) => ({ n, lv, x: lx, y: ly - 42, cx, cy, d });
-  const DUNIA = [
-    { bg: 'src/assets/images/v2/bg_peta.webp', mw: 887, mh: 1774, sy: .888, old: true, worlds: WORLDS },
-    { bg: 'src/assets/images/v2/bg_peta2.webp', mw: 941, mh: 1672, sy: 1, worlds: [
-      mk2('Beach', 60, 337, 1250, 300, 1310, 'Pantai berpasir dengan pohon kelapa dan bintang laut yang berkilau.'),
-      mk2('Coral Reef', 65, 670, 1105, 680, 1160, 'Terumbu karang warna-warni dengan gelembung air dan buah laut langka.'),
-      mk2('Savanna', 70, 284, 982, 250, 1030, 'Padang savana kuning dengan pohon baobab raksasa dan buah tahan kering.'),
-      mk2('Canyon', 75, 664, 851, 690, 890, 'Ngarai batu merah dengan kaktus berduri dan buah tahan panas.'),
-      mk2('Highland', 80, 301, 709, 270, 740, 'Dataran tinggi berbatu dengan air terjun dan buah pegunungan yang segar.'),
-      mk2('Crystal Cave', 85, 661, 578, 680, 630, 'Gua kristal ungu yang berkilau dengan buah bercahaya.'),
-      mk2('Frozen Land', 90, 306, 438, 290, 480, 'Tanah bersalju dengan pinus beku dan kristal es.'),
-      mk2('Cloud Isle', 95, 616, 322, 610, 340, 'Pulau melayang di atas awan dengan pelangi dan istana indah.') ] },
-    { bg: 'src/assets/images/v2/bg_peta3.webp', mw: 941, mh: 1672, sy: 1, worlds: [
-      mk2('Lavender Field', 85, 294, 1235, 260, 1290, 'Ladang lavender harum dengan kincir angin dan pohon ungu.'),
-      mk2('Tropical Bay', 90, 696, 1103, 690, 1140, 'Teluk tropis dengan air terjun, bunga warna-warni, dan buah eksotis.'),
-      mk2('Autumn Valley', 95, 262, 943, 240, 980, 'Lembah musim gugur dengan pohon merah-emas dan buah manis.'),
-      mk2('Glow Forest', 100, 681, 830, 690, 860, 'Hutan jamur raksasa yang bercahaya dengan buah ajaib.'),
-      mk2('Ice Ridge', 105, 283, 688, 260, 710, 'Pegunungan es bersalju dengan kristal biru dan buah beku.'),
-      mk2('Ancient Ruins', 110, 658, 575, 680, 620, 'Reruntuhan kuno dengan portal ungu yang menyimpan rahasia.'),
-      mk2('Volcano Core', 115, 278, 428, 290, 450, 'Inti gunung berapi dengan lava menyala dan buah berapi langka.'),
-      mk2('Mystic Grove', 120, 651, 332, 650, 360, 'Hutan mistis dengan pohon ungu raksasa dan kristal bercahaya.') ] },
-    { bg: 'src/assets/images/v2/bg_peta4.webp', mw: 941, mh: 1672, sy: 1, worlds: [
-      mk2('Ancient Grove', 115, 300, 1250, 260, 1270, 'Hutan kuno dengan puing batu berlumut dan air terjun tersembunyi.'),
-      mk2('Frozen Cave', 120, 689, 1110, 700, 1130, 'Gua es biru dengan kristal raksasa dan cahaya misterius.'),
-      mk2('Luminous Woods', 125, 291, 975, 240, 1010, 'Hutan bercahaya dengan jamur raksasa dan lentera ajaib.'),
-      mk2('Ember Forest', 130, 688, 853, 700, 880, 'Hutan bara berdaun merah muda dengan lentera menyala dan lava.'),
-      mk2('Bone Valley', 135, 298, 715, 290, 740, 'Lembah tulang raksasa dengan fosil naga purba.'),
-      mk2('Crystal Peak', 140, 689, 600, 700, 620, 'Puncak kristal emas yang berkilau dengan air terjun jernih.'),
-      mk2('Shadow Castle', 145, 298, 492, 290, 500, 'Kastil bayangan ungu di bawah bulan purnama penuh kelelawar.'),
-      mk2('Sky Realm', 150, 607, 362, 610, 380, 'Kerajaan langit dengan gerbang portal dan kristal melayang.') ] }
-  ];
+  
+  
   DUNIA.slice(1).forEach(D => { D.soon = true; });   // dunia 2-4: hitam, Coming Soon
   // urutan buka: per dunia dari level terendah, dunia berikutnya menyambung dari area terakhir dunia sebelumnya
   const ALLW = [], wState = {};
@@ -1266,7 +1106,7 @@
     const py = (ar / 2 - (w.cy + 28 * k) * sy / W) / (ar - D.mh * sy / W) * 100;
     return `background-image:url(${D.bg});background-size:${(D.mw / W * 100).toFixed(1)}% ${(D.mh * sy / (W * ar) * 100).toFixed(1)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%`;
   };
-  const CHECK = '<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
+  
   let curW = null;
   const showK = (id, on) => { $(id).hidden = !on; };
   function openDetail(w) {
@@ -1312,46 +1152,34 @@
     S.collected = 0; S.gem += 50; qadd('tclaim'); bump($('curGem')); render(); toast('Target tercapai! +50 Gem');
   }));
   // ================= RAWAT: 6 petak =================
-  const mk = (grow, moist, planted = true, nf = 30000) => ({ grow, moist, fertEnd: 0, pruned: 0, planted, dead: false, dry: 0, prep: 0, nextFert: now() + nf });
+  
   Object.assign(S, { planted: true, pruned: 0, dead: false, dry: 0, prep: 0, nextFert: now() + 45000 });
-  const PL = [mk(14, 34, true, 20000), mk(52, 30, true, 40000), S, mk(70, 28, true, 60000)];
+  
   while (PL.length < 12) PL.push(mk(0, 0, false));   // 12 slot (3 kolom x 4 baris)
   let sel = -1;   // -1 = tidak ada petak dipilih (panel pohon tersembunyi)
-  const CX = [228, 460, 695, 215, 462, 710, 207, 465, 725, 195, 465, 742];   // tengah tiap sel tanah di background
-  const AS = 'src/assets/images/apple_stages/';   // sprite baru: '@nama' = folder apple_stages
-  const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
-               fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
-  // Tanaman biome Grassland (aset: src/assets/images/crops/). Biome lain belum dibuka.
-  const CP = 'src/assets/images/crops/', CK = 0.27;
-  const CROPS = {
-    apple:      { name: 'Apel',     seed: 'apel',     yield: 8,  spd: 1 },
-    strawberry: { name: 'Stroberi', seed: 'stroberi', yield: 10, spd: .8, w: [339, 453, 537, 624, 721] },
-    watermelon: { name: 'Semangka', seed: 'semangka', yield: 4,  spd: .6, w: [253, 376, 466, 574, 648] },
-    carrot:     { name: 'Wortel',   seed: 'wortel',   yield: 10, spd: 1.3, w: [244, 321, 432, 449, 522] },
-    tomato:     { name: 'Tomat',    seed: 'tomat',    yield: 8,  spd: 1.1, w: [260, 298, 398, 460, 548] },
-    corn:       { name: 'Jagung',   seed: 'jagung',   yield: 6,  spd: .9, w: [238, 305, 341, 397, 535] }
-  };
-  const cropOf = p => CROPS[p.crop] ? p.crop : 'apple';
-  const SI = { sprout: 0, bush: 1, flower: 2, fruit: 3, ready: 4 };
-  const spFor = (p, s) => {   // [file, lebar] sprite untuk tahap s
-    const k = cropOf(p); if (k === 'apple' || !(s in SI)) return SP[s];
-    return ['@@' + k + '_' + (SI[s] + 1), Math.round(CROPS[k].w[SI[s]] * CK)];
-  };
-  const spSrc = n => n.startsWith('@@') ? CP + n.slice(2) + '.webp' : n[0] === '@' ? AS + n.slice(1) + '.webp' : V2 + n + '.webp';
+     // tengah tiap sel tanah di background
+     // sprite baru: '@nama' = folder apple_stages
   
-  const spr = p => !p.planted ? null : p.dead ? 'dead' : p.grow >= 100 ? 'ready' : p.grow < 10 ? 'seed' : p.grow < 30 ? 'sprout' : p.grow < 50 ? 'bush' : p.grow < 70 ? 'flower' : 'fruit';
+  // Tanaman biome Grassland (aset: src/assets/images/crops/). Biome lain belum dibuka.
+  
+  
+  
+  
+  
+  
+  
+  
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
   const pRate = p => AUTO * (S.lv < 3 ? 6 : 1) * CROPS[cropOf(p)].spd * Wx.grow() * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
-  const hms = s => { s = Math.max(0, Math.ceil(s)); const f = n => String(n).padStart(2, '0'); return f(Math.floor(s / 3600)) + ':' + f(Math.floor(s % 3600 / 60)) + ':' + f(s % 60); };
-  const V2 = 'src/assets/images/v2/';
+  
+  
 
   // 12 petak: 3 gratis, 3 dibeli (Gold), 6 terkunci (level / area peta tertentu)
   // Petak: 1 gratis (petak utama), petak 2-6 berbayar, petak 7-12 terbuka setelah melewati biome di peta
-  const PLK = [{ k: 'buy', price: 400 }, { k: 'buy', price: 900 }, null, { k: 'buy', price: 1800 }, { k: 'buy', price: 3500 }, { k: 'buy', price: 6000 },
-    { k: 'area', area: 'Mushroom' }, { k: 'area', area: 'Desert' }, { k: 'area', area: 'Snow' }, { k: 'area', area: 'Sakura' }, { k: 'area', area: 'Dappled Forest' }, { k: 'area', area: 'Mangrove' }];
+  
   const OWN = PL.map((_, i) => !PLK[i] || !!PLK[i].own);
   const plkOk = i => { const c = PLK[i]; return !c || (c.k === 'lv' ? S.lv >= c.lv : c.k === 'area' ? wState[c.area].open : true); };
-  const plkLabel = i => { const c = PLK[i]; return c.k === 'buy' ? fmt(c.price) : c.k === 'lv' ? 'Lv.' + c.lv : 'Buka ' + c.area; };
+  
   const plotsEl = $('plots'), plotEls = [], plotStg = [];
   PL.forEach((p, i) => {
     const el = document.createElement('div');
@@ -1363,19 +1191,13 @@
     el.addEventListener('click', e => onPlot(i, e));
   });
 
-  const PREP = [null,
-    { t: 'Gali tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
-    { t: 'Masukkan bibit', h: 'Tap tombol Bibit', b: 'seed', btn: 'bBibit' },
-    { t: 'Timbun tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
-    { t: 'Ratakan tanah', h: 'Tap tombol Sekop', b: 'shovel', btn: 'bSekop' },
-    { t: 'Beri pupuk', h: 'Tap tombol Pupuk', b: 'bag', btn: 'bPupuk' },
-    { t: 'Beri air', h: 'Tap tombol Siram', b: 'water', btn: 'bSiram' }];
-  const BUB = { cherry: ['rw_b_cherry'], water: ['rw_b_water'], shovel: ['rw_b_empty', 'rw_i_shovel'], seed: ['rw_b_empty', 'rw_i_seed'], bag: ['rw_b_empty', 'rw_i_bag'] };
-  const prepping = p => !p.planted && p.prep > 0;
-  const setSrc = (img, src) => { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } };
+  
+  
+  
+  
   const statusOf = p => prepping(p) ? PREP[p.prep].h : !p.planted ? 'Tap + untuk menanam' : p.dead ? 'Pohon Layu' : p.grow >= 100 ? 'Siap Dipanen!'
     : raining() ? 'Disiram Hujan' : needWater(p) ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : needFert(p) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
-  const ROWY = [688, 866, 1048, 1232];   // tengah tiap baris petak (u)
+     // tengah tiap baris petak (u)
   const sheetOpen = () => !$('seedpick').hidden || !$('fertpick').hidden;
   function updatePop(showInfo) {   // popover alat melayang tepat di bawah petak terpilih
     const pop = $('tpop');
@@ -1436,8 +1258,8 @@
     $('bdgP').textContent = S.fertStock; $('bdgP').hidden = S.fertStock <= 0;
   }
 
-  const pc = i => { const r = plotEls[i].getBoundingClientRect(); return [r.left + r.width / 2 - 30, r.top + r.height * .45]; };
-  const popPlot = i => { const im = plotEls[i].querySelector('.pimg'); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; plotEls[i].classList.remove('hit'); void plotEls[i].offsetWidth; plotEls[i].classList.add('hit'); };
+  
+  
   function harvestAt(i, x, y) {
     const p = PL[i];
     if (p === S) harvest(x, y);
@@ -1505,14 +1327,7 @@
   }
 
   // ---- pilih bibit ----
-  const SEEDS2 = [
-    { id: 'apple',      crop: 'apple',      key: 'apel',     name: 'Bibit Apel',     img: PK + 'bag_apple.webp',      price: 50 },
-    { id: 'strawberry', crop: 'strawberry', key: 'stroberi', name: 'Bibit Stroberi', img: PK + 'bag_strawberry.webp', price: 80 },
-    { id: 'watermelon', crop: 'watermelon', key: 'semangka', name: 'Bibit Semangka', img: PK + 'bag_watermelon.webp', price: 150 },
-    { id: 'carrot',     crop: 'carrot',     key: 'wortel',   name: 'Bibit Wortel',   img: PK + 'bag_carrot.webp',     price: 40 },
-    { id: 'tomato',     crop: 'tomato',     key: 'tomat',    name: 'Bibit Tomat',    img: PK + 'bag_tomato.webp',     price: 60 },
-    { id: 'corn',       crop: 'corn',       key: 'jagung',   name: 'Bibit Jagung',   img: PK + 'bag_corn.webp',       price: 90 },
-  ];
+  
   let pickIdx = -1;
   function renderPick() {   // hanya bibit yang sudah dibeli/dimiliki (stok > 0)
     const own = SEEDS2.filter(it => it.id && (+S.seeds[it.key] || 0) > 0);
@@ -1742,19 +1557,9 @@
 
 
   // ================= PROGRES: simpan lokal, mulai baru, kunci fitur per level =================
-  const SKEY = 'lf_save';
-  const GATE = {
-    quest:  { lv: 3,  n: 'Misi & Pencapaian', d: 'Selesaikan misi untuk hadiah.' },
-    inv:    { flag: 'unlInv',  n: 'Inventori', d: 'Lihat semua barang dan bibitmu.', how: 'Panen pohon pertamamu untuk membuka kuncinya.' },
-    shop:   { flag: 'unlShop', n: 'Shop', d: 'Beli bibit, pupuk, dan alat dengan koinmu.', how: 'Tanam bibit yang tersisa sampai habis untuk membukanya.' },
-    pupuk:  { lv: 1,  n: 'Pupuk', d: 'Percepat pertumbuhan tanamanmu.' },
-    koleksi:{ lv: 5,  n: 'Koleksi Buah', d: 'Catat buah yang pernah kamu panen.' },
-    pangkas:{ lv: 6,  n: 'Pangkas', d: 'Tambah hasil panen dengan memangkas.' },
-    cuaca:  { lv: 7,  n: 'Cuaca', d: 'Hujan, badai, dan cerah memengaruhi kebun.' },
-    peta:   { lv: 8,  n: 'Peta Biome', d: 'Jelajahi pulau dan biome baru.' },
-    house:  { flag: 'unlHouse', n: 'Rumah & Dapur', d: 'Masuk rumah dan memasak hasil kebunmu.', how: 'Capai Level 10, temukan kunci yang tersembunyi, lalu buka gemboknya.' },
-  };
-  const maxFor = lv => Math.round(60 * Math.pow(lv, 1.45));
+  
+  
+  
   function newGame() {
     Object.assign(S, { gold: 120, gem: 0, exp: 0, lv: 1, max: maxFor(1), grow: 0, collected: 0, goal: 20, moist: 50, soil: 60,
       fertEnd: 0, soilCd: 0, tapE: TAP_MAX, tapNext: 0, claimed: false, planted: false, pruned: 0, dead: false, dry: 0, prep: 0,
@@ -1771,7 +1576,7 @@
     wState.Grassland.open = true;
     D = { last: 0, streak: 0 };
   }
-  const SKIP = ['busy'];
+  
   function saveGame() {
     try {
       const o = { v: 1, S: {}, PL: PL.map(p => p === S ? null : p), OWN, wState, QS, D };
@@ -1798,7 +1603,7 @@
     if (S.giftFirst === undefined) S.giftFirst = S.lv > 1; if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv; if (S.invSeen === undefined) S.invSeen = S.unlInv;
     return true;
   }
-  const hadSave = !!localStorage.getItem(SKEY);
+  
   if (hadSave) loadGame(); else newGame();
   S.max = maxFor(S.lv); stage = stageOf(S.grow); lastWater = waterLv(); vStage = viewIdx();
   setInterval(saveGame, 4000);
@@ -1865,7 +1670,7 @@
 
   // ================= RUMAH: kunci tersembunyi di kotak -> buka gembok -> masuk =================
   const houseStep = () => S.unlHouse ? (S.houseIn ? 0 : 3) : S.lv < 10 ? 0 : S.houseKey ? 2 : 1;
-  const KEYSVG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g stroke="#7a4a08" stroke-width="5" stroke-linejoin="round" fill="#ffc928"><circle cx="30" cy="38" r="22"/><path d="M46 52 L88 88 L96 80 L90 74 L96 68 L84 56 L76 62 L56 40 Z"/></g><circle cx="30" cy="38" r="9" fill="#fff6dc" stroke="#7a4a08" stroke-width="4"/></svg>');
+  
   function updateHouse() {
     const st = houseStep(), pop = $('hpop'), bx = $('hotBox'); if (!pop) return;
     bx.style.display = st === 1 ? '' : 'none';
@@ -1882,7 +1687,7 @@
 
   // ================= ALUR AWAL: buka gembok Inventori (setelah panen pertama) & Shop (setelah bibit habis) =================
   const seedsTotal = () => Object.values(S.seeds).reduce((a, b) => a + num(b), 0);
-  const FIRST_GIFT = { gold: 300, gem: 20, seed: 3 };
+  
   function afterHarvest() {
     S.harvN = (S.harvN || 0) + 1;
     if (S.cleaned && !S.unlInv) setTimeout(() => unlockFeat('inv'), 900);
