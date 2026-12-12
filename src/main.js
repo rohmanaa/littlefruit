@@ -1825,20 +1825,20 @@
     if (L % 5 === 0) r.potions[['grow', 'water', 'flower'][(L / 5 - 1) % 3]] = 1;
     return r;
   }
-  function lvRewardSum(from, to) {
-    const t = { gold: 0, gem: 0, seeds: {}, ferts: {}, potions: {} };
-    for (let L = from + 1; L <= to; L++) {
-      const r = lvReward(L); t.gold += r.gold; t.gem += r.gem;
-      ['seeds', 'ferts', 'potions'].forEach(k => Object.keys(r[k]).forEach(x => { t[k][x] = (t[k][x] || 0) + r[k][x]; }));
-    }
-    return t;
-  }
+  // hadiah naik level: maksimal 4 jenis, dipilih acak, jumlah menyesuaikan level
   function lvUpShow(from, to) {
-    const r = lvRewardSum(from, to), items = [[QV + 'hd_coin.webp', r.gold, 'Koin']];
-    S.gold += r.gold; S.gem += r.gem; if (r.gem) items.push([QV + 'hd_gem.webp', r.gem, 'Gem']);
-    Object.keys(r.seeds).forEach(k => { S.seeds[k] = (S.seeds[k] || 0) + r.seeds[k]; items.push([SEEDS.find(x => x.key === k).img, r.seeds[k], SEEDS.find(x => x.key === k).name]); });
-    Object.keys(r.ferts).forEach(k => { S.ferts[k] += r.ferts[k]; items.push([FERTS.find(x => x.type === k).img, r.ferts[k], FERTS.find(x => x.type === k).name]); });
-    Object.keys(r.potions).forEach(k => { S.potions[k] += r.potions[k]; items.push([QV + POTIONS.find(x => x.key === k).img + '.webp', r.potions[k], POTIONS.find(x => x.key === k).name]); });
+    const L = to, n = Math.max(1, to - from), rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
+    const seedKs = Object.keys(SEED_LV).filter(k => SEED_LV[k] <= L), nk = Object.keys(SEED_LV).find(k => SEED_LV[k] > from && SEED_LV[k] <= to);
+    const ferK = L < 10 ? 'soil' : L < 20 ? 'chicken' : 'cow', potK = pick(['grow', 'water', 'flower']);
+    const pool = [
+      () => ({ img: QV + 'hd_coin.webp', n: rnd(80, 150) * L * n, name: 'Koin', give: q => { S.gold += q; } }),
+      () => ({ img: QV + 'hd_gem.webp', n: rnd(2, 4 + Math.floor(L / 3)) * n, name: 'Gem', give: q => { S.gem += q; } }),
+      () => { const k = nk || pick(seedKs), sd = SEEDS.find(x => x.key === k); return { img: sd.img, n: rnd(2, 3 + Math.floor(L / 4)) * n, name: sd.name, give: q => { S.seeds[k] = (S.seeds[k] || 0) + q; } }; },
+      () => { const f = FERTS.find(x => x.type === ferK); return { img: f.img, n: rnd(1, 2 + Math.floor(L / 5)) * n, name: f.name, give: q => { S.ferts[ferK] += q; } }; },
+      () => { const pt = POTIONS.find(x => x.key === potK); return { img: QV + pt.img + '.webp', n: rnd(1, 2) * n, name: pt.name, give: q => { S.potions[potK] += q; } }; }
+    ];
+    const idx = pool.map((_, k) => k).sort(() => Math.random() - 0.5).slice(0, 4);
+    const items = idx.map(k => { const o = pool[k](); o.give(o.n); return [o.img, o.n, o.name]; });
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
     rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? ' · Terbuka: <b>' + nw.join(', ') + '</b>' : ''), items });
   }
