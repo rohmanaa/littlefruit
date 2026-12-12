@@ -2009,3 +2009,8 @@
 .stk-pick { transition:transform .1s; box-shadow:0 calc(4*var(--u)) 0 #d9a56a; }
 .stk-pick:active { transform:translateY(calc(3*var(--u))); box-shadow:0 calc(1*var(--u)) 0 #d9a56a; }
 .stk-pick em { min-width:calc(70*var(--u)); text-align:center; font-size:calc(30*var(--u)); color:#fff; background:#b8702a; border-radius:999px; padding:calc(4*var(--u)) calc(12*var(--u)); }
+
+/* ranting ditanam di pot default */
+.stk-slot.full img { margin:0; }
+.stk-slot.full img.spot { position:absolute; left:50%; bottom:calc(34*var(--u)); width:calc(150*var(--u)); max-height:none; transform:translateX(-50%); animation:none; }
+.stk-slot.full img.sp { position:absolute; left:50%; bottom:calc(138*var(--u)); width:calc(120*var(--u)); max-height:calc(130*var(--u)); margin-left:calc(-60*var(--u)); transform-origin:50% 100%; z-index:2; }

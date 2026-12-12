@@ -1790,7 +1790,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     S.slots.forEach((c, i) => {
       const b = document.createElement('button'); b.className = 'stk-slot' + (c ? ' full' : ''); b.dataset.i = i;
       b.style.left = 'calc(' + STK_POS[i][0] + ' * var(--u))'; b.style.top = 'calc(' + STK_POS[i][1] + ' * var(--u))';
-      b.innerHTML = c ? `<img src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/stek/slot_plus.webp" alt="">';
+      b.innerHTML = c ? `<img class="spot" src="${ASSET_PREFIX.pot + (S.potUse || 'clay') + '.webp'}" alt=""><img class="sp" src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/stek/slot_plus.webp" alt="">';   // pakai pot default dari Shop
       box.appendChild(b);
     });
   }
