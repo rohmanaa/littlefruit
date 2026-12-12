@@ -955,25 +955,26 @@ import { PL, QS, S, mk } from './stores/state.js';
   const qUpdate0 = qUpdate; qUpdate = () => { qUpdate0(); const dt = $('achDot'); if (dt) dt.hidden = !Object.keys(ACH).reduce((s, k) => s + aClaimable(k), 0); };
 
   // ================= MODAL HADIAH: modal bawaan (data-modal="rwModal") =================
-  // rwShow({ title, sub, items: [[gambar, jumlah, nama]], btn })
+  // rwShow({ title, sub, items: [[gambar, jumlah, nama]], ribbon, hero: 'crown'|url, badge, btn }) -- layar penuh tanpa kartu modal
+  let rwAt = 0;
   function rwShow(o) {
-    const rm = $('rwModal'), box = rm.querySelector('.kmodal'), head = box.querySelector('.shop-head');
-    rm.classList.add('rwfx'); rm.dataset.rib = o.ribbon || 'red';
-    if (!box.querySelector('.rw-bk')) { box.insertAdjacentHTML('afterbegin', '<img class="rw-bk" src="' + ASSET.rw_ic_basket + '" alt="">'); head.insertAdjacentHTML('afterbegin', '<img class="rw-rib" src="' + ASSET.rw_rib_red + '" alt="">'); }
-    box.querySelector('.rw-rib').src = ASSET_PREFIX.rw_rib + rm.dataset.rib + '.webp';
-    // judul melengkung mengikuti kelengkungan pita (SVG textPath)
-    $('rwTitle').innerHTML = '<svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="rwArc" d="M5 21 Q50 9 95 21"/></defs><text><textPath href="#rwArc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg>';
-    $('rwBody').innerHTML = (o.sub ? '<p class="rw-sub">' + o.sub + '</p>' : '')
-      + '<div class="ditems">' + o.items.map(it => '<div class="ditem" title="' + it[2] + '"><img src="' + it[0] + '" alt=""><b>×' + fmt(it[1]) + '</b></div>').join('') + '</div>'
-      + '<button class="ubtn" id="rwOk" type="button">' + (o.btn || 'Ambil') + '</button>';
-    $('rwModal').hidden = false;
+    let m = $('fx-full');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'fx-full'; m.hidden = true; screenEl.appendChild(m);
+      m.addEventListener('click', () => { if (Date.now() - rwAt > 700) { m.hidden = true; Snd.sfx('click', 100); } });
+    }
+    const rib = o.ribbon || 'red';
+    const hero = o.hero === 'crown'
+      ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-crown" src="src/assets/images/v2/sd_ic_crown.webp" alt="">' + (o.badge != null ? '<div class="fx-star"><img src="src/assets/images/kit/star.webp" alt=""><b>' + o.badge + '</b></div>' : '') + '</div>'
+      : o.hero ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-img" src="' + o.hero + '" alt="">' + (o.badge != null ? '<div class="fx-day">' + o.badge + '</div>' : '') + '</div>' : '';
+    const conf = Array.from({ length: 34 }, () => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23a', '#e8423a', '#ff9d2e', '#fff3b0', '#c23a2a'][Math.floor(Math.random() * 5)] + ';animation-delay:' + (Math.random() * 3).toFixed(2) + 's;animation-duration:' + (2.6 + Math.random() * 2.4).toFixed(2) + 's"></i>').join('');
+    m.innerHTML = '<div class="fx-beams"></div><div class="fx-conf">' + conf + '</div>'
+      + '<div class="fx-rib"><img src="src/assets/images/rw/rib_' + rib + '.webp" alt=""><svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="fx-arc" d="M10 18 Q50 13 90 18"/></defs><text style="font-size:'+(o.title.length > 10 ? 11.5 : 15)+'px"><textPath href="#fx-arc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg></div>'
+      + hero + (o.sub ? '<p class="fx-sub">' + o.sub + '</p>' : '')
+      + '<div class="fx-lbl">Hadiah:</div><div class="fx-items">' + o.items.map(it => '<div class="fx-it" title="' + it[2] + '"><img src="' + it[0] + '" alt=""><b>×' + fmt(it[1]) + '</b></div>').join('') + '</div>'
+      + '<div class="fx-tap">' + (o.btn ? o.btn : 'Ketuk untuk Ambil') + '</div>';
+    rwAt = Date.now(); m.hidden = false; Snd.sfx('harvest', 0);
   }
-  document.addEventListener('click', e => {
-    if (!e.target.closest) return;
-    if (e.target.closest('#rwOk')) $('rwModal').hidden = true;
-    const ib = e.target.closest('.rw-info'), pop = document.querySelector('#rwBody .rw-pop');
-    if (pop) pop.hidden = ib ? !pop.hidden : true;
-  });
 
   // ================= DAILY REWARD =================
   // angka hadiah masih contoh. Siklus 10 hari berulang; bonus login berturut-turut di hari 7/14/21/28.
@@ -1030,7 +1031,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     try { localStorage.setItem(DKEY, JSON.stringify(D)); } catch (e) {}
     dGive(r); if (m) dGive(m);
     render(); renderDaily();
-    rwShow({ title: 'Daily Reward', ribbon: 'blue', sub: 'Login hari ke-' + day + (m ? ' · Bonus ' + day + ' hari!' : ''), items: dItemsOf(r).concat(m ? dItemsOf(m) : []) });
+    rwShow({ title: 'Daily Reward', ribbon: 'blue', hero: DI + 'daily/chest_red.webp', badge: day, sub: 'Login hari ke-' + day + (m ? ' · Bonus ' + day + ' hari!' : ''), items: dItemsOf(r).concat(m ? dItemsOf(m) : []) });
   }
   function dUpdate() {
     $('dailyBadge').style.display = dClaimed() ? 'none' : '';
@@ -1678,7 +1679,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const idx = pool.map((_, k) => k).sort(() => Math.random() - 0.5).slice(0, 4);
     const items = idx.map(k => { const o = pool[k](); o.give(o.n); return [o.img, o.n, o.name]; });
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
-    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? ' <button type="button" class="rw-info" aria-label="Detail fitur baru"><img src="' + ASSET.v2_sd_badge + '" alt="!"></button><span class="rw-pop" hidden><b>Terbuka:</b>' + nw.map(x => '<i>' + x + '</i>').join('') + '</span>' : ''), items });
+    rwShow({ title: 'Naik Level!', ribbon: 'yellow', hero: 'crown', badge: to, sub: 'Level ' + to + (nw.length ? ' · Terbuka: <b>' + nw.join(', ') + '</b>' : ''), items });
   }
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
