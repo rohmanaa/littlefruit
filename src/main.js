@@ -382,6 +382,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (tab === 'kulkas' || tab === 'tas') { rotCheck(); const inF = tab === 'kulkas'; DEX.forEach(f => { const st = fruitStat(f.id, inF); if (st.n > 0) L.push({ k: 'fruit', f: inF, it: { name: f.name, img: FR + f.id + '.webp', perk: (st.wilt ? 'Layu ' + st.wilt + ' · ' : '') + 'Busuk ' + fmtLeft(st.left), sell: f.sell }, n: st.n, st, key: f.id, id: f.id }); }); }
     if (tab === 'alat') TOOLS.filter(x => S.toolsOwned[x.id]).forEach(it => L.push({ k: 'tool', it, n: 1, key: it.id }));
     if (tab === 'pot') POTS.filter(x => S.potsOwned[x.id]).forEach(it => L.push({ k: 'pot', it, n: 1, key: it.id }));
+    if (tab === 'stek') Object.keys(CUT).forEach(k => { if (S.cut[k] > 0) L.push({ k: 'cut', it: CUT[k], n: S.cut[k], key: k }); });
     if (tab === 'spesial') {
       ['fBoost'].forEach(id => fert(f(id)));
       POTIONS.filter(x => x.gem).forEach(pot);
@@ -390,7 +391,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     return L;
   }
   
-  const invBtn = e => e.k === 'fruit' ? (e.f ? 'Ambil' : 'Simpan') : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? (S.potUse === e.it.id ? 'Dipakai' : 'Pakai') : e.k === 'tool' ? (DECOR_T.includes(e.it.id) ? 'Di kebun' : S.toolsOn[e.it.id] ? 'Lepas' : 'Pasang') : 'Gunakan';
+  const invBtn = e => e.k === 'cut' ? 'Tanam' : e.k === 'fruit' ? (e.f ? 'Ambil' : 'Simpan') : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? (S.potUse === e.it.id ? 'Dipakai' : 'Pakai') : e.k === 'tool' ? (DECOR_T.includes(e.it.id) ? 'Di kebun' : S.toolsOn[e.it.id] ? 'Lepas' : 'Pasang') : 'Gunakan';
   const invDisabled = e => (e.k === 'tool' && DECOR_T.includes(e.it.id)) || (e.k === 'pot' && S.potUse === e.it.id);
   let invPage = 0;    // Rak Alat: 6 kotak per halaman
   const perPage = () => invView === 'tools' ? RAK_PER : INV_PER;
@@ -469,6 +470,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       const gold = sellFruit(e.id, qq, e.f); S.gold += gold; bump($('curGold')); render(); renderInv(); invToast('Terjual ' + qq + ' ' + e.it.name + ': +' + fmt(gold) + ' Gold'); return;
     }
     if (e.k === 'pot') { S.potUse = e.it.id; applyPot(); render(); renderInv(); invToast(e.it.name + ' dipakai!'); return; }
+    if (e.k === 'cut') { openStek(); return; }
     // pupuk / ramuan / bibit: lanjut ke Rawat agar mengikuti aturan game (petak terpilih)
     showTab('Rawat');
     if (e.k === 'fert') doFert(e.it.type);
@@ -1029,7 +1031,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   function showTab(name, fromRoute) {
     Prof.close(true);
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
-    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; closeInv(); closeDaily();
+    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; $('stek').hidden = true; $('stkgo').hidden = name !== 'Rawat'; closeInv(); closeDaily();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); screenEl.classList.toggle('home', name === 'Home'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');
@@ -1489,13 +1491,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (p.dead) { toast('Pohon sudah layu. Tap petak untuk membersihkan'); return null; }
     return p;
   }
-  $('bPangkas').addEventListener('click', () => {
-    const p = target(); if (!p) return;
-    if (p.grow < 30) { toast('Pohon masih terlalu kecil untuk dipangkas'); return; }
-    if (p.pruned) { toast('Sudah dipangkas. Hasil panen +' + pruneBonus()); return; }
-    p.pruned = 1; qadd('prune'); p.grow = Math.min(100, p.grow + 2); S.exp += 5; if (p === S) checkStage(true);
-    floatText('Hasil +' + pruneBonus(), 'gold', ...pc(sel)); popPlot(sel); toast('Dipangkas! Panen berikutnya +' + pruneBonus() + ' apel'); levelCheck(); render();
-  });
+  $('bPangkas').addEventListener('click', () => stekOpen());
   // ---- ramuan: dipakai ke petak terpilih ----
   function renderPots() {
     let h = `<div class="scard"><div class="im"><img src="${V2}rw_i_potion.webp" alt=""></div><h4>Percepat</h4><p>Tumbuh +25% di petak terpilih</p>
@@ -1533,7 +1529,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     }
   });
   $('iinfo').addEventListener('click', () => {
-    const p = PL[sel]; toast(p.planted ? 'Air ' + Math.round(p.moist) + '% · ' + statusOf(p) + ' · Pangkas = hasil +' + pruneBonus() : 'Menanam: pilih bibit, gali, taruh bibit, timbun, ratakan, pupuk, siram');
+    const p = PL[sel]; toast(p.planted ? 'Air ' + Math.round(p.moist) + '% · ' + statusOf(p) + ' · Stek = bibit & hasil +' + pruneBonus() : 'Menanam: pilih bibit, gali, taruh bibit, timbun, ratakan, pupuk, siram');
   });
 
   // hujan menyiram bibit yang sudah ditimbun/dipupuk (langkah Siram otomatis)
@@ -1598,6 +1594,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     { const fix = (o, keys) => { keys.forEach(k => { o[k] = Math.max(0, Math.floor(num(o[k]))); }); Object.keys(o).forEach(k => { if (!Number.isFinite(o[k])) o[k] = 0; }); };   // lengkapi kunci stok yang belum ada & buang NaN dari save lama
       S.ferts = S.ferts || {}; S.seeds = S.seeds || {}; S.potions = S.potions || {};
       fix(S.ferts, FERTS.map(f => f.type)); fix(S.seeds, ['apel', 'stroberi', 'semangka', 'wortel', 'tomat', 'jagung']); fix(S.potions, POTIONS.map(x => x.key)); }
+    if (!S.cut) S.cut = { biasa: 0, bagus: 0, emas: 0 };
+    if (!S.slots) S.slots = [null, null, null, null, null, null];
     if (S.unlHouse === undefined) { S.unlHouse = S.lv >= 10; S.houseKey = S.houseIn = S.unlHouse; }
     { const MIG = { basket: 'sickle', gloves: 'pickaxe', hat: 'fork', boots: 'hoe' };   // alat lama -> alat baru (efek setara)
       Object.keys(MIG).forEach(o => { if (S.toolsOwned && S.toolsOwned[o]) { S.toolsOwned[MIG[o]] = true; if (S.toolsOn && S.toolsOn[o]) S.toolsOn[MIG[o]] = true; } if (S.toolsOwned) delete S.toolsOwned[o]; if (S.toolsOn) delete S.toolsOn[o]; }); }
@@ -1729,6 +1727,89 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   setInterval(updateGuide, 800);
 
+
+  // ================= STEK: rawat -> popup konfirmasi -> popup hasil -> Inventori; tanam di rumah kaca =================
+  const CUT = { biasa: { name: 'Ranting Biasa', img: 'src/assets/images/stek/ranting_biasa.webp' }, bagus: { name: 'Ranting Berkualitas', img: 'src/assets/images/stek/ranting_bagus.webp' }, emas: { name: 'Bibit Emas', img: 'src/assets/images/stek/bibit_emas.webp' } };
+  const STEK_COST = 10;
+  const stekRoll = () => Math.random() < 0.10 ? (Math.random() < 0.01 ? 'emas' : 'bagus') : 'biasa';   // 10% ranting berkualitas; 1% dari itu = bibit emas (0,1% total)
+  const stkOvs = {};
+  function stkOv(id, html, h) {
+    let o = stkOvs[id];
+    if (!o) {
+      o = stkOvs[id] = document.createElement('div'); o.id = id; o.className = 'stk-ov'; o.hidden = true;
+      o.addEventListener('click', e => { const b = e.target.closest('[data-stk]'); if (b) o._h(b.dataset.stk); else if (e.target === o) o.hidden = true; });
+      screenEl.appendChild(o);
+    }
+    o._h = h; o.innerHTML = '<div class="stk-card">' + html + '</div>'; o.hidden = false; return o;
+  }
+  const stkHide = id => { if (stkOvs[id]) stkOvs[id].hidden = true; };
+  function stekOpen() {
+    const p = PL[sel]; if (!p || !p.planted) { toast('Pilih pohon yang sudah ditanam dulu'); return; }
+    if (p.dead) { toast('Pohon sudah layu'); return; }
+    if (p.grow < 30) { toast('Pohon masih terlalu kecil untuk distek'); return; }
+    if (p.pruned) { toast('Pohon ini sudah distek. Hasil panen +' + pruneBonus()); return; }
+    const idx = sel, img = plotEls[idx].querySelector('.pimg').src, ok = S.tapE >= STEK_COST;
+    stkOv('stekPop', `
+      <div class="stk-head"><img src="src/assets/images/tools/pruners.webp" alt=""><b>Stek</b></div>
+      <div class="stk-top2"><div class="stk-tree"><img src="${img}" alt=""></div>
+        <div><div class="stk-name">${CROPS[cropOf(p)].name}</div><div class="stk-ok">✔ Siap Stek</div></div></div>
+      <div class="stk-sub">Peluang Hasil Stek</div>
+      <div class="stk-odds">
+        <div class="stk-od"><img src="${CUT.biasa.img}" alt=""><b>90%</b></div>
+        <div class="stk-od"><img src="${CUT.bagus.img}" alt=""><b>10%</b></div>
+        <div class="stk-od gold"><img src="${CUT.emas.img}" alt=""><b>1%</b></div>
+      </div>
+      <p class="stk-note">Bibit Emas 1% dari ranting berkualitas (0,1% per Stek).</p>
+      <div class="stk-foot"><span class="stk-en">⚡ ${S.tapE}/${STEK_COST} energi</span>
+        <button class="stk-go" data-stk="go" ${ok ? '' : 'disabled'}><img src="src/assets/images/tools/pruners.webp" alt=""><span>Stek</span></button></div>
+      <button class="stk-x" data-stk="close" aria-label="Tutup">×</button>`,
+      act => { if (act === 'close') return stkHide('stekPop'); if (act === 'go') stekDo(idx); });
+  }
+  function stekDo(idx) {
+    const p = PL[idx]; stkHide('stekPop');
+    if (!p.planted || p.dead || p.grow < 30 || p.pruned) return;
+    if (S.tapE < STEK_COST) { toast('Energi kurang (' + S.tapE + '/' + STEK_COST + ')'); return; }
+    const k = stekRoll();
+    S.tapE -= STEK_COST; S.cut[k]++; p.pruned = 1; qadd('prune'); p.grow = Math.min(100, p.grow + 2); S.exp += 5;
+    if (p === S) checkStage(true);
+    popPlot(idx); Snd.sfx('grow', 200);
+    stkOv('stekRes', `
+      <div class="stk-head"><b>Hasil Stek!</b></div>
+      <img class="stk-res-img${k === 'emas' ? ' glow' : ''}" src="${CUT[k].img}" alt="">
+      <div class="stk-name">${CUT[k].name}</div>
+      <p class="stk-note">${k === 'emas' ? 'Bibit emas langka! Nanti bisa ditanam di Pot.' : 'Masuk ke Inventori. Tanam di rumah kaca Stek.'}</p>
+      <button class="stk-go" data-stk="ok"><span>Oke</span></button>`,
+      act => { if (act === 'ok') stkHide('stekRes'); });
+    if (k === 'emas') toast('Bibit Emas didapat!', 'star');
+    levelCheck(); render();
+  }
+  // halaman rumah kaca: 6 slot tempat menanam ranting (pusat slot dalam satuan u, di atas dasar batu)
+  const STK_POS = [[213, 746], [470, 746], [727, 746], [213, 1096], [470, 1096], [727, 1096]];
+  function renderStek() {
+    const box = $('stkSlots'); box.innerHTML = '';
+    S.slots.forEach((c, i) => {
+      const b = document.createElement('button'); b.className = 'stk-slot' + (c ? ' full' : ''); b.dataset.i = i;
+      b.style.left = 'calc(' + STK_POS[i][0] + ' * var(--u))'; b.style.top = 'calc(' + STK_POS[i][1] + ' * var(--u))';
+      b.innerHTML = c ? `<img src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/stek/slot_plus.webp" alt="">';
+      box.appendChild(b);
+    });
+  }
+  function stekPick(i) {
+    const have = Object.keys(CUT).filter(k => S.cut[k] > 0);
+    if (!have.length) { toast('Belum ada ranting. Stek dulu di Rawat'); return; }
+    stkOv('stekPick', '<div class="stk-head"><b>Tanam di Rumah Kaca</b></div>' + have.map(k => `<button class="stk-pick" data-stk="${k}"><img src="${CUT[k].img}" alt=""><span>${CUT[k].name}</span><em>×${S.cut[k]}</em></button>`).join('') + '<button class="stk-x" data-stk="close" aria-label="Tutup">×</button>', act => {
+      if (act === 'close') return stkHide('stekPick');
+      S.cut[act]--; S.slots[i] = { t: act }; stkHide('stekPick'); renderStek(); render(); toast(CUT[act].name + ' ditanam');
+    });
+  }
+  $('stkSlots').addEventListener('click', e => {
+    const b = e.target.closest('.stk-slot'); if (!b) return; const i = +b.dataset.i;
+    if (S.slots[i]) { toast(CUT[S.slots[i].t].name + ' sedang ditanam'); return; }
+    stekPick(i);
+  });
+  function openStek() { closeInv(); $('stek').hidden = false; renderStek(); }
+  $('stekBack').addEventListener('click', () => { $('stek').hidden = true; });
+  $('stkgo').addEventListener('click', openStek);
 
   // ================= TUTORIAL: sorotan gelap + kursor tangan =================
   (() => {
