@@ -1054,7 +1054,12 @@
       + '<button class="ubtn" id="rwOk" type="button">' + (o.btn || 'Ambil') + '</button>';
     $('rwModal').hidden = false;
   }
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rwOk')) $('rwModal').hidden = true; });
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    if (e.target.closest('#rwOk')) $('rwModal').hidden = true;
+    const ib = e.target.closest('.rw-info'), pop = document.querySelector('#rwBody .rw-pop');
+    if (pop) pop.hidden = ib ? !pop.hidden : true;
+  });
 
   // ================= DAILY REWARD =================
   // angka hadiah masih contoh. Siklus 10 hari berulang; bonus login berturut-turut di hari 7/14/21/28.
@@ -1840,7 +1845,7 @@
     const idx = pool.map((_, k) => k).sort(() => Math.random() - 0.5).slice(0, 4);
     const items = idx.map(k => { const o = pool[k](); o.give(o.n); return [o.img, o.n, o.name]; });
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
-    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? '<br><small>Terbuka: <b>' + nw.slice(0, 2).join(', ') + (nw.length > 2 ? ' +' + (nw.length - 2) + ' lagi' : '') + '</b></small>' : ''), items });
+    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? ' <button type="button" class="rw-info" aria-label="Detail fitur baru"><img src="src/assets/images/v2/sd_badge.webp" alt="!"></button><span class="rw-pop" hidden><b>Terbuka:</b>' + nw.map(x => '<i>' + x + '</i>').join('') + '</span>' : ''), items });
   }
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);

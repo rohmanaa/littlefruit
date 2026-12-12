@@ -1911,3 +1911,13 @@
 .rwfx #rwBody .ditems:has(.ditem:nth-child(-n+3):last-child) { grid-template-columns:repeat(3,1fr); }
 .rwfx #rwBody .ditems:has(.ditem:nth-child(-n+3):last-child) .ditem img { width:18cqw; height:18cqw; }
 .rwfx #rwBody .rw-sub { font-size:5cqw; line-height:1.25; } .rwfx #rwBody .rw-sub small { font-size:3.4cqw; font-weight:700; opacity:.9; }
+
+/* ikon seru di modal naik level + popover detail fitur */
+.rwfx #rwBody .rw-sub { position:relative; display:flex; align-items:center; justify-content:center; gap:1.5cqw; }
+.rw-info { width:7cqw; height:7cqw; padding:0; border:0; background:none; flex:none; }
+.rw-info img { width:100%; height:100%; object-fit:contain; display:block; }
+.rw-pop { position:absolute; left:50%; top:calc(100% + 1.5cqw); transform:translateX(-50%); z-index:5; min-width:48cqw; max-width:78cqw; padding:2.4cqw 3.4cqw; border-radius:3cqw; background:#fff6dc; border:.8cqw solid #b5803f; color:#5a3a15; text-align:left; font-size:3.6cqw; font-weight:700; box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.4); text-shadow:none; }
+.rw-pop[hidden] { display:none; }
+.rw-pop b { display:block; color:#8a4b12; margin-bottom:.6cqw; } .rw-pop i { display:block; font-style:normal; line-height:1.35; }
+.rwfx .kmodal .umbody, .rwfx #rwBody { overflow:visible !important; }
+.rw-pop { columns:2; column-gap:4cqw; min-width:66cqw; } .rw-pop b { column-span:all; } .rw-pop i { break-inside:avoid; }
