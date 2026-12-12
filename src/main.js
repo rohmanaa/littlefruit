@@ -1729,7 +1729,7 @@ import { PL, QS, S, mk } from './stores/state.js';
 
 
   // ================= STEK: rawat -> popup konfirmasi -> popup hasil -> Inventori; tanam di rumah kaca =================
-  const CUT = { biasa: { name: 'Ranting Biasa', img: 'src/assets/images/stek/odds_biasa.webp' }, bagus: { name: 'Ranting Berkualitas', img: 'src/assets/images/stek/odds_bagus.webp' }, emas: { name: 'Bibit Emas', img: 'src/assets/images/stek/odds_emas.webp' } };
+  const CUT = { biasa: { name: 'Ranting Biasa', img: 'src/assets/images/stek/g_1.webp' }, bagus: { name: 'Ranting Berkualitas', img: 'src/assets/images/stek/g_2.webp' }, emas: { name: 'Bibit Emas', img: 'src/assets/images/stek/e_3.webp' } };
   const STEK_COST = 10;
   const stekRoll = () => Math.random() < 0.10 ? (Math.random() < 0.01 ? 'emas' : 'bagus') : 'biasa';   // 10% ranting berkualitas; 1% dari itu = bibit emas (0,1% total)
   const stkOvs = {};
@@ -1755,9 +1755,9 @@ import { PL, QS, S, mk } from './stores/state.js';
         <div><div class="stk-name">${CROPS[cropOf(p)].name}</div><div class="stk-ok">✔ Siap Stek</div></div></div>
       <div class="stk-sub">Peluang Hasil Stek</div>
       <div class="stk-odds">
-        <div class="stk-od"><img src="src/assets/images/stek/odds_biasa.webp" alt=""><b>90%</b></div>
-        <div class="stk-od"><img src="src/assets/images/stek/odds_bagus.webp" alt=""><b>10%</b></div>
-        <div class="stk-od gold"><img src="src/assets/images/stek/odds_emas.webp" alt=""><b>1%</b></div>
+        <div class="stk-od"><img src="src/assets/images/stek/g_1.webp" alt=""><b>90%</b></div>
+        <div class="stk-od"><img src="src/assets/images/stek/g_2.webp" alt=""><b>10%</b></div>
+        <div class="stk-od gold"><img src="src/assets/images/stek/e_3.webp" alt=""><b>1%</b></div>
       </div>
       <p class="stk-note">Bibit Emas 1% dari ranting berkualitas (0,1% per Stek).</p>
       <div class="stk-foot"><span class="stk-en">⚡ ${S.tapE}/${STEK_COST} energi</span>
@@ -1790,7 +1790,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     S.slots.forEach((c, i) => {
       const b = document.createElement('button'); b.className = 'stk-slot' + (c ? ' full' : ''); b.dataset.i = i;
       b.style.left = 'calc(' + STK_POS[i][0] + ' * var(--u))'; b.style.top = 'calc(' + STK_POS[i][1] + ' * var(--u))';
-      b.innerHTML = c ? `<img class="spot" src="${ASSET_PREFIX.pot + (S.potUse || 'clay') + '.webp'}" alt=""><img class="sp" src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/stek/slot_plus.webp" alt="">';   // pakai pot default dari Shop
+      b.innerHTML = c ? `<img class="spot" src="${ASSET_PREFIX.pot + (S.potUse || 'clay') + '.webp'}" alt=""><img class="smound" src="src/assets/images/soil/mound.webp" alt=""><img class="sp" src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/stek/slot_plus.webp" alt="">';   // pakai pot default dari Shop
       box.appendChild(b);
     });
   }

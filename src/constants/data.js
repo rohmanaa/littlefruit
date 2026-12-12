@@ -58,13 +58,16 @@ export const HOME_W = { 1: 221, 2: 214, 3: 345, 4: 363, 5: 414, 6: 508 };
 export const CARE_ON = false;
 
 export const POTS = [
-    { id: 'clay',  name: 'Pot Tanah Liat', price: 0,    perk: 'Pot awal',                    fx: {},                         care: { water: 1,  soil: 1,   fert: 1 } },
-    { id: 'wood',  name: 'Pot Kayu',       price: 400,  perk: 'Tap maks +5',                 fx: { tap: 5 },                 care: { water: .9, soil: 1,   fert: 1 } },
-    { id: 'stone', name: 'Pot Batu',       price: 900,  perk: 'Tap pulih 15% lebih cepat',   fx: { regen: .15 },             care: { water: .8, soil: 1,   fert: 1 } },
-    { id: 'cream', name: 'Pot Bibit',      price: 1500, perk: 'XP panen +10%',               fx: { xp: .1 },                 care: { water: 1,  soil: .75, fert: 1 } },
-    { id: 'blue',  name: 'Pot Awan',       price: 2800, perk: 'Koin panen +10%',             fx: { earn: .1 },               care: { water: .7, soil: 1,   fert: 1 } },
-    { id: 'gold',  name: 'Pot Emas',       price: 6000, perk: 'Koin +15% & XP +10%',         fx: { earn: .15, xp: .1 },      care: { water: .7, soil: .7,  fert: 1 } },
-    { id: 'magic', name: 'Pot Ajaib',      gem: 25,     perk: 'Tumbuh +10% & pot berkilau',  fx: { grow: .1 },               care: { water: 1,  soil: 1,   fert: 1.5 } }
+    { id: 'clay',    name: 'Pot Tanah Liat', price: 0,    perk: 'Pot awal',                    fx: {},                         care: { water: 1,  soil: 1,   fert: 1 } },
+    { id: 'wood',    name: 'Pot Kayu',       price: 400,  perk: 'Tap maks +5',                 fx: { tap: 5 },                 care: { water: .9, soil: 1,   fert: 1 } },
+    { id: 'basket',  name: 'Pot Anyaman',    price: 600,  perk: 'Tap maks +3',                 fx: { tap: 3 },                 care: { water: .9, soil: 1,   fert: 1 } },
+    { id: 'stone',   name: 'Pot Batu',       price: 900,  perk: 'Tap pulih 15% lebih cepat',   fx: { regen: .15 },             care: { water: .8, soil: 1,   fert: 1 } },
+    { id: 'cream',   name: 'Pot Bibit',      price: 1500, perk: 'XP panen +10%',               fx: { xp: .1 },                 care: { water: 1,  soil: .75, fert: 1 } },
+    { id: 'pink',    name: 'Pot Bunga',      price: 2000, perk: 'XP panen +15%',               fx: { xp: .15 },                care: { water: 1,  soil: .75, fert: 1 } },
+    { id: 'blue',    name: 'Pot Awan',       price: 2800, perk: 'Koin panen +10%',             fx: { earn: .1 },               care: { water: .7, soil: 1,   fert: 1 } },
+    { id: 'pumpkin', name: 'Pot Labu',       price: 3800, perk: 'Koin panen +12%',             fx: { earn: .12 },              care: { water: .8, soil: 1,   fert: 1 } },
+    { id: 'gold',    name: 'Pot Emas',       price: 6000, perk: 'Koin +15% & XP +10%',         fx: { earn: .15, xp: .1 },      care: { water: .7, soil: .7,  fert: 1 } },
+    { id: 'magic',   name: 'Pot Ajaib',      gem: 25,     perk: 'Tumbuh +10% & pot berkilau',  fx: { grow: .1 },               care: { water: 1,  soil: 1,   fert: 1.5 } }
   ];
 
 export const FERTS = [
