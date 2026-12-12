@@ -1363,8 +1363,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   function openPick(i) { pickIdx = i; renderPick(); $('seedpick').hidden = false; }
   $('spClose').addEventListener('click', () => { $('seedpick').hidden = true; sel = -1; renderPlots(); });
-  $('spPrev').addEventListener('click', () => $('spGrid').scrollBy({ left: -$('spGrid').clientWidth * .8, behavior: 'smooth' }));
-  $('spNext').addEventListener('click', () => $('spGrid').scrollBy({ left: $('spGrid').clientWidth * .8, behavior: 'smooth' }));
+  $('rawat-seed-prev').addEventListener('click', () => $('spGrid').scrollBy({ left: -$('spGrid').clientWidth * .8, behavior: 'smooth' }));
+  $('rawat-seed-next').addEventListener('click', () => $('spGrid').scrollBy({ left: $('spGrid').clientWidth * .8, behavior: 'smooth' }));
   // tap area kosong = batal pilih; panel pohon bisa ditutup / digeser
   $('rwbg').addEventListener('click', () => { $('seedpick').hidden = true; $('fertpick').hidden = true; sel = -1; renderPlots(); });
   (function () {

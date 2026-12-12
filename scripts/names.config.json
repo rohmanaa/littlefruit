@@ -1,0 +1,23 @@
+{
+  "_doc": "Aturan penamaan class/id. Lihat bagian 'Penamaan' di ARCHITECTURE.md.",
+  "prefixes": {
+    "ui": "komponen bersama (tombol, chip, modal, toast, panel)",
+    "hud": "bar atas (profil, gold, gem, chip tap/cuaca)",
+    "home": "layar Home (rumah, kebun kondisi, quest/reward)",
+    "rawat": "layar Rawat (petak, panel pohon, alat, sheet bibit/pupuk)",
+    "peta": "layar Peta (dunia, pulau, biome, detail lokasi)",
+    "shop": "layar Shop",
+    "inv": "layar Inventori (item, ramuan, alat, paket, buah)",
+    "quest": "quest, achievement, hadiah harian",
+    "koleksi": "halaman Koleksi / dex buah",
+    "stek": "fitur Stek",
+    "fx": "efek visual (cuaca, partikel, flash)",
+    "snd": "kontrol suara",
+    "prof": "profil pemain",
+    "tut": "tutorial / onboarding"
+  },
+  "states": ["is", "has"],
+  "css": ["src/styles/*.css"],
+  "html": ["index.html"],
+  "js": ["src/**/*.js"]
+}
