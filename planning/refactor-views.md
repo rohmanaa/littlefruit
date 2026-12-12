@@ -1,10 +1,10 @@
 # Rencana pemecahan main.js per layar
 
-Status: **Kulkas dan Rak Alat selesai**. Sisanya belum.
+Status: **Kulkas, Rak Alat, dan Peta selesai**. Sisanya belum.
 
 ## Urutan (dari yang paling kecil dan paling terisolasi)
 1. ✅ Kulkas (`views/fridge.js`) dan Rak Alat (`views/rack.js`), beserta `services/fruits.js`, `services/tools.js`, `components/common/toast.js`, `utils/dom.js`.
-2. Layar Peta (`views/map.js`) — relatif terisolasi, data dari `DUNIA`.
+2. ✅ Layar Peta (`views/map.js`): seluruh bagian dibungkus `initMap({ render, showTab })`. Progres `ALLW`/`wState` dipindah ke `stores/state.js`. `qadd` dipindah ke `services/progress.js`.
 3. Layar Shop (`views/shop.js`) — banyak tab, bergantung pada `services` buah dan koin.
 4. Layar Inventori (`views/inventory.js`) — terhubung ke Kulkas dan Rak; kerjakan setelah keduanya stabil.
 5. Layar Rawat (`views/garden.js`) — paling besar dan paling banyak dependensi (petak, tanam, hujan). Kerjakan terakhir.
@@ -22,3 +22,9 @@ Status: **Kulkas dan Rak Alat selesai**. Sisanya belum.
 - `renderRakMini` ternyata fungsi kosong dan dihapus bersama pemanggilnya.
 - Urutan evaluasi modul menyebabkan `Wx`/`weather.js` berjalan sebelum `modal.js` mengubah DOM. Diperbaiki dengan impor `modal.js` di `weather.js` dan `profile.js`.
 - Pemeriksaan identifier tak terdefinisi perlu diperbaiki: destructuring array dalam deklarasi tidak terhitung (contoh `rx ry` di `main.js`, sudah ada sebelumnya).
+
+## Temuan dari langkah 2 (Peta)
+- Ditemukan dua deklarasi `wState` yang tidak terhubung: satu di `main.js` (dipakai) dan satu yang sempat tampak di `state.js`. Yang dipakai dipindah ke `stores/state.js` sebagai satu-satunya sumber.
+- Bagian Peta dibungkus satu fungsi `initMap` (bukan dipecah kecil-kecil) supaya variabel tertutup (`curD`, `sliding`, `sx`) tidak berubah perilakunya.
+- Pemeriksa impor perlu diperbaiki: ekspor yang diindentasi (`  export const Snd`) terbaca sebagai tidak ada. Ekspor-ekspor di komponen memang diindentasi sisa dari pembungkus IIFE. Kosmetik, belum diperbaiki.
+- Kesalahan impor (`KIT`/`CHECK` dari `assets.js` padahal dari `data.js`) tertangkap oleh tes fungsional, bukan pemeriksaan sintaks. Pemeriksaan impor-harus-ada perlu dijalankan tiap langkah.

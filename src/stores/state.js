@@ -12,3 +12,6 @@ export const mk = (grow, moist, planted = true, nf = 30000) => ({ grow, moist, f
 
 export const PL = [mk(14, 34, true, 20000), mk(52, 30, true, 40000), S, mk(70, 28, true, 60000)];
 
+
+// progres peta: daftar area dan status buka/kunjungi (dinamis; diisi saat init peta)
+export const ALLW = [], wState = {};
