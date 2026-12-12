@@ -44,8 +44,7 @@ export const shopList = tab => {
     if (tab === 'alat') ['can', 'pruners'].forEach(id => L.push([t(id), 'tool'])), TOOLS.filter(x => !x.gem && !DECOR_IDS.includes(x.id) && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
     if (tab === 'dekor') DECOR_IDS.forEach(id => L.push([t(id), 'tool']));
     if (tab === 'bahan') INGR.forEach(x => L.push([x, 'ingr']));
-    if (tab === 'koin') PACKS.filter(x => /^gP/.test(x.id || '')).forEach(x => L.push([x, 'pack']));
-    if (tab === 'gem') PACKS.filter(x => /^mP/.test(x.id || '')).forEach(x => L.push([x, 'pack']));
+    if (tab === 'koin') PACKS.filter(x => /^[gm]P/.test(x.id || '')).forEach(x => L.push([x, 'pack']));
     if (tab === 'lain') {
       POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert']));
       PACKS.filter(x => x.id && !/^[gm]P/.test(x.id)).forEach(x => L.push([x, 'pack']));

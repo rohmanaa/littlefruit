@@ -129,7 +129,7 @@ export const SPECIAL_F = ['fBoost'];
 
 export const DECOR_IDS = ['well', 'lantern', 'scare'];
 
-export const BUY_TABS = [['bibit', 'Bibit', 'sprout'], ['pot', 'Pot', 'pot'], ['pupuk', 'Pupuk', 'fert'], ['alat', 'Alat', 'shovel'], ['dekor', 'Dekorasi', 'fence'], ['bahan', 'Bahan', 'bahan'], ['koin', 'Koin', 'coin'], ['gem', 'Gem', 'gem'], ['lain', 'Lainnya', 'star']];
+export const BUY_TABS = [['bibit', 'Bibit', 'sprout'], ['pot', 'Pot', 'pot'], ['pupuk', 'Pupuk', 'fert'], ['alat', 'Alat', 'shovel'], ['dekor', 'Dekorasi', 'fence'], ['bahan', 'Bahan', 'bahan'], ['koin', 'Koin & Gem', 'coin'], ['lain', 'Lainnya', 'star']];
 
 export const INGR = [
   { id: 'iTepung',  key: 'tepung',  name: 'Tepung',  img: 'src/assets/images/ingr/tepung.webp',  price: 40, perk: 'Bahan dasar kue dan roti' },
