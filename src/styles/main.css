@@ -2021,3 +2021,7 @@
 .plot .pseed { width:calc(44*var(--u)); top:calc(var(--base) - 36*var(--u)); }
 .plot[data-prep="3"] .pseed { clip-path:inset(0 0 34% 0); animation:seedDrop2 .6s ease-in; }
 @keyframes seedDrop2 { from { transform:translate(-50%,calc(-110*var(--u))); opacity:0; } 35% { opacity:1; } 80% { transform:translate(-50%,calc(6*var(--u))); } to { transform:translate(-50%,0); } }
+
+/* orang-orangan: pindah ke rumput kosong di kiri tengah (tidak menimpa karung/semak/batu) */
+#dcScare { left:calc(250*var(--u)); top:calc(1414*var(--u)); width:calc(72*var(--u)); z-index:3; }
+.dcspk[data-for="dcScare"] { left:calc(250*var(--u)); top:calc(1414*var(--u)); width:calc(72*var(--u)); height:calc(111*var(--u)); z-index:3; }
