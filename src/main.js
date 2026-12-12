@@ -32,10 +32,14 @@
   const TOOLS = [
     { id: 'can',     name: 'Penyiram Air', img: 'src/assets/images/tools/watering_can_flower.webp', price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
     { id: 'pruners', name: 'Gunting Kebun', img: 'src/assets/images/tools/pruners.webp',           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
-    { id: 'basket',  name: 'Keranjang Panen', img: 'src/assets/images/tools/basket.webp',            price: 800, fx: { earn: .15 }, perk: 'Koin panen +15%' },
-    { id: 'gloves',  name: 'Sarung Tangan',  img: 'src/assets/images/tools/gloves.webp',             price: 700, fx: { xp: .2 },    perk: 'XP panen +20%' },
-    { id: 'hat',     name: 'Topi Jerami',    img: 'src/assets/images/tools/straw_hat.webp',          price: 450, fx: { tap: 1000 }, perk: 'Tap pulih 1 detik lebih cepat' },
-    { id: 'boots',   name: 'Sepatu Boots',   img: 'src/assets/images/tools/boots.webp',              price: 900, fx: { drain: .1 }, perk: 'Air awet +10%' },
+    { id: 'trowel',  name: 'Sekop Tangan',  img: 'src/assets/images/tools/trowel.webp',  price: 400,  fx: { grow: .05 },  perk: 'Tumbuh sendiri +5%' },
+    { id: 'hoe',     name: 'Cangkul',       img: 'src/assets/images/tools/hoe.webp',     price: 900,  fx: { drain: .1 },  perk: 'Air awet +10%' },
+    { id: 'sickle',  name: 'Sabit',         img: 'src/assets/images/tools/sickle.webp',  price: 800,  fx: { earn: .15 },  perk: 'Koin panen +15%' },
+    { id: 'pickaxe', name: 'Beliung',       img: 'src/assets/images/tools/pickaxe.webp', price: 700,  fx: { xp: .2 },     perk: 'XP panen +20%' },
+    { id: 'fork',    name: 'Garpu Taman',   img: 'src/assets/images/tools/fork.webp',    price: 450,  fx: { tap: 1000 },  perk: 'Tap pulih 1 detik lebih cepat' },
+    { id: 'rake',    name: 'Garu',          img: 'src/assets/images/tools/rake.webp',    price: 350,  fx: { water: 5 },   perk: 'Siram +5 air' },
+    { id: 'axe',     name: 'Kapak',         img: 'src/assets/images/tools/axe.webp',     price: 1200, fx: { grow: .1 },   perk: 'Tumbuh sendiri +10%' },
+    { id: 'brush',   name: 'Sikat Kebun',   img: 'src/assets/images/tools/brush.webp',   price: 300,  fx: { earn: .05 },  perk: 'Koin panen +5%' },
     { id: 'well',    name: 'Sumur Batu',     img: 'src/assets/images/tools/well.webp',               gem: 12,    fx: { drain: .25 }, perk: 'Air awet +25%' },
     { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.webp',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' },
     { id: 'pest',    name: 'Anti Serangga',  img: 'src/assets/images/tools/pesticide_red.webp',      price: 650, fx: { tough: 1 },  perk: 'Pohon tahan kering 5 menit (biasa 3)' },
@@ -1792,6 +1796,8 @@
       S.ferts = S.ferts || {}; S.seeds = S.seeds || {}; S.potions = S.potions || {};
       fix(S.ferts, FERTS.map(f => f.type)); fix(S.seeds, ['apel', 'stroberi', 'semangka', 'wortel', 'tomat', 'jagung']); fix(S.potions, POTIONS.map(x => x.key)); }
     if (S.unlHouse === undefined) { S.unlHouse = S.lv >= 10; S.houseKey = S.houseIn = S.unlHouse; }
+    { const MIG = { basket: 'sickle', gloves: 'pickaxe', hat: 'fork', boots: 'hoe' };   // alat lama -> alat baru (efek setara)
+      Object.keys(MIG).forEach(o => { if (S.toolsOwned && S.toolsOwned[o]) { S.toolsOwned[MIG[o]] = true; if (S.toolsOn && S.toolsOn[o]) S.toolsOn[MIG[o]] = true; } if (S.toolsOwned) delete S.toolsOwned[o]; if (S.toolsOn) delete S.toolsOn[o]; }); }
     if (S.giftFirst === undefined) S.giftFirst = S.lv > 1; if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv; if (S.invSeen === undefined) S.invSeen = S.unlInv;
     return true;
   }

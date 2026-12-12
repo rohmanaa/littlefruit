@@ -1921,3 +1921,10 @@
 .rw-pop b { display:block; color:#8a4b12; margin-bottom:.6cqw; } .rw-pop i { display:block; font-style:normal; line-height:1.35; }
 .rwfx .kmodal .umbody, .rwfx #rwBody { overflow:visible !important; }
 .rw-pop { columns:2; column-gap:4cqw; min-width:66cqw; } .rw-pop b { column-span:all; } .rw-pop i { break-inside:avoid; }
+
+
+/* Tombol Rawat: Siram (biru) & Pangkas (oranye) pakai ikon alat yang sama dengan Inventori/Shop */
+.ab.sk.skb { background-image:url("../assets/images/btn/nav_blue.webp"); }
+.ab.sk.sko { background-image:url("../assets/images/btn/sq_blank_o.webp"); }
+.ab.sk > img:first-child { max-height:calc(96*var(--u)); object-fit:contain; }
+.ab.sk b { white-space:nowrap; }
