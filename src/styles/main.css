@@ -2016,3 +2016,8 @@
 
 /* tanah di dalam pot */
 .stk-slot.full img.smound { position:absolute; left:50%; bottom:calc(150*var(--u)); width:calc(104*var(--u)); margin-left:calc(-52*var(--u)); animation:none; z-index:1; }
+
+/* bibit jatuh ke lubang: lebih kecil, terkubur sebagian */
+.plot .pseed { width:calc(44*var(--u)); top:calc(var(--base) - 36*var(--u)); }
+.plot[data-prep="3"] .pseed { clip-path:inset(0 0 34% 0); animation:seedDrop2 .6s ease-in; }
+@keyframes seedDrop2 { from { transform:translate(-50%,calc(-110*var(--u))); opacity:0; } 35% { opacity:1; } 80% { transform:translate(-50%,calc(6*var(--u))); } to { transform:translate(-50%,0); } }
