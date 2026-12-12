@@ -1,3 +1,4 @@
+import '../common/modal.js';   // modal.js harus jalan dulu (mengubah [data-modal] jadi elemen)
 import { ASSET_DIR } from '../../constants/assets.js';
 import { Snd } from '../audio/audio.js';
 // Cuaca: berganti berdasarkan jam (sama setelah reload). Efek ringan ke permainan + tampilan hujan/petir + info.

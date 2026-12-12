@@ -24,9 +24,16 @@ Nilai yang berubah saat bermain dan ikut disimpan ke `localStorage`.
   (status dunia), `PL` (petak kebun), serta `mk` (pembuat petak).
 - Modul ini hanya diubah lewat mutasi objek, supaya semua modul melihat referensi yang sama.
 
-## Controller & tampilan — `src/main.js` (sementara)
-Masih berisi logika UI, render layar, dan penyimpanan (`saveGame`/`loadGame`).
-Belum dipisah, dan itu tahap berikutnya.
+## Layar & layanan (hasil pemecahan pertama)
+- `views/fridge.js` — layar Kulkas: render, buka/tutup, simpan/ambil buah. `initFridge()` memasang tombol layar ini.
+- `views/rack.js` — layar Rak Alat: render slot, buka/tutup, pasang/lepas alat. `initRack({ onBack, onChange })` menerima callback dari main agar tidak ada siklus impor.
+- `services/fruits.js` — penyimpanan buah: `fridgeN`, `fruitStat`, `moveFruit`, `rotCheck` (pembusukan).
+- `services/tools.js` — alat dan rak: `toolActive`, `toolsOnCount`, `equipTool`, `unequipTool`, `rackTools`.
+- `components/common/toast.js` — notifikasi toast beserta aturan tampilnya.
+- `utils/dom.js` — helper `$`.
+
+## Controller — `src/main.js` (masih besar)
+Berisi layar lain (Rawat, Home, Peta, Shop, Inventori, quest, achievement, daily) dan penyimpanan (`saveGame`/`loadGame`). Dipecah per layar mengikuti pola `views/fridge.js`.
 
 ## Komponen — `src/components/`
 Semua komponen sekarang ES module dan diimpor dari `main.js`:
@@ -36,6 +43,8 @@ Semua komponen sekarang ES module dan diimpor dari `main.js`:
 - `profile/profile.js` — ekspor `Prof` (layar profil pemain).
 
 `src/preload.js` tetap script klasik karena dia loader yang berjalan lebih awal.
+
+**Urutan wajib**: `weather.js` dan `profile.js` mengimpor `common/modal.js` sendiri, karena modal harus sudah mengubah `[data-modal]` sebelum keduanya mencari elemennya.
 
 **Pengecualian lapisan yang diketahui**: `utils/helpers.js` mengimpor `Wx` untuk `raining()`, `wetGain()`, dan `needWater()`, yang bergantung pada cuaca. Idealnya dipindah ke store cuaca. Belum dilakukan.
 

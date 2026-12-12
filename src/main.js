@@ -1,3 +1,9 @@
+import { $ } from './utils/dom.js';
+import { toast } from './components/common/toast.js';
+import { fridgeN, fruitStat, moveFruit, rotCheck } from './services/fruits.js';
+import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
+import { initFridge, openFridge, renderFridge } from './views/fridge.js';
+import { initRack, openRack } from './views/rack.js';
 import "./components/common/modal.js";
 import { Snd } from "./components/audio/audio.js";
 import { Wx } from "./components/weather/weather.js";
@@ -7,7 +13,7 @@ import { INGR, ACAT, ACAT_GIFT, ACHEST, ACI, AS, ASTG, AUTO, BTN, BUB, BUY_TABS,
 import { plotEls, ALAT_ID, IVIEW_F, aRewardHtml, addTo, bAge, bump, byId, cropOf, dItemsOf, dMile, dText, dayNo, fmt, fmtLeft, giveText, hms, invHint, invPlot, invSrc, invStack, maxFor, mmss, needWater, now, num, ownCount, pc, plkLabel, popPlot, prepping, priceHtml, raining, rakStyle, routeTab, rpFmt, rwHtml, seedBdg, seedLv, setSrc, shopList, spFor, spSrc, spr, stageOf, tier, timeLabel, wetGain } from './utils/helpers.js';
 import { PL, QS, S, mk } from './stores/state.js';
 
-  const $ = id => document.getElementById(id);
+  
   const screenEl = $('screen');
 
   // ================= DATA (angka contoh, belum final) =================
@@ -43,17 +49,9 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   // Rak Alat: satu data kepemilikan (S.toolsOwned); rak menentukan alat mana yang aktif (S.toolsOn). Dekor kebun selalu aktif.
    S.toolsOn = {}; S.toolSlots = Array(TOOL_SLOTS).fill(null);   // rak = tempat equipment: hanya alat di slot yang aktif
-  const toolActive = id => !!S.toolsOwned[id] && (DECOR_T.includes(id) || !!S.toolsOn[id]);
-  const toolsOnCount = () => TOOLS.filter(t => !DECOR_T.includes(t.id) && S.toolsOwned[t.id] && S.toolsOn[t.id]).length;
-  function equipTool(id, slot) {   // pasang alat ke slot rak (kosong pertama jika slot tidak diberi); tukar jika sudah di slot lain
-    if (!S.toolsOwned[id] || DECOR_T.includes(id)) return false;
-    const at = S.toolSlots.indexOf(id);
-    if (slot == null) { if (at >= 0) return true; slot = S.toolSlots.indexOf(null); if (slot < 0) return false; }
-    const old = S.toolSlots[slot];
-    if (at >= 0) S.toolSlots[at] = old; else if (old) delete S.toolsOn[old];
-    S.toolSlots[slot] = id; S.toolsOn[id] = true; return true;
-  }
-  function unequipTool(id) { const i = S.toolSlots.indexOf(id); if (i >= 0) S.toolSlots[i] = null; delete S.toolsOn[id]; }
+  
+  
+  
   function giveTool(id) { S.toolsOwned[id] = true; if (!DECOR_T.includes(id)) equipTool(id); }
   const toolFx = k => TOOLS.reduce((a, t) => a + (toolActive(t.id) && t.fx[k] || 0), 0);
   const pruneBonus = () => 3 + toolFx('prune');
@@ -145,27 +143,14 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
 
   // ================= UTIL =================
-  let tt;
-  function toastType(m) {
-    if (/kurang|gagal|tidak dapat|terkunci|belum terpenuhi|belum cukup|habis|layu|penuh/i.test(m)) return 'err';
-    if (/naik level|target tercapai|koleksi lengkap|perjalanan dimulai|selamat/i.test(m)) return 'star';
-    if (/^\+|panen|berhasil|terjual|dibeli|masuk tas|klaim|dipakai|terpasang|hadiah/i.test(m)) return 'ok';
-    return 'info';
-  }
+  
+  
   const seenTool = {};
   window.toastMsg = m => toast(m);
   window.Game = { S, QS, TOOLS, fmt, streak: () => dStreak(), homeRoute: () => '#/' + ROUTE.Home };
   // Aturan toast: pesan sama tidak diulang < 4 dtk; petunjuk ('info') maksimal 1 per 3 dtk; error/sukses/bintang selalu tampil.
-  const toastSeen = {}; let toastInfoAt = 0;
-  function toast(msg, type) {
-    type = type || toastType(msg);
-    const n = now();
-    if (toastSeen[msg] && n - toastSeen[msg] < 4000) return;
-    toastSeen[msg] = n;
-    if (type === 'info') { if (n - toastInfoAt < 3000) return; toastInfoAt = n; }
-    const t = $('toast'); t.textContent = msg; t.className = 'toast show t-' + type;
-    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800);
-  }
+   
+  
   document.querySelectorAll('.shop-tabs').forEach(c => { c.classList.add('ui-tabs'); c.querySelectorAll('button').forEach(b => b.classList.add('ui-tab')); });   // semua tab pakai UI kit
   document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
   function floatText(txt, cls, x, y) {
@@ -341,19 +326,9 @@ import { PL, QS, S, mk } from './stores/state.js';
   S.fruitB = [];
      // umur buah (ms setara di tas)
   const addFruit = (id, n) => { if (n > 0) S.fruitB.push({ id, n, t: now() }); };
-  const fridgeN = () => S.fruitB.filter(b => b.f).reduce((a, b) => a + b.n, 0);
-  function rotCheck() {
-    const lost = {};
-    S.fruitB = S.fruitB.filter(b => { if (bAge(b) >= ROT_MS) { lost[b.id] = (lost[b.id] || 0) + b.n; return false; } return true; });
-    const ids = Object.keys(lost);
-    if (ids.length) toast(ids.map(id => lost[id] + ' ' + (DEX.find(f => f.id === id) || {}).name).join(', ') + ' membusuk!');
-    return ids.length > 0;
-  }
-  function fruitStat(id, f) {   // f=true: di kulkas, false: di tas
-    const r = { fresh: 0, wilt: 0, n: 0, left: Infinity };
-    S.fruitB.filter(b => b.id === id && !!b.f === !!f).forEach(b => { const a = bAge(b); if (a < FRESH_MS) r.fresh += b.n; else r.wilt += b.n; r.n += b.n; r.left = Math.min(r.left, (ROT_MS - a) * (b.f ? FR_X : 1)); });
-    return r;
-  }
+  
+  
+  
   
   function sellFruit(id, q, f) {   // jual yang paling lama dulu; layu dihargai 60%
     const fr = DEX.find(x => x.id === id); let gold = 0, left = q;
@@ -371,15 +346,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     });
     return gold;
   }
-  function moveFruit(id, q, toFridge) {   // tas <-> kulkas; umur ikut terbawa
-    if (toFridge) q = Math.min(q, FR_CAP - fridgeN()); if (q <= 0) return 0;
-    let left = q; const moved = [];
-    S.fruitB.filter(b => b.id === id && !!b.f === !toFridge).sort((a, b) => bAge(b) - bAge(a)).forEach(b => {
-      const k = Math.min(left, b.n); if (k <= 0) return;
-      moved.push({ id, n: k, f: toFridge, t: now(), a0: bAge(b) }); b.n -= k; left -= k;
-    });
-    S.fruitB = S.fruitB.filter(b => b.n > 0).concat(moved); return q - left;
-  }
+  
   setInterval(() => { rotCheck(); if (!$('fridge').hidden) renderFridge(); if (!$('inv').hidden && invView === 'fridge' && $('invDetail').hidden && $('invConfirm').hidden) renderInv(); }, 5000);
   let invTab = 'item', invView = 'main', invSel = null, invQty = 1;
   
@@ -530,40 +497,13 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('icText').textContent = 'Jual ' + e.it.name + (q > 1 ? ' x' + q : '') + '?'; $('icYes').firstElementChild.textContent = 'Jual'; $('invConfirm').hidden = false;
   });
   // ================= LAYAR KULKAS: tap kulkas di ruang Inventori -> zoom -> layar kulkas sendiri (pakai penyimpanan kulkas yang sama) =================
-  let fridgeMan = false;
+  
      // posisi dasar tiap rak (% tinggi gambar)
-  function fridgeStore(id) {
-    rotCheck(); const have = fruitStat(id, false).n; if (have <= 0) { toast('Tidak ada buah di Tas'); return; }
-    const got = moveFruit(id, have, true);
-    if (got <= 0) { toast('Kulkas penuh!'); return; }
-    toast(got + ' ' + DEX.find(f => f.id === id).name + ' disimpan di Kulkas'); renderFridge();
-  }
-  function fridgeTake(id) {
-    const n = fruitStat(id, true).n; if (!n) return;
-    const got = moveFruit(id, n, false); toast(got + ' ' + DEX.find(f => f.id === id).name + ' diambil ke Tas'); renderFridge();
-  }
-  function renderFridge() {
-    rotCheck(); const used = fridgeN(), list = DEX.filter(f => fruitStat(f.id, true).n > 0);
-    $('fCapTx').textContent = used + ' / ' + FR_CAP; $('fFill').style.width = Math.min(100, used / FR_CAP * 100) + '%';
-    $('fridge').classList.toggle('man', fridgeMan);
-    let h = '';
-    FROW.forEach((b, r) => {
-      const items = list.slice(r * 4, r * 4 + 4);
-      if (items.length) h += `<div class="frow" style="top:${(b - 11.4).toFixed(1)}%">` + items.map(f => `<button class="fit" data-f="${f.id}"><img src="${FR}${f.id}.webp" alt="${f.name}"><b>x${fruitStat(f.id, true).n}</b></button>`).join('') + '</div>';
-    });
-    if (!list.length) h += '<div class="fempty">Kulkas masih kosong.<br>Tap Kelola untuk menyimpan buah dari Tas.</div>';
-    $('fShelves').innerHTML = h;
-    const P = $('fPanel'); P.hidden = !fridgeMan;
-    if (fridgeMan) {
-      const tas = DEX.filter(f => fruitStat(f.id, false).n > 0);
-      P.innerHTML = '<h5>Simpan dari Tas</h5><p>Di kulkas buah awet 6x lebih lama. Tap buah di kulkas untuk mengambilnya.</p>' +
-        (tas.length ? tas.map(f => `<div class="frw"><img src="${FR}${f.id}.webp" alt=""><span>${f.name}<small>Di Tas: ${fruitStat(f.id, false).n}</small></span><button data-s="${f.id}">Simpan</button></div>`).join('') : '<p>Belum ada buah di Tas.</p>');
-    }
-  }
-  function openFridge() {   // langsung buka layar kulkas, tanpa sinematik zoom
-    fridgeMan = false; $('fridge').hidden = false; renderFridge();
-  }
-  function closeFridge() { $('fridge').hidden = true; fridgeMan = false; }
+  
+  
+  
+  
+  
   // ---- Dapur: tap rumah di Home -> layar dapur penuh tanpa HUD, hanya tombol Kembali ----
   const openKitchen = () => { $('kitchen').hidden = false; Snd.sfx && Snd.sfx('buy', 120); };
   const closeKitchen = () => { $('kitchen').hidden = true; $('stove').hidden = true; };
@@ -572,52 +512,18 @@ import { PL, QS, S, mk } from './stores/state.js';
   $('hotHouse').addEventListener('click', openKitchen);
   $('kBack').addEventListener('click', closeKitchen);
   $('hotFridge').addEventListener('click', openFridge);
-  $('fBack').addEventListener('click', closeFridge);
-  $('fManage').addEventListener('click', () => { fridgeMan = !fridgeMan; renderFridge(); });
-  $('fShelves').addEventListener('click', e => { const b = e.target.closest('.fit'); if (!b) return; if (fridgeMan) fridgeTake(b.dataset.f); else toast(DEX.find(f => f.id === b.dataset.f).name + ' tersimpan awet di Kulkas'); });
-  $('fPanel').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) fridgeStore(b.dataset.s); });
+  initFridge();
   // ================= RAK ALAT: layar sendiri, 6 slot equipment (terhubung ke Rawat). Tap slot -> pilih alat yang dipakai =================
      // kiri/lebar dan atas/tinggi tiap lubang rak (% gambar)
-  let rackFrom = 'inv', rackPick = null;   // rackPick: null = tertutup, nomor slot, atau -1 = Gudang Alat (laci)
-  const rackTools = () => TOOLS.filter(t => S.toolsOwned[t.id] && !DECOR_T.includes(t.id));
+     // rackPick: null = tertutup, nomor slot, atau -1 = Gudang Alat (laci)
+  
   function renderRakMini() {
   }
-  function renderRack() {
-    let h = '';
-    for (let i = 0; i < TOOL_SLOTS; i++) {
-      const id = S.toolSlots[i], t = id && TOOLS.find(x => x.id === id), x = RAK_X[i % 2], y = RAK_Y[Math.floor(i / 2)];
-      h += `<button class="rslot${rackPick === i ? ' sel' : ''}" data-i="${i}" aria-label="Slot ${i + 1}" style="left:${x[0]}%;top:${y[0]}%;width:${x[1]}%;height:${y[1]}%">${t ? `<img src="${t.img}" alt="${t.name}">` : '<i class="rplus"></i>'}</button>`;
-    }
-    h += '<button class="rdraw" data-d="1" aria-label="Laci kiri" style="left:7.8%;top:79.6%;width:40.8%;height:9%"></button><button class="rdraw" data-d="2" aria-label="Laci kanan" style="left:51.8%;top:79.6%;width:40.8%;height:9%"></button>';
-    $('rackSlots').innerHTML = h; $('rackInfo').textContent = 'Terpasang ' + toolsOnCount() + '/' + TOOL_SLOTS;
-    const P = $('rackPanel'); P.hidden = rackPick === null;
-    if (rackPick !== null) {
-      const list = rackTools(), s = rackPick;
-      P.innerHTML = `<button class="rpx" data-x="1" aria-label="Tutup">&times;</button><h5>${s >= 0 ? 'Pasang Alat di Slot ' + (s + 1) : 'Gudang Alat'}</h5><p>${s >= 0 ? 'Pilih alat yang akan dipakai. Hanya alat di rak yang aktif di Rawat.' : 'Semua alat yang kamu punya. Tap Pasang untuk menaruhnya di rak.'}</p>` +
-        (list.length ? list.map(t => { const at = S.toolSlots.indexOf(t.id), lab = at >= 0 && (s < 0 || at === s) ? 'Lepas' : at >= 0 ? 'Pindah' : 'Pasang';
-          return `<div class="frw"><img src="${t.img}" alt=""><span>${t.name}<small>${t.perk}${at >= 0 ? ' · di rak' : ''}</small></span><button data-t="${t.id}" class="${lab === 'Lepas' ? 'rm' : ''}">${lab}</button></div>`; }).join('') : '<p>Belum punya alat.<br>Beli di Shop &gt; Alat.</p>');
-    }
-    renderRakMini();
-  }
-  function openRack(from) { rackFrom = from; rackPick = null; $('inv').hidden = true; $('fridge').hidden = true; $('rack').hidden = false; renderRack(); }
-  function closeRack() { $('rack').hidden = true; rackPick = null; if (rackFrom === 'inv') openInv(); }
+  
+  
+  
   $('hotCab').addEventListener('click', () => openRack('inv'));
-  $('rackBack').addEventListener('click', closeRack);
-  $('rackHelp').addEventListener('click', () => toast('Tap slot untuk memilih alat yang dipakai. Alat di rak aktif di Rawat.'));
-  $('rackSlots').addEventListener('click', e => {
-    const s = e.target.closest('.rslot'), d = e.target.closest('.rdraw');
-    if (s) { const i = +s.dataset.i; rackPick = rackPick === i ? null : i; renderRack(); } else if (d) { rackPick = rackPick === -1 ? null : -1; renderRack(); }
-  });
-  $('rackPanel').addEventListener('click', e => {
-    if (e.target.closest('[data-x]')) { rackPick = null; renderRack(); return; }
-    const b = e.target.closest('button[data-t]'); if (!b) return;
-    const id = b.dataset.t, t = TOOLS.find(x => x.id === id), at = S.toolSlots.indexOf(id), s = rackPick;
-    if (at >= 0 && (s < 0 || at === s)) { unequipTool(id); toast(t.name + ' dilepas dari rak'); }
-    else if (s >= 0) { equipTool(id, s); toast(t.name + ' dipasang di slot ' + (s + 1)); rackPick = null; }
-    else if (equipTool(id)) toast(t.name + ' dipasang di rak');
-    else { toast('Rak penuh. Tap slot untuk menggantinya.'); return; }
-    render(); renderRack();
-  });
+  initRack({ onBack: openInv, onChange: render });
   $('hotMain').addEventListener('click', () => setInvView('main'));
   $('icNo').addEventListener('click', () => { $('invConfirm').hidden = true; });
   $('icX').addEventListener('click', () => $('icNo').click());
