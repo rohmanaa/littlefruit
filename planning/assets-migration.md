@@ -153,4 +153,8 @@ Total aset 20 MB: webp 14,0 MB (683 file), audio 4,3 MB.
 - **Ubah dimensi** latar: tidak dilakukan. Beberapa latar dipakai dengan `border-image` dengan nilai `slice` dalam piksel, jadi mengubah ukuran akan menggeser potongan sudut.
 - **Audio**: bgm sudah 64–85 kbps. Menurunkan bitrate lagi menghemat ±0,9 MB, tapi kualitas musik harus didengarkan dulu. Tidak diterapkan.
 
-Kesimpulan: kompresi tidak memberi banyak hasil tanpa menurunkan kualitas atau mengubah cara latar dipotong. Kalau ukuran tetap jadi masalah, langkah yang lebih berguna adalah menghapus aset yang tidak terpakai dan memotong latar per bagian di CSS.
+Kesimpulan: kompresi tidak memberi banyak hasil tanpa menurunkan kualitas atau mengubah cara latar dipotong.
+
+**Revisi rekomendasi (koreksi)**: sebelumnya disarankan menghapus aset yang tidak terpakai untuk menghemat ukuran. Audit runtime (668 dari 683 file diminta saat menjelajah layar) menunjukkan 13 file yang tidak diminta, dan semuanya audio yang dipakai lewat nama di `audio.js`. Tidak ada aset gambar yang terbukti tidak terpakai. Artinya penghapusan tidak akan banyak mengurangi ukuran. Hapus aset hanya setelah audit cakupan penuh (semua layar, popup, tutorial, dan suara dipicu). Penghematan yang realistis tetap kecil.
+
+Langkah yang lebih berdampak sekarang adalah struktur kode: `main.js` masih sekitar 1.800 baris dan belum dipecah per layar (lihat rencana di ARCHITECTURE.md). Itu lebih mendesak daripada aset.
