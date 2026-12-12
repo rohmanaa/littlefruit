@@ -1895,3 +1895,9 @@
   background:radial-gradient(circle,#fffbe0 0%,#ffd84a 55%,rgba(255,216,74,0) 72%); clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
   animation:spkOut .8s ease-out forwards; }
 @keyframes spkOut { 0% { opacity:1; transform:rotate(var(--a)) translateY(0) scale(.4); } 100% { opacity:0; transform:rotate(var(--a)) translateY(calc(-52*var(--u))) scale(1.2); } }
+
+/* Modal reward tanpa card: hanya keranjang, pita, item, dan tombol di atas latar gelap */
+.rwfx .kmodal { background:none !important; border:0 !important; box-shadow:none !important; }
+.rwfx.kov .kmodal .umbody, .rwfx .kmodal .umbody { background:none !important; box-shadow:none !important; }
+.rwfx #rwBody .rw-sub { color:#fff; font-weight:800; text-shadow:0 .4cqw 0 rgba(60,25,0,.7), 0 0 1.4cqw rgba(0,0,0,.6); }
+.rwfx .ditem b { color:#fff; -webkit-text-stroke:1.1cqw #6b3a0a; paint-order:stroke fill; }

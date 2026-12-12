@@ -1875,7 +1875,7 @@
     if (S.cleaned && !S.unlInv) setTimeout(() => unlockFeat('inv'), 900);
     else if (S.harvN >= 2 && !S.giftFirst) {   // panen kedua: hadiah main pertama
       S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render();
-      setTimeout(() => { Snd.sfx('harvest', 200); toast('Hadiah pertama! +300 koin, +20 gem, +3 bibit apel', 'star'); }, 1200);
+      setTimeout(() => rwShow({ title: 'Hadiah Pertama!', ribbon: 'yellow', sub: 'Selamat! Panen keduamu berhasil.', items: [[QV + 'hd_coin.webp', FIRST_GIFT.gold, 'Koin'], [QV + 'hd_gem.webp', FIRST_GIFT.gem, 'Gem'], [SEEDS.find(x => x.key === 'apel').img, FIRST_GIFT.seed, 'Bibit Apel']] }), 1200);
     }
   }
   const inPrep = () => PL.some(p => !p.planted && p.prep > 0);
