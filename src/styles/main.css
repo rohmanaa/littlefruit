@@ -1987,3 +1987,25 @@
 .stk-pick em { font-style:normal; color:#7a3a10; }
 .stk-res-img { display:block; width:calc(240*var(--u)); height:calc(240*var(--u)); margin:calc(10*var(--u)) auto 0; object-fit:contain; }
 .stk-res-img.glow { filter:drop-shadow(0 0 calc(18*var(--u)) #ffd84a); }
+
+/* ===== Stek: perapian ===== */
+.stk-sign { color:#fff8e6; font-size:calc(48*var(--u)); -webkit-text-stroke:calc(7*var(--u)) #6a3010; paint-order:stroke fill; text-shadow:0 calc(4*var(--u)) 0 rgba(90,42,12,.55); }
+.stk-sign img { width:calc(58*var(--u)); height:calc(58*var(--u)); filter:drop-shadow(0 calc(3*var(--u)) 0 rgba(90,42,12,.5)); }
+.stk-slot { width:calc(190*var(--u)); height:calc(200*var(--u)); }
+.stk-slot img { max-height:calc(150*var(--u)); }
+.stk-slot.full img { animation:stkBob 2.4s ease-in-out infinite; transform-origin:50% 100%; }
+.stk-slot:nth-child(2n).full img { animation-delay:.5s; }
+.stk-slot:active { transform:translate(-50%,-50%) scale(.95); }
+@keyframes stkBob { 0%,100% { transform:translateY(0) rotate(-1.5deg); } 50% { transform:translateY(calc(-6*var(--u))) rotate(1.5deg); } }
+.stk-slot b { position:absolute; bottom:calc(14*var(--u)); font-size:calc(21*var(--u)); font-weight:900; color:#fff8e6; background:rgba(90,42,12,.88); border:calc(2*var(--u)) solid rgba(255,222,150,.6); padding:calc(3*var(--u)) calc(12*var(--u)); border-radius:999px; }
+.stk-slot.full img { margin-bottom:calc(22*var(--u)); }
+.stk-info { top:calc(1325*var(--u)); height:calc(140*var(--u)); background:linear-gradient(#fff6de,#f2d8a2); box-shadow:0 calc(8*var(--u)) 0 rgba(90,42,12,.35), inset 0 calc(3*var(--u)) 0 rgba(255,255,255,.7); }
+.stk-info img { width:calc(104*var(--u)); height:calc(104*var(--u)); filter:drop-shadow(0 calc(3*var(--u)) calc(3*var(--u)) rgba(0,0,0,.25)); }
+.stk-info b { font-size:calc(36*var(--u)); color:#7a3a10; }
+.stk-info p { color:#6a4a28; font-weight:600; }
+/* popup pilih ranting */
+#stekPick .stk-card { padding-top:calc(34*var(--u)); }
+#stekPick .stk-head { margin-bottom:calc(6*var(--u)); padding-bottom:calc(14*var(--u)); border-bottom:calc(3*var(--u)) dashed #d9a56a; }
+.stk-pick { transition:transform .1s; box-shadow:0 calc(4*var(--u)) 0 #d9a56a; }
+.stk-pick:active { transform:translateY(calc(3*var(--u))); box-shadow:0 calc(1*var(--u)) 0 #d9a56a; }
+.stk-pick em { min-width:calc(70*var(--u)); text-align:center; font-size:calc(30*var(--u)); color:#fff; background:#b8702a; border-radius:999px; padding:calc(4*var(--u)) calc(12*var(--u)); }
