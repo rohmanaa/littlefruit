@@ -1,6 +1,6 @@
 import { ASSET, ASSET_PREFIX } from '../constants/assets.js';
 // Helper murni tanpa state (format angka/waktu, dll).
-import { SEED_LV, PK, FERTS, TOOLS, SEEDS, POTS, DECOR_IDS, POTIONS, SPECIAL_F, PACKS, FR_X, V2, RAK, SH, FR, DECOR_T, TOOL_SLOTS, TAB_OF, QR, QV, ACHEST, DMILE, DIT, CROPS, SI, SP, CK, CP, AS, PLK } from '../constants/data.js';
+import { INGR, SEED_LV, PK, FERTS, TOOLS, SEEDS, POTS, DECOR_IDS, POTIONS, SPECIAL_F, PACKS, FR_X, V2, RAK, SH, FR, DECOR_T, TOOL_SLOTS, TAB_OF, QR, QV, ACHEST, DMILE, DIT, CROPS, SI, SP, CK, CP, AS, PLK } from '../constants/data.js';
 
 export const now = () => Date.now();
 
@@ -43,9 +43,12 @@ export const shopList = tab => {
     if (tab === 'pupuk') FERTS.filter(x => !x.gem).forEach(x => L.push([x, 'fert']));
     if (tab === 'alat') ['can', 'pruners'].forEach(id => L.push([t(id), 'tool'])), TOOLS.filter(x => !x.gem && !DECOR_IDS.includes(x.id) && x.id !== 'can' && x.id !== 'pruners').forEach(x => L.push([x, 'tool']));
     if (tab === 'dekor') DECOR_IDS.forEach(id => L.push([t(id), 'tool']));
+    if (tab === 'bahan') INGR.forEach(x => L.push([x, 'ingr']));
+    if (tab === 'koin') PACKS.filter(x => /^gP/.test(x.id || '')).forEach(x => L.push([x, 'pack']));
+    if (tab === 'gem') PACKS.filter(x => /^mP/.test(x.id || '')).forEach(x => L.push([x, 'pack']));
     if (tab === 'lain') {
       POTIONS.forEach(x => L.push([x, 'potion'])); SPECIAL_F.forEach(id => L.push([f(id), 'fert']));
-      PACKS.filter(x => x.id).forEach(x => L.push([x, 'pack']));
+      PACKS.filter(x => x.id && !/^[gm]P/.test(x.id)).forEach(x => L.push([x, 'pack']));
     }
     return L;
   };
@@ -73,6 +76,7 @@ export const invStack = e => e.k === 'gift' || e.k === 'fruit';
 export const invHint = e => e.k === 'fruit' ? (e.f ? 'Di kulkas buah awet 6x lebih lama (segar 3 jam, busuk 6 jam).' : 'Di tas buah cepat layu (30 mnt) dan busuk (1 jam). Simpan di kulkas atau jual!')
     : e.k === 'tool' ? (DECOR_T.includes(e.it.id) ? 'Dekor kebun, selalu aktif di Rawat.' : 'Pasang di rak agar efeknya aktif. Slot terbatas ' + TOOL_SLOTS + '.') : e.k === 'gift' ? 'Buka untuk menerima isinya.'
     : e.k === 'seed' ? 'Dipakai di Rawat: pilih petak, lalu tanam.'
+    : e.k === 'ingr' ? 'Bahan untuk memasak di Dapur.'
     : e.k === 'potion' && e.it.key === 'grape' ? 'Langsung menambah XP.'
     : invPlot(e) ? 'Dipakai di petak terpilih (menu Rawat).'
     : e.k === 'pot' ? 'Pot dipakai untuk pohon di Home.' : 'Efeknya aktif otomatis.';

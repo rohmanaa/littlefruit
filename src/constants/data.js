@@ -129,7 +129,15 @@ export const SPECIAL_F = ['fBoost'];
 
 export const DECOR_IDS = ['well', 'lantern', 'scare'];
 
-export const BUY_TABS = [['bibit', 'Bibit', 'sprout'], ['pot', 'Pot', 'pot'], ['pupuk', 'Pupuk', 'fert'], ['alat', 'Alat', 'shovel'], ['dekor', 'Dekorasi', 'fence'], ['lain', 'Lainnya', 'star']];
+export const BUY_TABS = [['bibit', 'Bibit', 'sprout'], ['pot', 'Pot', 'pot'], ['pupuk', 'Pupuk', 'fert'], ['alat', 'Alat', 'shovel'], ['dekor', 'Dekorasi', 'fence'], ['bahan', 'Bahan', 'bahan'], ['koin', 'Koin', 'coin'], ['gem', 'Gem', 'gem'], ['lain', 'Lainnya', 'star']];
+
+export const INGR = [
+  { id: 'iTepung',  key: 'tepung',  name: 'Tepung',  img: 'src/assets/images/ingr/tepung.webp',  price: 40, perk: 'Bahan dasar kue dan roti' },
+  { id: 'iGula',    key: 'gula',    name: 'Gula',    img: 'src/assets/images/ingr/gula.webp',    price: 30, perk: 'Pemanis untuk masakan' },
+  { id: 'iTelur',   key: 'telur',   name: 'Telur',   img: 'src/assets/images/ingr/telur.webp',   price: 25, perk: 'Pengikat adonan' },
+  { id: 'iSusu',    key: 'susu',    name: 'Susu',    img: 'src/assets/images/ingr/susu.webp',    price: 50, perk: 'Bahan krim dan kue' },
+  { id: 'iMentega', key: 'mentega', name: 'Mentega', img: 'src/assets/images/ingr/mentega.webp', price: 60, perk: 'Bikin masakan gurih' }
+];
 
 export const SELL_TABS = [['tas', 'Tas', 'sprout'], ['kulkas', 'Kulkas', 'scale']];
 
