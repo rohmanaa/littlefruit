@@ -1,3 +1,7 @@
+import "./components/common/modal.js";
+import { Snd } from "./components/audio/audio.js";
+import { Wx } from "./components/weather/weather.js";
+import { Prof } from "./components/profile/profile.js";
 import { ASSET, ASSET_DIR, ASSET_PREFIX } from './constants/assets.js';
 import { INGR, ACAT, ACAT_GIFT, ACHEST, ACI, AS, ASTG, AUTO, BTN, BUB, BUY_TABS, CARE_ON, CHECK, CK, CP, CROPS, CX, DAYS, DECOR_IDS, DECOR_T, DEX, DI, DIT, DKEY, DMILE, DRAIN, DUNIA, EMPTY_TX, FEAT, FERTS, FERT_MS, FERT_MULT, FIRST_GIFT, FR, FRESH_MS, FROW, FRUITS, FR_CAP, FR_X, GATE, GIFTS, HOME_AS, HOME_MAP, HOME_W, INV_PER, IV, KEYSVG, KIT, PACKS, PK, PLK, POTIONS, POTS, PREP, QBONUS, QHEAD, QI, QIC, QR, QRN, QV, RAK, RAK_PER, RAK_X, RAK_Y, RAR, ROM, ROT_MS, ROUTE, ROWY, SEEDS, SEEDS2, SEED_LV, SELL_TABS, SH, SHIC, SH_PAGE, SI, SKEY, SKIP, SOIL_ADD, SOIL_CD, SOIL_DRAIN, SOIL_M, SP, SPECIAL_F, STAGES, TAB_OF, TAP, TAP_MAX, TAP_REGEN, TOOLS, TOOL_SLOTS, V2, WATER, WATER_M, WILT_PRICE, WORLDS, aktifChip, hadSave, mk2 } from './constants/data.js';
 import { plotEls, ALAT_ID, IVIEW_F, aRewardHtml, addTo, bAge, bump, byId, cropOf, dItemsOf, dMile, dText, dayNo, fmt, fmtLeft, giveText, hms, invHint, invPlot, invSrc, invStack, maxFor, mmss, needWater, now, num, ownCount, pc, plkLabel, popPlot, prepping, priceHtml, raining, rakStyle, routeTab, rpFmt, rwHtml, seedBdg, seedLv, setSrc, shopList, spFor, spSrc, spr, stageOf, tier, timeLabel, wetGain } from './utils/helpers.js';
@@ -26,7 +30,7 @@ import { PL, QS, S, mk } from './stores/state.js';
 
   // statistik untuk Quest (dihitung sejak game dibuka)
   
-  const qadd = (k, n = 1) => { QS[k] += n; if (window.Prof) window.Prof.log(k, n); };
+  const qadd = (k, n = 1) => { QS[k] += n; Prof.log(k, n); };
   let qUpdate = () => {};   // diisi oleh modul Quest di bawah
   // tingkat 3 kondisi untuk air & tanah
   S.ferts = { soil: 3, leaf: 0, chicken: 0, fish: 0, cow: 0, honey: 0, flower: 0, water: 0, fruit: 0, boost: 0 };

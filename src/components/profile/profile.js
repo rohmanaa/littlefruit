@@ -1,7 +1,8 @@
+import { ASSET_DIR } from '../../constants/assets.js';
+import { Snd } from '../audio/audio.js';
 // Profil Pemain: 5 tab (Profil, Statistik, Gelar, Aktivitas, Pengaturan).
 // Angka asli diambil dari window.Game (main.js); sisanya angka contoh (BASE) yang ditambah aktivitas nyata.
-(() => {
-  const KEY = 'lf_prof', IMG = 'src/assets/images/profile/';
+  const KEY = 'lf_prof', IMG = ASSET_DIR.profile;
   const $ = id => document.getElementById(id);
   const im = (n, c) => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + IMG + n + '.webp" alt="">';
   const G = () => window.Game;
@@ -250,9 +251,9 @@
 
   // ---------- pengaturan: terapkan ke audio ----------
   function applyAudio() {
-    if (!window.Snd) return;
-    if (window.Snd.vol) { window.Snd.vol('mv', P.set.mv / 80); window.Snd.vol('sv', P.set.sv / 80); }
-    window.Snd.cfg.vib = !!P.set.vib;
+    if (!Snd) return;
+    if (Snd.vol) { Snd.vol('mv', P.set.mv / 80); Snd.vol('sv', P.set.sv / 80); }
+    Snd.cfg.vib = !!P.set.vib;
   }
 
   // ---------- kelola & hapus akun (modal reusable) ----------
@@ -321,7 +322,7 @@
     const r = e.target.closest('[data-rg]'); if (!r) return;
     P.set[r.dataset.rg] = +r.value; r.style.setProperty('--v', r.value + '%'); applyAudio();
   });
-  body.addEventListener('change', e => { if (e.target.closest('[data-rg]')) { save(); if (e.target.dataset.rg === 'sv' && window.Snd) window.Snd.sfx('coin', 0); } });
+  body.addEventListener('change', e => { if (e.target.closest('[data-rg]')) { save(); if (e.target.dataset.rg === 'sv' && Snd) Snd.sfx('coin', 0); } });
   body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pfNm') root.querySelector('[data-a="name"]').click(); });
 
   // ---------- buka / tutup ----------
@@ -338,5 +339,4 @@
   }
   if (P.name) { const e = $('nm'); if (e) e.textContent = P.name; }
   applyAudio();
-  window.Prof = { open: openP, close, log };
-})();
+  export const Prof = { open: openP, close, log };

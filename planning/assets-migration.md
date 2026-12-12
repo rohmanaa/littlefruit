@@ -129,3 +129,11 @@ Verifikasi: 930 path literal ada di disk; tidak ada sisa nama folder lama (terma
 **Belum diputuskan**: folder `super/` berisi `CATATAN.md` dan dua lembar aset (`buah_emas_sheet`, `permata_sheet`) yang belum dipakai di kode. Nama dan isinya perlu konfirmasi sebelum dipindah atau dihapus.
 
 **Belum dikerjakan**: folder `icons/`, `daily/`, `loader/`, `kitchen/`, `weather/`, `shop/`, `tools/`, `seeds/`, `pots/`, `badges/`, `crops/`, `fruits/`, `garden/`, `backgrounds/`, `ui/`, `hud/`, `nav/`, `potions/`, `ui/icons/`, `ui/cr/`, `ui/ft/`, `ui/sd/`, `ui/tg/` sudah sesuai struktur tujuan dan tidak perlu diubah. Yang tersisa: tahap 0b, tahap 3 (penamaan), dan tahap 4 (kompresi).
+
+## Tahap 0b — komponen (selesai)
+- `components/*.js` dijadikan ES module dan diimpor dari `main.js`. `window.Snd`, `window.Wx`, `window.Prof` diganti ekspor. Path literal di komponen diganti `ASSET`/`ASSET_DIR` (kunci baru: `ui_btn_close`, `audio`, `profile`, `weather`).
+- `preload.js` tetap klasik (loader).
+- Bug yang ditemukan saat tes: `helpers.js` memakai `Wx` tanpa impor (`raining()`), menyebabkan `Wx is not defined`. Diperbaiki dengan impor; tercatat sebagai pengecualian lapisan di ARCHITECTURE.md.
+- Verifikasi: tidak ada error di konsol; tidak ada 404; alur tanam sama; profil identik; Shop dan Peta identik piksel; Home dan Rawat/Inventori beda hanya partikel hujan acak.
+- **Tidak diubah**: path literal di `index.html` (±127). HTML statis tidak bisa mengimpor konstanta. Dibiarkan sebagai literal; dicatat sebagai batas yang diterima kecuali nanti dibuat build step atau render dari JS.
+- Belum diperiksa: membuka profil lewat hash `#/profil` langsung (deep link) — tes lewat tombol profil berhasil.

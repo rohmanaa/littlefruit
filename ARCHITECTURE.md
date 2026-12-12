@@ -28,13 +28,21 @@ Nilai yang berubah saat bermain dan ikut disimpan ke `localStorage`.
 Masih berisi logika UI, render layar, dan penyimpanan (`saveGame`/`loadGame`).
 Belum dipisah, dan itu tahap berikutnya.
 
-## Komponen pendukung — `src/components/`
-Script klasik yang dimuat sebelum `main.js` dan diakses sebagai global:
-`modal.js`, `audio.js`, `weather.js`, `profile.js`.
+## Komponen — `src/components/`
+Semua komponen sekarang ES module dan diimpor dari `main.js`:
+- `common/modal.js` — efek samping: mengubah `[data-modal]` menjadi popup.
+- `audio/audio.js` — ekspor `Snd` (musik, efek, suara cuaca).
+- `weather/weather.js` — ekspor `Wx` (cuaca dan efeknya).
+- `profile/profile.js` — ekspor `Prof` (layar profil pemain).
+
+`src/preload.js` tetap script klasik karena dia loader yang berjalan lebih awal.
+
+**Pengecualian lapisan yang diketahui**: `utils/helpers.js` mengimpor `Wx` untuk `raining()`, `wetGain()`, dan `needWater()`, yang bergantung pada cuaca. Idealnya dipindah ke store cuaca. Belum dilakukan.
 
 ## Urutan dependensi
 ```
 constants/data.js  ←  utils/helpers.js  ←  stores/state.js  ←  main.js
+(components/* diimpor dari main.js; helpers.js juga mengimpor weather, lihat pengecualian di atas)
 ```
 Tidak ada siklus. Modul yang lebih rendah tidak boleh mengimpor yang lebih tinggi.
 

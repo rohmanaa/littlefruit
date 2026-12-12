@@ -1,3 +1,4 @@
+import { Wx } from '../components/weather/weather.js';
 import { ASSET, ASSET_PREFIX } from '../constants/assets.js';
 // Helper murni tanpa state (format angka/waktu, dll).
 import { INGR, SEED_LV, PK, FERTS, TOOLS, SEEDS, POTS, DECOR_IDS, POTIONS, SPECIAL_F, PACKS, FR_X, V2, RAK, SH, FR, DECOR_T, TOOL_SLOTS, TAB_OF, QR, QV, ACHEST, DMILE, DIT, CROPS, SI, SP, CK, CP, AS, PLK } from '../constants/data.js';

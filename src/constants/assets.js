@@ -2,6 +2,7 @@
 // Dibuat otomatis (tahap 0); kunci dinamai dari path tanpa folder "images/" dan tanpa ekstensi.
 
 export const ASSET = {
+  ui_btn_close: 'src/assets/images/ui/ui_btn_close.webp',
   daily_chest_red: 'src/assets/images/daily/chest_red.webp',
   fert_boost: 'src/assets/images/fertilizers/boost.webp',
   fert_chicken: 'src/assets/images/fertilizers/chicken.webp',
@@ -60,6 +61,9 @@ export const ASSET_PREFIX = {
 };
 
 export const ASSET_DIR = {
+  audio: 'src/assets/audio/',
+  profile: 'src/assets/images/profile/',
+  weather: 'src/assets/images/weather/',
   apple_stages: 'src/assets/images/crops/apple_stages/',
   btn: 'src/assets/images/ui/btn/',
   crops: 'src/assets/images/crops/',

@@ -1,6 +1,6 @@
+import { ASSET_DIR } from '../../constants/assets.js';
 // Audio: musik (BGM), efek (SFX) dan suara cuaca. Browser baru boleh bunyi setelah ada sentuhan pertama.
-(() => {
-  const D = 'src/assets/audio/';
+  const D = ASSET_DIR.audio;
   const BGM = { garden: 'bgm-main-garden.ogg', relax: 'bgm-relaxing.ogg', acoustic: 'bgm-acoustic.ogg' };
   const SFX = { click: 'sfx-button-click.mp3', water: 'sfx-watering.mp3', dig: 'sfx-shovel.mp3', grow: 'sfx-plant-grow.mp3', harvest: 'sfx-harvest.mp3', buy: 'sfx-purchase.mp3', coin: 'sfx-coin.mp3', thunder: 'sfx-thunder.mp3' };
   const AMB = { garden: 'ambience-garden.mp3', rain: 'ambience-rain.mp3' };
@@ -65,7 +65,7 @@
     [bgmEl, ...ambEls].forEach(a => { if (!a) return; if (document.hidden) a.pause(); else if (unlocked) a.play().catch(() => {}); });
   });
 
-  window.Snd = {
+  export const Snd = {
     cfg,
     bgm(key) { if (key === bgmKey) return; bgmKey = key; if (unlocked) applyBgm(); },
     amb(key) { if (key === ambKey) return; ambKey = key; if (unlocked) applyAmb(); },
@@ -87,6 +87,5 @@
 
   // klik tombol / tab / item apa pun → suara klik
   document.addEventListener('click', e => {
-    if (e.target.closest('button, .tab, .ubtn, [data-act], [data-buy]')) { window.Snd.sfx('click', 80); if (cfg.vib !== false && navigator.vibrate) navigator.vibrate(8); }
+    if (e.target.closest('button, .tab, .ubtn, [data-act], [data-buy]')) { Snd.sfx('click', 80); if (cfg.vib !== false && navigator.vibrate) navigator.vibrate(8); }
   }, true);
-})();

@@ -1,7 +1,8 @@
+import { ASSET_DIR } from '../../constants/assets.js';
+import { Snd } from '../audio/audio.js';
 // Cuaca: berganti berdasarkan jam (sama setelah reload). Efek ringan ke permainan + tampilan hujan/petir + info.
-(() => {
   const $ = id => document.getElementById(id);
-  const W = 'src/assets/images/weather/';
+  const W = ASSET_DIR.weather;
   const SLOT = 4 * 60 * 1000;  // ganti cuaca tiap 4 menit
   const TYPES = {
     sunny:  { n: 'Cerah',        ic: 'i_sun',    big: 'w_sun_cloud', w: 32, amb: 'garden',  d: 'Langit cerah. Tanah cepat kering, tapi tanaman tumbuh sedikit lebih cepat.', fx: ['Tanah mengering 20% lebih cepat', 'Tumbuh +10%'], drain: 1.2, grow: 1.1, rain: 0 },
@@ -23,7 +24,7 @@
   document.querySelector('.ly-top').append(chip);
   const snd = document.createElement('button'); snd.type = 'button'; snd.id = 'sndbtn'; snd.className = 'a rw wxchip sndbtn'; snd.setAttribute('aria-label', 'Suara');
   document.querySelector('.ly-top').append(snd);
-  const sndIcon = () => { const on = window.Snd && (Snd.cfg.music || Snd.cfg.sfx); snd.innerHTML = on ? '&#128266;' : '&#128263;'; };
+  const sndIcon = () => { const on = Snd && (Snd.cfg.music || Snd.cfg.sfx); snd.innerHTML = on ? '&#128266;' : '&#128263;'; };
   sndIcon();
 
   // ---- lapisan visual ----
@@ -53,7 +54,7 @@
     if (cur === 'storm' && t > nextBolt) {
       nextBolt = t + 4500 + Math.random() * 7000;
       flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
-      if (fx.offsetParent && window.Snd) setTimeout(() => { if (cur === 'storm') Snd.sfx('thunder', 500); }, 250 + Math.random() * 600);   // petir menyusul tepat setelah kilat
+      if (fx.offsetParent && Snd) setTimeout(() => { if (cur === 'storm') Snd.sfx('thunder', 500); }, 250 + Math.random() * 600);   // petir menyusul tepat setelah kilat
     }
     raf = requestAnimationFrame(loop);
   }
@@ -63,7 +64,7 @@
     fx.dataset.w = cur; chip.querySelector('.wi').src = W + T.ic + '.webp'; chip.querySelector('.wt').textContent = T.short || T.n;
     nextBolt = performance.now() + 2500;
     if (!raf) raf = requestAnimationFrame(loop);   // hujan dibiarkan reda perlahan (loop berhenti sendiri saat sudah hilang)
-    if (window.Snd) Snd.amb(T.amb);
+    if (Snd) Snd.amb(T.amb);
     if (announce && window.toastMsg) window.toastMsg('Cuaca: ' + T.n);
     if (!modal.hidden) render();
   }
@@ -104,11 +105,10 @@
   }, 1000);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
 
-  window.Wx = {
+  export const Wx = {
     get kind() { return cur; }, get info() { return TYPES[cur]; },
     drain: () => off ? 1 : TYPES[cur].drain, grow: () => off ? 1 : TYPES[cur].grow, rain: () => off ? 0 : TYPES[cur].rain,
     enable(on) { if (on === !off) return; off = !on; chip.style.display = on ? '' : 'none'; if (off) { pud = 0; cur = 'partly'; apply(false); } else { lastSlot = slot(); cur = kindAt(lastSlot); apply(false); } },
     close: () => open(false), puddle: v => { pud = v; }, set(k) { if (TYPES[k]) { cur = k; apply(false); } },
   };
   apply(false);
-})();
