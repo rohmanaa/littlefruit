@@ -1,3 +1,4 @@
+import { ASSET, ASSET_PREFIX } from '../constants/assets.js';
 // Helper murni tanpa state (format angka/waktu, dll).
 import { SEED_LV, PK, FERTS, TOOLS, SEEDS, POTS, DECOR_IDS, POTIONS, SPECIAL_F, PACKS, FR_X, V2, RAK, SH, FR, DECOR_T, TOOL_SLOTS, TAB_OF, QR, QV, ACHEST, DMILE, DIT, CROPS, SI, SP, CK, CP, AS, PLK } from '../constants/data.js';
 
@@ -55,12 +56,12 @@ export const fmtLeft = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = 
 
 export const ALAT_ID = it => 'Terpasang';
 
-export const invSrc = e => e.k === 'pot' ? 'src/assets/images/pot_' + e.it.id + '.webp' : e.k === 'potion' ? V2 + e.it.img + '.webp' : e.it.img;
+export const invSrc = e => e.k === 'pot' ? ASSET_PREFIX.pot + e.it.id + '.webp' : e.k === 'potion' ? V2 + e.it.img + '.webp' : e.it.img;
 
 export const rakStyle = i => { const r = Math.floor(i / 2), c = i % 2; return 'left:' + ((RAK.cx[c] - RAK.sw / 2) / RAK.w * 100).toFixed(2) + '%;top:' + ((RAK.floor[r] - RAK.sh) / RAK.h * 100).toFixed(2) + '%;width:' + (RAK.sw / RAK.w * 100).toFixed(2) + '%;height:' + (RAK.sh / RAK.h * 100).toFixed(2) + '%'; };
 
 export const IVIEW_F = () => ({   // tiap objek di ruangan punya halaman & fungsi sendiri
-    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', 'src/assets/images/fert/soil.webp'], ['pot', 'Pot', 'src/assets/images/pot_clay.webp'], ['paket', 'Paket', V2 + 'tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
+    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', ASSET.fert_soil], ['pot', 'Pot', ASSET.pot_clay], ['paket', 'Paket', V2 + 'tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
     fridge: { title: 'Kulkas', first: 'kulkas', tabs: [['kulkas', 'Kulkas', FR + 'apple.webp'], ['tas', 'Tas', SH + 'ic_item.webp']] },
     tools: { title: 'Rak Alat', first: 'alat', tabs: [['alat', 'Alat', V2 + 'rw_i_shovel.webp']] }
   });

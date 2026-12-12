@@ -1,6 +1,17 @@
 # Rencana Migrasi Aset (bertahap)
 
-Status: **rencana**. Belum ada file yang dipindah.
+Status terakhir:
+- **Tahap 0 — selesai** (`constants/assets.js` dibuat; path literal di `main.js`, `constants/data.js`, `utils/helpers.js` diganti `ASSET.*` / `ASSET_DIR.*` / `ASSET_PREFIX.*`).
+- **Tahap 1 — sebagian selesai**: 8 duplikat dihapus (kebanyakan dengan isi byte-identik, diverifikasi md5 sebelum hapus). Grup `fert/soil` + `v2/rw_i_bag` ditunda (lihat catatan).
+- **Tahap 2–4 — belum dimulai.**
+
+## Catatan hasil tahap 0 dan 1
+- Path yang dibentuk dari potongan string (contoh `QI + 'tools/trowel.webp'`) tidak terlihat oleh pencarian path lengkap. Satu referensi seperti ini ditemukan dan diperbaiki. Pencarian untuk tahap berikutnya harus mencari nama file dan awalannya, bukan hanya path lengkap.
+- `components/*.js` (script klasik) dan `index.html` masih memakai path literal, karena tidak bisa impor modul. Itu tahap 0b.
+- Grup `fert/soil` dan `v2/rw_i_bag` isinya sama, tetapi `rw_i_bag` dipanggil lewat `BUB` dengan nama variabel. Menggabungkannya butuh perubahan pada `BUB` dan keputusan folder. Ditunda.
+- Pemakaian aset diukur di browser: 644 file diminta sebelum tahap 1, 636 sesudahnya. Selisih 8 = file duplikat yang dihapus. Tidak ada permintaan baru yang gagal.
+- Perbandingan piksel terhadap versi sebelum tahap 0: layar Shop dan Peta identik, Rawat dan Inventori hanya beda animasi kecil.
+
 
 ## Kondisi awal (hasil audit)
 - 658 file, ±19 MB di `src/assets/`.
@@ -46,12 +57,12 @@ src/assets/
 
 ## Tahap
 
-### Tahap 0 — Persiapan (tanpa mengubah file)
+### Tahap 0 — Persiapan (tanpa mengubah file) ✅
 - Buat `src/constants/assets.js` yang memuat semua path sebagai satu objek.
 - Ganti path literal di `main.js` dan komponen dengan `ASSET.xxx`. Nama file belum berubah.
 - Verifikasi: layar identik, 404 nol.
 
-### Tahap 1 — Hapus duplikat dan file tidak terpakai
+### Tahap 1 — Hapus duplikat dan file tidak terpakai ⚠️ sebagian
 - Kandidat hapus setelah dicek ulang: `tree_1..3` (tidak ditemukan referensi), `lock_gold`, `lock_gray`.
 - Untuk duplikat: tentukan satu sumber, ubah `ASSET.xxx` di satu tempat, hapus sisanya.
 - Verifikasi: hitung ulang aset yang diminta di browser (`t_used`), pastikan tidak ada yang hilang.

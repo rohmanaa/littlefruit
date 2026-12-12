@@ -1,3 +1,4 @@
+import { ASSET, ASSET_DIR } from './assets.js';
 // Data statis game (tidak berubah saat main). Sumber kebenaran angka & konfigurasi.
 export const STAGES = ['Benih','Kecambah','Tunas','Pohon Muda','Berkembang','Berbunga','Berbuah','Matang'];
 
@@ -26,20 +27,20 @@ export const FERT_MS = 60000;
 export const FERT_MULT = 1.8;
 
 export const TOOLS = [
-    { id: 'can',     name: 'Penyiram Air', img: 'src/assets/images/tools/watering_can_flower.webp', price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
-    { id: 'pruners', name: 'Gunting Kebun', img: 'src/assets/images/tools/pruners.webp',           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
-    { id: 'trowel',  name: 'Sekop Tangan',  img: 'src/assets/images/tools/trowel.webp',  price: 400,  fx: { grow: .05 },  perk: 'Tumbuh sendiri +5%' },
-    { id: 'hoe',     name: 'Cangkul',       img: 'src/assets/images/tools/hoe.webp',     price: 900,  fx: { drain: .1 },  perk: 'Air awet +10%' },
-    { id: 'sickle',  name: 'Sabit',         img: 'src/assets/images/tools/sickle.webp',  price: 800,  fx: { earn: .15 },  perk: 'Koin panen +15%' },
-    { id: 'pickaxe', name: 'Beliung',       img: 'src/assets/images/tools/pickaxe.webp', price: 700,  fx: { xp: .2 },     perk: 'XP panen +20%' },
-    { id: 'fork',    name: 'Garpu Taman',   img: 'src/assets/images/tools/fork.webp',    price: 450,  fx: { tap: 1000 },  perk: 'Tap pulih 1 detik lebih cepat' },
-    { id: 'rake',    name: 'Garu',          img: 'src/assets/images/tools/rake.webp',    price: 350,  fx: { water: 5 },   perk: 'Siram +5 air' },
-    { id: 'axe',     name: 'Kapak',         img: 'src/assets/images/tools/axe.webp',     price: 1200, fx: { grow: .1 },   perk: 'Tumbuh sendiri +10%' },
-    { id: 'brush',   name: 'Sikat Kebun',   img: 'src/assets/images/tools/brush.webp',   price: 300,  fx: { earn: .05 },  perk: 'Koin panen +5%' },
-    { id: 'well',    name: 'Sumur Batu',     img: 'src/assets/images/tools/well.webp',               gem: 12,    fx: { drain: .25 }, perk: 'Air awet +25%' },
-    { id: 'lantern', name: 'Lentera Kebun',  img: 'src/assets/images/tools/lantern.webp',            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' },
-    { id: 'pest',    name: 'Anti Serangga',  img: 'src/assets/images/tools/pesticide_red.webp',      price: 650, fx: { tough: 1 },  perk: 'Pohon tahan kering 5 menit (biasa 3)' },
-    { id: 'scare',   name: 'Orang-orangan',  img: 'src/assets/images/tools/scarecrow.webp',          price: 1000, fx: { yield: 1 }, perk: 'Hasil panen +1 apel', pos: [800, 1325, 120] },
+    { id: 'can',     name: 'Penyiram Air', img: ASSET.tools_watering_can_flower, price: 600, fx: { water: 15 },  perk: 'Siram +50 air (biasa +35)' },
+    { id: 'pruners', name: 'Gunting Kebun', img: ASSET.tools_pruners,           price: 500, fx: { prune: 1 },  perk: 'Pangkas hasil +4 apel' },
+    { id: 'trowel',  name: 'Sekop Tangan',  img: ASSET.tools_trowel,  price: 400,  fx: { grow: .05 },  perk: 'Tumbuh sendiri +5%' },
+    { id: 'hoe',     name: 'Cangkul',       img: ASSET.tools_hoe,     price: 900,  fx: { drain: .1 },  perk: 'Air awet +10%' },
+    { id: 'sickle',  name: 'Sabit',         img: ASSET.tools_sickle,  price: 800,  fx: { earn: .15 },  perk: 'Koin panen +15%' },
+    { id: 'pickaxe', name: 'Beliung',       img: ASSET.tools_pickaxe, price: 700,  fx: { xp: .2 },     perk: 'XP panen +20%' },
+    { id: 'fork',    name: 'Garpu Taman',   img: ASSET.tools_fork,    price: 450,  fx: { tap: 1000 },  perk: 'Tap pulih 1 detik lebih cepat' },
+    { id: 'rake',    name: 'Garu',          img: ASSET.tools_rake,    price: 350,  fx: { water: 5 },   perk: 'Siram +5 air' },
+    { id: 'axe',     name: 'Kapak',         img: ASSET.tools_axe,     price: 1200, fx: { grow: .1 },   perk: 'Tumbuh sendiri +10%' },
+    { id: 'brush',   name: 'Sikat Kebun',   img: ASSET.tools_brush,   price: 300,  fx: { earn: .05 },  perk: 'Koin panen +5%' },
+    { id: 'well',    name: 'Sumur Batu',     img: ASSET.tools_well,               gem: 12,    fx: { drain: .25 }, perk: 'Air awet +25%' },
+    { id: 'lantern', name: 'Lentera Kebun',  img: ASSET.tools_lantern,            gem: 15,    fx: { grow: .1 },  perk: 'Tumbuh sendiri +10%' },
+    { id: 'pest',    name: 'Anti Serangga',  img: ASSET.tools_pesticide_red,      price: 650, fx: { tough: 1 },  perk: 'Pohon tahan kering 5 menit (biasa 3)' },
+    { id: 'scare',   name: 'Orang-orangan',  img: ASSET.tools_scarecrow,          price: 1000, fx: { yield: 1 }, perk: 'Hasil panen +1 apel', pos: [800, 1325, 120] },
   ];
 
 export const TOOL_SLOTS = 6, DECOR_T = ['well', 'lantern', 'scare'];
@@ -48,7 +49,7 @@ export const WATER_M = { ok: 1, dry: 0.5, wilt: 0.15 };
 
 export const SOIL_M  = { ok: 1, dry: 0.8, wilt: 0.5 };
 
-export const HOME_AS = 'src/assets/images/apple_stages/';
+export const HOME_AS = ASSET_DIR.apple_stages;
 
 export const HOME_MAP = [1, 1, 2, 2, 3, 4, 5, 6];
 
@@ -67,19 +68,19 @@ export const POTS = [
   ];
 
 export const FERTS = [
-    { id: 'fSoil',    type: 'soil',    name: 'Pupuk Kompos',       img: 'src/assets/images/fert/soil.webp',    price: 120, give: 1, mult: 1.8, ms: 60000,  perk: 'Menambah kesuburan · tumbuh 1,8x, 1 menit' },
-    { id: 'fLeaf',    type: 'leaf',    name: 'Pupuk Daun',         img: 'src/assets/images/fert/leaf.webp',    price: 180, give: 1, mult: 1.5, ms: 120000, perk: 'Mempercepat pertumbuhan daun · 1,5x, 2 menit' },
-    { id: 'fChicken', type: 'chicken', name: 'Pupuk Kotoran Ayam', img: 'src/assets/images/fert/chicken.webp', price: 250, give: 1, mult: 2,   ms: 90000,  perk: 'Menambah nutrisi · 2x, 1,5 menit' },
-    { id: 'fFish',    type: 'fish',    name: 'Pupuk Ikan',         img: 'src/assets/images/fert/fish.webp',    price: 350, give: 1, mult: 2,   ms: 120000, perk: 'Memperkuat akar · 2x, 2 menit' },
-    { id: 'fCow',     type: 'cow',     name: 'Pupuk Kotoran Sapi', img: 'src/assets/images/fert/cow.webp',     price: 450, give: 1, mult: 2.5, ms: 60000,  perk: 'Memperbaiki kualitas tanah · 2,5x, 1 menit' },
-    { id: 'fHoney',   type: 'honey',   name: 'Pupuk Madu',         img: 'src/assets/images/fert/honey.webp',   gem: 4,    give: 1, mult: 1.5, ms: 120000, yield: 2, perk: 'Meningkatkan kualitas tanaman · +2 hasil panen' },
-    { id: 'fFlower',  type: 'flower',  name: 'Pupuk Bunga',        img: 'src/assets/images/fert/flower.webp',  price: 600, give: 1, mult: 3,   ms: 60000,  perk: 'Mempercepat pembungaan · 3x, 1 menit' },
-    { id: 'fWater',   type: 'water',   name: 'Pupuk Hidrasi',      img: 'src/assets/images/fert/water.webp',   price: 700, give: 1, mult: 1.5, ms: 600000, perk: 'Menjaga kelembapan · 1,5x, 10 menit' },
-    { id: 'fFruit',   type: 'fruit',   name: 'Pupuk Buah',         img: 'src/assets/images/fert/fruit.webp',   price: 900, give: 1, mult: 1,   ms: 60000,  yield: 3, perk: 'Meningkatkan hasil panen · +3 hasil panen' },
-    { id: 'fBoost',   type: 'boost',   name: 'Growth Booster',     img: 'src/assets/images/fert/boost.webp',   gem: 6,    give: 1, mult: 4,   ms: 120000, perk: 'Mempercepat waktu tumbuh · 4x, 2 menit' }
+    { id: 'fSoil',    type: 'soil',    name: 'Pupuk Kompos',       img: ASSET.fert_soil,    price: 120, give: 1, mult: 1.8, ms: 60000,  perk: 'Menambah kesuburan · tumbuh 1,8x, 1 menit' },
+    { id: 'fLeaf',    type: 'leaf',    name: 'Pupuk Daun',         img: ASSET.fert_leaf,    price: 180, give: 1, mult: 1.5, ms: 120000, perk: 'Mempercepat pertumbuhan daun · 1,5x, 2 menit' },
+    { id: 'fChicken', type: 'chicken', name: 'Pupuk Kotoran Ayam', img: ASSET.fert_chicken, price: 250, give: 1, mult: 2,   ms: 90000,  perk: 'Menambah nutrisi · 2x, 1,5 menit' },
+    { id: 'fFish',    type: 'fish',    name: 'Pupuk Ikan',         img: ASSET.fert_fish,    price: 350, give: 1, mult: 2,   ms: 120000, perk: 'Memperkuat akar · 2x, 2 menit' },
+    { id: 'fCow',     type: 'cow',     name: 'Pupuk Kotoran Sapi', img: ASSET.fert_cow,     price: 450, give: 1, mult: 2.5, ms: 60000,  perk: 'Memperbaiki kualitas tanah · 2,5x, 1 menit' },
+    { id: 'fHoney',   type: 'honey',   name: 'Pupuk Madu',         img: ASSET.fert_honey,   gem: 4,    give: 1, mult: 1.5, ms: 120000, yield: 2, perk: 'Meningkatkan kualitas tanaman · +2 hasil panen' },
+    { id: 'fFlower',  type: 'flower',  name: 'Pupuk Bunga',        img: ASSET.fert_flower,  price: 600, give: 1, mult: 3,   ms: 60000,  perk: 'Mempercepat pembungaan · 3x, 1 menit' },
+    { id: 'fWater',   type: 'water',   name: 'Pupuk Hidrasi',      img: ASSET.fert_water,   price: 700, give: 1, mult: 1.5, ms: 600000, perk: 'Menjaga kelembapan · 1,5x, 10 menit' },
+    { id: 'fFruit',   type: 'fruit',   name: 'Pupuk Buah',         img: ASSET.fert_fruit,   price: 900, give: 1, mult: 1,   ms: 60000,  yield: 3, perk: 'Meningkatkan hasil panen · +3 hasil panen' },
+    { id: 'fBoost',   type: 'boost',   name: 'Growth Booster',     img: ASSET.fert_boost,   gem: 6,    give: 1, mult: 4,   ms: 120000, perk: 'Mempercepat waktu tumbuh · 4x, 2 menit' }
   ];
 
-export const PK = 'src/assets/images/pack/';
+export const PK = ASSET_DIR.pack;
 
 export const SEED_LV = { apel: 1, wortel: 2, tomat: 3, stroberi: 4, jagung: 6, semangka: 8 };
 
@@ -92,7 +93,7 @@ export const SEEDS = [
     { id: 'sJagung',    key: 'jagung',    name: 'Bibit Jagung',    img: PK + 'bag_corn.webp',       price: 90,  perk: 'Panen 6 jagung',    active: true },
   ];
 
-export const aktifChip = `<span class="tagon"><img src="src/assets/images/v2/kd_sprout.webp" alt=""><b>Aktif</b></span>`;
+export const aktifChip = `<span class="tagon"><img src="${ASSET.v2_kd_sprout}" alt=""><b>Aktif</b></span>`;
 
 export const POTIONS = [
     { id: 'pGrow',   key: 'grow',   name: 'Ramuan Tumbuh', img: 'pt_grow',   price: 300, perk: 'Tumbuh +15% di petak terpilih' },
@@ -102,7 +103,7 @@ export const POTIONS = [
     { id: 'pGrape',  key: 'grape',  name: 'Ramuan Ilmu',   img: 'pt_grape',  gem: 5,     perk: '+150 XP langsung' }
   ];
 
-export const SH = 'src/assets/images/shop/';
+export const SH = ASSET_DIR.shop;
 
 export const PACKS = [
     { head: 'Penawaran' },
@@ -129,15 +130,15 @@ export const BUY_TABS = [['bibit', 'Bibit', 'sprout'], ['pot', 'Pot', 'pot'], ['
 
 export const SELL_TABS = [['tas', 'Tas', 'sprout'], ['kulkas', 'Kulkas', 'scale']];
 
-export const SHIC = 'src/assets/images/shop/ic/', SH_PAGE = 6;
+export const SHIC = ASSET_DIR.shop_ic, SH_PAGE = 6;
 
-export const IV = 'src/assets/images/inv/';
+export const IV = ASSET_DIR.inv;
 
 export const GIFTS = [
-    { id: 'gDaily',  cat: 'paket',   name: 'Hadiah Harian',  img: 'src/assets/images/v2/tg_gift.webp', give: { gold: 300, ferts: { soil: 1 } },                  perk: 'Hadiah login harian' },
-    { id: 'gQuest',  cat: 'paket',   name: 'Hadiah Misi',    img: 'src/assets/images/v2/tg_gift.webp', give: { gold: 500, potions: { water: 1 } },               perk: 'Hadiah menyelesaikan misi' },
-    { id: 'gPetani', cat: 'paket',   name: 'Paket Petani',   img: 'src/assets/images/v2/ft_pack.webp', give: { ferts: { soil: 5, fish: 5 }, potions: { water: 3 } }, perk: 'Paket pupuk & ramuan' },
-    { id: 'gChest',  cat: 'paket',   name: 'Peti Hadiah',    img: 'src/assets/images/daily/chest_red.webp', give: { gold: 500, gem: 10, ferts: { soil: 2 }, potions: { water: 1 } }, perk: 'Peti dari Daily Reward' },
+    { id: 'gDaily',  cat: 'paket',   name: 'Hadiah Harian',  img: ASSET.v2_tg_gift, give: { gold: 300, ferts: { soil: 1 } },                  perk: 'Hadiah login harian' },
+    { id: 'gQuest',  cat: 'paket',   name: 'Hadiah Misi',    img: ASSET.v2_tg_gift, give: { gold: 500, potions: { water: 1 } },               perk: 'Hadiah menyelesaikan misi' },
+    { id: 'gPetani', cat: 'paket',   name: 'Paket Petani',   img: ASSET.v2_ft_pack, give: { ferts: { soil: 5, fish: 5 }, potions: { water: 3 } }, perk: 'Paket pupuk & ramuan' },
+    { id: 'gChest',  cat: 'paket',   name: 'Peti Hadiah',    img: ASSET.daily_chest_red, give: { gold: 500, gem: 10, ferts: { soil: 2 }, potions: { water: 1 } }, perk: 'Peti dari Daily Reward' },
     { id: 'gSpec',   cat: 'spesial', name: 'Peti Spesial', img: SH + 'ic_spesial.webp', give: { gem: 20, ferts: { boost: 1 } },              perk: 'Hadiah event spesial' }
   ];
 
@@ -155,7 +156,7 @@ export const FROW = [31.4, 42.0, 53.0, 63.4, 73.2];
 
 export const RAK_X = [[11.5, 36.5], [52.5, 36.5]], RAK_Y = [[21, 16.8], [41.5, 15.2], [59.8, 14.7]];
 
-export const FR = 'src/assets/images/fruits/', BTN = 'src/assets/images/btn/';
+export const FR = ASSET_DIR.fruits, BTN = ASSET_DIR.btn;
 
 export const RAR = { common: { n: 'Common', ic: 'ic_clover' }, uncommon: { n: 'Uncommon', ic: 'ic_crystal' }, rare: { n: 'Rare', ic: 'ic_gem' }, epic: { n: 'Epic', ic: 'ic_crown' } };
 
@@ -187,11 +188,11 @@ export const ROUTE = { Home: 'home', Peta: 'peta', Rawat: 'rawat', Inventori: 'i
 
 export const TAB_OF = Object.fromEntries(Object.entries(ROUTE).map(([k, v]) => [v, k]));
 
-export const QI = 'src/assets/images/', QV = QI + 'v2/';
+export const QI = ASSET_DIR.images, QV = QI + 'v2/';
 
-export const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tool_can.webp', seed: QV + 'kd_sprout.webp', soil: 'src/assets/images/fert/soil.webp', apple: QI + 'fruits/apple.webp',
+export const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tool_can.webp', seed: QV + 'kd_sprout.webp', soil: ASSET.fert_soil, apple: QI + 'fruits/apple.webp',
                 shop: QV + 'nv_ic_shop.webp', pot: QI + 'pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'tg_gift.webp',
-                book: QI + 'ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'stage_5.webp', plot: QI + 'tools/trowel.webp', target: QV + 'tg_apple.webp' };
+                book: QI + 'ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'stage_5.webp', plot: QI + 'v2/rw_i_shovel.webp', target: QV + 'tg_apple.webp' };
 
 export const QR = { gold: QV + 'hd_coin.webp', gem: QV + 'hd_gem.webp', soil: QI + 'fert/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'pt_grow.webp', xp: QI + 'res_star.webp' };
 
@@ -213,7 +214,7 @@ export const ACI = Object.assign({}, QIC, { prune: QI + 'tools/pruners.webp', ma
 
 export const ACHEST = QI + 'daily/chest_red.webp';
 
-export const DI = 'src/assets/images/', DKEY = 'lf_daily';
+export const DI = ASSET_DIR.images, DKEY = 'lf_daily';
 
 export const DIT = {
     gold:  { n: 'Gold',        img: DI + 'v2/hd_coin.webp',        d: 'Mata uang untuk membeli bibit, pupuk, dan alat di Toko.' },
@@ -227,7 +228,7 @@ export const DAYS = [ { gold: 200 }, { gem: 10 }, { seed: 2 }, { can: 1 }, { gol
 
 export const DMILE = [ { gold: 500, gem: 20 }, { gem: 40, chest: 1 }, { gold: 2000, chest: 2 }, { gem: 100, chest: 3 } ];
 
-export const KIT = 'src/assets/images/kit/';
+export const KIT = ASSET_DIR.kit;
 
 export const WORLDS = [
     { n: '??? Biome', cx: 170, cy: 300, lv: 56, x: 170, y: 330, d: 'Wilayah misterius yang diselimuti awan gelap dan penuh rahasia.' },
@@ -247,8 +248,8 @@ export const WORLDS = [
 export const mk2 = (n, lv, lx, ly, cx, cy, d) => ({ n, lv, x: lx, y: ly - 42, cx, cy, d });
 
 export const DUNIA = [
-    { bg: 'src/assets/images/v2/bg_peta.webp', mw: 887, mh: 1774, sy: .888, old: true, worlds: WORLDS },
-    { bg: 'src/assets/images/v2/bg_peta2.webp', mw: 941, mh: 1672, sy: 1, worlds: [
+    { bg: ASSET.v2_bg_peta, mw: 887, mh: 1774, sy: .888, old: true, worlds: WORLDS },
+    { bg: ASSET.v2_bg_peta2, mw: 941, mh: 1672, sy: 1, worlds: [
       mk2('Beach', 60, 337, 1250, 300, 1310, 'Pantai berpasir dengan pohon kelapa dan bintang laut yang berkilau.'),
       mk2('Coral Reef', 65, 670, 1105, 680, 1160, 'Terumbu karang warna-warni dengan gelembung air dan buah laut langka.'),
       mk2('Savanna', 70, 284, 982, 250, 1030, 'Padang savana kuning dengan pohon baobab raksasa dan buah tahan kering.'),
@@ -257,7 +258,7 @@ export const DUNIA = [
       mk2('Crystal Cave', 85, 661, 578, 680, 630, 'Gua kristal ungu yang berkilau dengan buah bercahaya.'),
       mk2('Frozen Land', 90, 306, 438, 290, 480, 'Tanah bersalju dengan pinus beku dan kristal es.'),
       mk2('Cloud Isle', 95, 616, 322, 610, 340, 'Pulau melayang di atas awan dengan pelangi dan istana indah.') ] },
-    { bg: 'src/assets/images/v2/bg_peta3.webp', mw: 941, mh: 1672, sy: 1, worlds: [
+    { bg: ASSET.v2_bg_peta3, mw: 941, mh: 1672, sy: 1, worlds: [
       mk2('Lavender Field', 85, 294, 1235, 260, 1290, 'Ladang lavender harum dengan kincir angin dan pohon ungu.'),
       mk2('Tropical Bay', 90, 696, 1103, 690, 1140, 'Teluk tropis dengan air terjun, bunga warna-warni, dan buah eksotis.'),
       mk2('Autumn Valley', 95, 262, 943, 240, 980, 'Lembah musim gugur dengan pohon merah-emas dan buah manis.'),
@@ -266,7 +267,7 @@ export const DUNIA = [
       mk2('Ancient Ruins', 110, 658, 575, 680, 620, 'Reruntuhan kuno dengan portal ungu yang menyimpan rahasia.'),
       mk2('Volcano Core', 115, 278, 428, 290, 450, 'Inti gunung berapi dengan lava menyala dan buah berapi langka.'),
       mk2('Mystic Grove', 120, 651, 332, 650, 360, 'Hutan mistis dengan pohon ungu raksasa dan kristal bercahaya.') ] },
-    { bg: 'src/assets/images/v2/bg_peta4.webp', mw: 941, mh: 1672, sy: 1, worlds: [
+    { bg: ASSET.v2_bg_peta4, mw: 941, mh: 1672, sy: 1, worlds: [
       mk2('Ancient Grove', 115, 300, 1250, 260, 1270, 'Hutan kuno dengan puing batu berlumut dan air terjun tersembunyi.'),
       mk2('Frozen Cave', 120, 689, 1110, 700, 1130, 'Gua es biru dengan kristal raksasa dan cahaya misterius.'),
       mk2('Luminous Woods', 125, 291, 975, 240, 1010, 'Hutan bercahaya dengan jamur raksasa dan lentera ajaib.'),
@@ -281,12 +282,12 @@ export const CHECK = '<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stro
 
 export const CX = [228, 460, 695, 215, 462, 710, 207, 465, 725, 195, 465, 742];
 
-export const AS = 'src/assets/images/apple_stages/';
+export const AS = ASSET_DIR.apple_stages;
 
 export const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
                fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
 
-export const CP = 'src/assets/images/crops/', CK = 0.27;
+export const CP = ASSET_DIR.crops, CK = 0.27;
 
 export const CROPS = {
     apple:      { name: 'Apel',     seed: 'apel',     yield: 8,  spd: 1 },
@@ -299,7 +300,7 @@ export const CROPS = {
 
 export const SI = { sprout: 0, bush: 1, flower: 2, fruit: 3, ready: 4 };
 
-export const V2 = 'src/assets/images/v2/';
+export const V2 = ASSET_DIR.v2;
 
 export const PLK = [{ k: 'buy', price: 400 }, { k: 'buy', price: 900 }, null, { k: 'buy', price: 1800 }, { k: 'buy', price: 3500 }, { k: 'buy', price: 6000 },
     { k: 'area', area: 'Mushroom' }, { k: 'area', area: 'Desert' }, { k: 'area', area: 'Snow' }, { k: 'area', area: 'Sakura' }, { k: 'area', area: 'Dappled Forest' }, { k: 'area', area: 'Mangrove' }];

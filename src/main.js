@@ -1,3 +1,4 @@
+import { ASSET, ASSET_DIR, ASSET_PREFIX } from './constants/assets.js';
 import { ACAT, ACAT_GIFT, ACHEST, ACI, AS, ASTG, AUTO, BTN, BUB, BUY_TABS, CARE_ON, CHECK, CK, CP, CROPS, CX, DAYS, DECOR_IDS, DECOR_T, DEX, DI, DIT, DKEY, DMILE, DRAIN, DUNIA, EMPTY_TX, FEAT, FERTS, FERT_MS, FERT_MULT, FIRST_GIFT, FR, FRESH_MS, FROW, FRUITS, FR_CAP, FR_X, GATE, GIFTS, HOME_AS, HOME_MAP, HOME_W, INV_PER, IV, KEYSVG, KIT, PACKS, PK, PLK, POTIONS, POTS, PREP, QBONUS, QHEAD, QI, QIC, QR, QRN, QV, RAK, RAK_PER, RAK_X, RAK_Y, RAR, ROM, ROT_MS, ROUTE, ROWY, SEEDS, SEEDS2, SEED_LV, SELL_TABS, SH, SHIC, SH_PAGE, SI, SKEY, SKIP, SOIL_ADD, SOIL_CD, SOIL_DRAIN, SOIL_M, SP, SPECIAL_F, STAGES, TAB_OF, TAP, TAP_MAX, TAP_REGEN, TOOLS, TOOL_SLOTS, V2, WATER, WATER_M, WILT_PRICE, WORLDS, aktifChip, hadSave, mk2 } from './constants/data.js';
 import { ALAT_ID, IVIEW_F, aRewardHtml, addTo, bAge, bump, byId, cropOf, dItemsOf, dMile, dText, dayNo, fmt, fmtLeft, giveText, hms, invHint, invPlot, invSrc, invStack, maxFor, mmss, needWater, now, num, ownCount, pc, plkLabel, popPlot, prepping, priceHtml, raining, rakStyle, routeTab, rpFmt, rwHtml, seedBdg, seedLv, setSrc, shopList, spFor, spSrc, spr, stageOf, tier, timeLabel, wetGain } from './utils/helpers.js';
 import { PL, QS, S, mk } from './stores/state.js';
@@ -96,7 +97,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (vStage <= 1) {   // masih bibit: tampil di dalam pot yang dipakai
       $('bigw').style.display = 'none';
       treeImg.style.display = potEls[0].style.display = potEls[1].style.display = '';
-      treeImg.src = 'src/assets/images/stage_' + (vStage + 1) + '.webp';
+      treeImg.src = ASSET_PREFIX.stage + (vStage + 1) + '.webp';
       return;
     }
     const n = HOME_MAP[vStage];
@@ -186,7 +187,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
 
   // ================= EFEK ALAT (siram / pupuk / skop) =================
-  const FX = { water: 'src/assets/images/tool_can.webp', fert: 'src/assets/images/fert/soil.webp', dig: 'src/assets/images/tools/trowel.webp' };
+  const FX = { water: ASSET.tool_can, fert: ASSET.fert_soil, dig: ASSET.tools_trowel };
   function playTool(kind, onHit) {
     S.busy = true; Snd.sfx({ water: 'water', dig: 'dig', fert: 'grow' }[kind] || 'click', 300);
     const fx = $('pour'); fx.dataset.kind = kind; $('pourimg').src = FX[kind];
@@ -254,7 +255,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   function applyPot() {
     const p = POTS.find(x => x.id === S.potUse), c = CARE_ON ? p.care : { water: 1, soil: 1, fert: 1 };
     POT = Object.assign({}, p, c);
-    potImg.forEach(i => { i.src = 'src/assets/images/pot_' + POT.id + '.webp'; i.dataset.pot = POT.id; });
+    potImg.forEach(i => { i.src = ASSET_PREFIX.pot + POT.id + '.webp'; i.dataset.pot = POT.id; });
     if (S.tapE > tapMax()) S.tapE = tapMax();                                   // pot lebih kecil: potong tap berlebih
     if (S.tapE < tapMax() && !S.tapNext) S.tapNext = now() + tapRegen();        // pot lebih besar: mulai isi ulang
   }
@@ -297,7 +298,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const used = kind === 'pot' && S.potUse === it.id, has = kind === 'pot' && S.potsOwned[it.id];
     const buy = `<button class="sbuy ${canPay(it) ? '' : 'poor'}" data-buy="${it.id}">${priceHtml(it)}</button>`;
     const btn = own ? '<button class="sbuy used" disabled>Dimiliki</button>' : used ? '<button class="sbuy used" disabled>Dipakai</button>' : has ? `<button class="sbuy own" data-use="${it.id}">Pakai</button>` : buy;
-    const src = kind === 'pot' ? 'src/assets/images/pot_' + it.id + '.webp' : kind === 'potion' ? V2 + it.img + '.webp' : it.img;
+    const src = kind === 'pot' ? ASSET_PREFIX.pot + it.id + '.webp' : kind === 'potion' ? V2 + it.img + '.webp' : it.img;
     const cnt = kind === 'fert' ? S.ferts[it.type] : kind === 'potion' ? S.potions[it.key] : kind === 'seed' ? S.seeds[it.key] : 0;
     return `<div class="scard">${own || used ? aktifChip : ''}<div class="im"><img src="${src}" alt="">${seedBdg(cnt)}</div><h4>${it.name}</h4><p>${it.perk}</p>${btn}</div>`;
   }
@@ -683,16 +684,16 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('kGrid').innerHTML = list.map(f => {
       const got = !!S.dex[f.id];
       return `<button class="kcard ${got ? 'own' : 'lock'} ${f.id === kSel ? 'sel' : ''}" data-k="${f.id}"><b class="kn">${f.name}</b><span class="kim"><img src="${FR}${f.id}.webp" alt=""></span>` +
-        (got ? '<span class="kst g">Didapat!</span>' : '<span class="kst"><img src="src/assets/images/ui_btn_lock.webp" alt="">Terkunci</span>') + '</button>';
+        (got ? '<span class="kst g">Didapat!</span>' : '<span class="kst"><img src="' + ASSET.ui_btn_lock + '" alt="">Terkunci</span>') + '</button>';
     }).join('');
     const f = DEX.find(x => x.id === kSel) || DEX[0], got = !!S.dex[f.id], r = RAR[f.rar];
     $('kDetail').innerHTML = `<div class="kd-im ${got ? '' : 'lock'}"><img src="${FR}${f.id}.webp" alt=""></div>
       <div class="kd-tx"><b class="gt">${got ? f.name : '???'}</b><p>${got ? f.desc : 'Tanam dan panen buah ini untuk membukanya.'}</p>
         <span class="kd-rar"><img src="${BTN}${r.ic}.webp" alt="">${r.n}</span></div>
       <div class="kd-info"><span>Info:</span>
-        <i><img src="src/assets/images/v2/kd_sprout.webp" alt="">Pohon: ${got ? f.tree : '???'}</i>
-        <i><img src="src/assets/images/v2/ic_clock.webp" alt="">Waktu Tumbuh: ${got ? timeLabel(f.grow) : '???'}</i>
-        <i><img src="src/assets/images/v2/hd_coin.webp" alt="">Harga Jual: ${got ? fmt(f.sell) : '???'}</i></div>`;
+        <i><img src="${ASSET.v2_kd_sprout}" alt="">Pohon: ${got ? f.tree : '???'}</i>
+        <i><img src="${ASSET.v2_ic_clock}" alt="">Waktu Tumbuh: ${got ? timeLabel(f.grow) : '???'}</i>
+        <i><img src="${ASSET.v2_hd_coin}" alt="">Harga Jual: ${got ? fmt(f.sell) : '???'}</i></div>`;
   }
   function openKoleksi() { closeShop(); closeDaily(); $('koleksi').hidden = false; renderKoleksi(); $('kGrid').scrollTop = 0; }
   $('koleksiBtn').addEventListener('click', openKoleksi);
@@ -935,8 +936,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   function rwShow(o) {
     const rm = $('rwModal'), box = rm.querySelector('.kmodal'), head = box.querySelector('.shop-head');
     rm.classList.add('rwfx'); rm.dataset.rib = o.ribbon || 'red';
-    if (!box.querySelector('.rw-bk')) { box.insertAdjacentHTML('afterbegin', '<img class="rw-bk" src="src/assets/images/rw/ic_basket.webp" alt="">'); head.insertAdjacentHTML('afterbegin', '<img class="rw-rib" src="src/assets/images/rw/rib_red.webp" alt="">'); }
-    box.querySelector('.rw-rib').src = 'src/assets/images/rw/rib_' + rm.dataset.rib + '.webp';
+    if (!box.querySelector('.rw-bk')) { box.insertAdjacentHTML('afterbegin', '<img class="rw-bk" src="' + ASSET.rw_ic_basket + '" alt="">'); head.insertAdjacentHTML('afterbegin', '<img class="rw-rib" src="' + ASSET.rw_rib_red + '" alt="">'); }
+    box.querySelector('.rw-rib').src = ASSET_PREFIX.rw_rib + rm.dataset.rib + '.webp';
     // judul melengkung mengikuti kelengkungan pita (SVG textPath)
     $('rwTitle').innerHTML = '<svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="rwArc" d="M4 20 Q50 13 96 20"/></defs><text><textPath href="#rwArc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg>';
     $('rwBody').innerHTML = (o.sub ? '<p class="rw-sub">' + o.sub + '</p>' : '')
@@ -1057,13 +1058,13 @@ import { PL, QS, S, mk } from './stores/state.js';
   let curD = 0;
   function renderNodes() {
     const D = DUNIA[curD];
-    if (D.soon) { $('pnodes').innerHTML = `<div class="pcs"><img src="src/assets/images/pack/map_lock.webp" alt=""><b>Coming Soon</b><span>Dunia ${curD + 1} sedang disiapkan</span></div>`; return; }
+    if (D.soon) { $('pnodes').innerHTML = `<div class="pcs"><img src="${ASSET.pack_map_lock}" alt=""><b>Coming Soon</b><span>Dunia ${curD + 1} sedang disiapkan</span></div>`; return; }
     const k = D.mw / 887;
     // pulau yang belum terbuka diselimuti kabut awan putih dan tidak menampilkan nama
     const fog = D.worlds.filter(w => !wState[w.n].open).map(w => `<i class="pfog" style="left:${(w.cx / D.mw * 100).toFixed(2)}%;top:${((w.cy + 28 * k) / D.mh * 100).toFixed(2)}%;width:${(310 * k / D.mw * 100).toFixed(1)}%;animation-delay:${-(w.lv % 7)}s"></i>`).join('');
     $('pnodes').innerHTML = fog + D.worlds.map(w => `<button class="pnode ${D.old ? '' : 'v2'} ${wState[w.n].open ? 'open' : ''}" data-w="${w.n}" style="left:${(w.x / D.mw * 100).toFixed(2)}%;top:${(w.y / D.mh * 100).toFixed(2)}%">` +
-      (wState[w.n].open ? '<span class="opn"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""></span>' : `<img class="lk" src="src/assets/images/pack/map_lock.webp" alt="">`) +
-      `<b class="lv">Lv.${w.lv}</b>` + (wState[w.n].open ? `<span class="nmp"><img src="src/assets/images/pack/map_pill.webp" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span>` : '') + `</button>`).join('');
+      (wState[w.n].open ? '<span class="opn"><img src="' + ASSET.v2_nv_ic_sprout + '" alt=""></span>' : `<img class="lk" src="${ASSET.pack_map_lock}" alt="">`) +
+      `<b class="lv">Lv.${w.lv}</b>` + (wState[w.n].open ? `<span class="nmp"><img src="${ASSET.pack_map_pill}" alt=""><b${w.n.length > 10 ? ' class="long"' : ''}>${w.n}</b></span>` : '') + `</button>`).join('');
   }
   let sliding = false;
   function setDunia(i) {
@@ -1184,9 +1185,9 @@ import { PL, QS, S, mk } from './stores/state.js';
   PL.forEach((p, i) => {
     const el = document.createElement('div');
     el.className = 'plot r' + (Math.floor(i / 3) + 1); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
-    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="src/assets/images/soil/seeds.webp" alt=""><div class="ptime"></div>' +
+    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="' + ASSET.soil_seeds + '" alt=""><div class="ptime"></div>' +
       '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.webp" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.webp" alt=""></div></div>' +
-      '<img class="pplus" src="' + V2 + 'rw_plus.webp" alt="Tanam"><div class="plk"><img src="src/assets/images/ui_btn_lock.webp" alt=""><b></b></div>';
+      '<img class="pplus" src="' + V2 + 'rw_plus.webp" alt="Tanam"><div class="plk"><img src="' + ASSET.ui_btn_lock + '" alt=""><b></b></div>';
     plotsEl.appendChild(el); plotEls.push(el);
     el.addEventListener('click', e => onPlot(i, e));
   });
@@ -1231,8 +1232,8 @@ import { PL, QS, S, mk } from './stores/state.js';
       else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : needWater(p) ? 'water' : needFert(p) ? 'bag' : null;
       if (raining() && p.planted) p.wStage = stageOf(p.grow);
       bub.hidden = !b;
-      if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? 'src/assets/images/soil/shovel.webp' : V2 + BUB[b][1] + '.webp'); }
-      { const ps = el.querySelector('.pseed'); const sd = 'src/assets/images/seeds/' + cropOf(p) + '.webp'; if (ps && ps.getAttribute('src') !== sd) ps.src = sd; }
+      if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? ASSET.soil_shovel : V2 + BUB[b][1] + '.webp'); }
+      { const ps = el.querySelector('.pseed'); const sd = ASSET_DIR.seeds + cropOf(p) + '.webp'; if (ps && ps.getAttribute('src') !== sd) ps.src = sd; }
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
       el.querySelector('.pfc').style.width = Math.max(6, Math.min(100, p.grow)) + '%';
     });
@@ -1286,9 +1287,9 @@ import { PL, QS, S, mk } from './stores/state.js';
   let plkI = -1;
   function openPlk(i) {
     plkI = i; const c = PLK[i], ok = plkOk(i), nm = 'Petak ' + (i + 1);
-    let h = '<div class="plk-ic"><img src="src/assets/images/ui_btn_lock.webp" alt=""></div><div class="kname"><b>' + nm + '</b></div>';
+    let h = '<div class="plk-ic"><img src="' + ASSET.ui_btn_lock + '" alt=""></div><div class="kname"><b>' + nm + '</b></div>';
     if (c.k === 'buy') {
-      h += '<div class="kdesc">Tambah lahan baru untuk menanam lebih banyak pohon.</div><div class="kreq"><h5>Harga:</h5><div class="kr2"><img src="src/assets/images/v2/hd_coin.webp" alt=""><span>' + fmt(c.price) + ' Gold</span><em class="' + (S.gold >= c.price ? 'ok' : 'no') + '">(' + fmt(S.gold) + ')</em></div></div>' +
+      h += '<div class="kdesc">Tambah lahan baru untuk menanam lebih banyak pohon.</div><div class="kreq"><h5>Harga:</h5><div class="kr2"><img src="' + ASSET.v2_hd_coin + '" alt=""><span>' + fmt(c.price) + ' Gold</span><em class="' + (S.gold >= c.price ? 'ok' : 'no') + '">(' + fmt(S.gold) + ')</em></div></div>' +
         '<button class="ubtn ' + (S.gold >= c.price ? 'o' : 'off') + '" data-act="plk-go">Beli</button>';
     } else {
       h += '<div class="kdesc">Lahan ini masih terkunci.</div><div class="kreq"><h5>Syarat Membuka:</h5>' +
@@ -1658,7 +1659,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const idx = pool.map((_, k) => k).sort(() => Math.random() - 0.5).slice(0, 4);
     const items = idx.map(k => { const o = pool[k](); o.give(o.n); return [o.img, o.n, o.name]; });
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
-    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? ' <button type="button" class="rw-info" aria-label="Detail fitur baru"><img src="src/assets/images/v2/sd_badge.webp" alt="!"></button><span class="rw-pop" hidden><b>Terbuka:</b>' + nw.map(x => '<i>' + x + '</i>').join('') + '</span>' : ''), items });
+    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? ' <button type="button" class="rw-info" aria-label="Detail fitur baru"><img src="' + ASSET.v2_sd_badge + '" alt="!"></button><span class="rw-pop" hidden><b>Terbuka:</b>' + nw.map(x => '<i>' + x + '</i>').join('') + '</span>' : ''), items });
   }
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
@@ -1675,8 +1676,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     const st = houseStep(), pop = $('hpop'), bx = $('hotBox'); if (!pop) return;
     bx.style.display = st === 1 ? '' : 'none';
     pop.hidden = !st; pop.dataset.st = st;
-    const ic = ['', KEYSVG, 'src/assets/images/kit/lock.webp', 'src/assets/images/kit/signpost.webp'][st];
-    const k = 'hp' + st; if (pop.dataset.k !== k) { pop.dataset.k = k; pop.innerHTML = '<img class="hb" src="src/assets/images/v2/rw_b_empty.webp" alt=""><img class="hi" src="' + ic + '" alt="">'; }
+    const ic = ['', KEYSVG, ASSET.kit_lock, ASSET.kit_signpost][st];
+    const k = 'hp' + st; if (pop.dataset.k !== k) { pop.dataset.k = k; pop.innerHTML = '<img class="hb" src="' + ASSET.v2_rw_b_empty + '" alt=""><img class="hi" src="' + ic + '" alt="">'; }
   }
   $('hotBox').addEventListener('click', () => {
     if (S.houseKey) return; S.houseKey = true; saveGame(); Snd.sfx('harvest', 0);
@@ -1702,7 +1703,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (S[GATE[k].flag]) return; S[GATE[k].flag] = true; saveGame();
     const isInv = k === 'inv', isH = k === 'house', f = GATE[k], whyP = why === 'pupuk';
     let o = $('unl'); if (!o) { o = document.createElement('div'); o.id = 'unl'; screenEl.appendChild(o); }
-    o.innerHTML = '<div class="unlbox"><div class="unlk"><img class="unl-lock" src="src/assets/images/kit/lock.webp" alt=""><span class="unl-key">🔑</span></div>'
+    o.innerHTML = '<div class="unlbox"><div class="unlk"><img class="unl-lock" src="' + ASSET.kit_lock + '" alt=""><span class="unl-key">🔑</span></div>'
       + '<h3>' + f.n + ' Terbuka!</h3><p>' + (isInv ? 'Hasil panenmu kini tersimpan di Inventori, bersama 1 bibit apel baru. Yuk lihat!' : isH ? 'Kuncinya pas! Pintu rumah kini terbuka.' : whyP ? 'Pupuk gratismu sudah habis. Beli pupuk dengan koinmu di Shop!' : 'Bibitmu habis. Beli bibit baru dengan koin pertamamu!') + '</p>'
       + '<button class="ubtn" type="button">' + (isInv ? 'Lihat Inventori' : isH ? 'Masuk' : 'Ke Shop') + '</button></div>';
     o.hidden = false; o.className = ''; void o.offsetWidth; o.classList.add('play');
@@ -1732,7 +1733,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   // ================= TUTORIAL: sorotan gelap + kursor tangan =================
   (() => {
     const hole = document.createElement('div'), cur = document.createElement('img');
-    hole.id = 'spot'; cur.id = 'spcur'; cur.src = 'src/assets/images/ui/cursor_hand.webp'; cur.alt = '';
+    hole.id = 'spot'; cur.id = 'spcur'; cur.src = ASSET.ui_cursor_hand; cur.alt = '';
     hole.hidden = cur.hidden = true; screenEl.appendChild(hole); screenEl.appendChild(cur);
     const vis = id => { const e = $(id); return e && !e.hidden && e.style.display !== 'none'; };
     function target() {
@@ -1775,7 +1776,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const box = $('rwdirty'), cv = box.querySelector('canvas'), hint = $('rwhint'), ctx = cv.getContext('2d', { willReadFrequently: true });
     const W = 384, H = Math.round(W * 1670 / 941), K = W / 941;
     cv.width = W; cv.height = H;
-    const img = new Image(); img.src = 'src/assets/images/rawat_dirty.webp';
+    const img = new Image(); img.src = ASSET.rawat_dirty;
     const SP = { mill: [610, 150, 130, 150], house: [800, 330, 210, 210], field: [470, 860, 520, 560] };   // pusat x,y dan radius (satuan u)
     const fixed = {}; let ready = false, done = false;
     const inRawat = () => screenEl.classList.contains('rawat');
