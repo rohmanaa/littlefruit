@@ -126,7 +126,7 @@ Folder lama dinamai ulang ke struktur tujuan. Hanya awalan folder yang berubah; 
 
 Verifikasi: 930 path literal ada di disk; tidak ada sisa nama folder lama (termasuk penggabungan `QI + 'btn/…'`); 404 nol di semua route; perbandingan piksel: Shop, Inventori, Peta identik; Home 27 px; Rawat 1390 px (noise cuaca).
 
-**Belum diputuskan**: folder `super/` berisi `CATATAN.md` dan dua lembar aset (`buah_emas_sheet`, `permata_sheet`) yang belum dipakai di kode. Nama dan isinya perlu konfirmasi sebelum dipindah atau dihapus.
+**Folder `super/` sudah dinamai ulang menjadi `pending/`** (aset fitur yang belum dipasang: buah emas dan permata untuk Stek/Pot, lihat `pending/README.md`). Keputusan fungsi item tetap menunggu jawaban di README.
 
 **Belum dikerjakan**: folder `icons/`, `daily/`, `loader/`, `kitchen/`, `weather/`, `shop/`, `tools/`, `seeds/`, `pots/`, `badges/`, `crops/`, `fruits/`, `garden/`, `backgrounds/`, `ui/`, `hud/`, `nav/`, `potions/`, `ui/icons/`, `ui/cr/`, `ui/ft/`, `ui/sd/`, `ui/tg/` sudah sesuai struktur tujuan dan tidak perlu diubah. Yang tersisa: tahap 0b, tahap 3 (penamaan), dan tahap 4 (kompresi).
 
@@ -137,3 +137,20 @@ Verifikasi: 930 path literal ada di disk; tidak ada sisa nama folder lama (terma
 - Verifikasi: tidak ada error di konsol; tidak ada 404; alur tanam sama; profil identik; Shop dan Peta identik piksel; Home dan Rawat/Inventori beda hanya partikel hujan acak.
 - **Tidak diubah**: path literal di `index.html` (±127). HTML statis tidak bisa mengimpor konstanta. Dibiarkan sebagai literal; dicatat sebagai batas yang diterima kecuali nanti dibuat build step atau render dari JS.
 - Belum diperiksa: membuka profil lewat hash `#/profil` langsung (deep link) — tes lewat tombol profil berhasil.
+
+## Tahap 3 — penamaan (selesai untuk pola yang disepakati)
+- Semua webp sudah `lowercase_underscore` (diperiksa; tidak ada pelanggaran).
+- Audio sebelumnya memakai `-` (`sfx-coin.mp3`). Diganti menjadi `_` (`sfx_coin.mp3`) agar konsisten dengan webp. `audio.js` diperbarui.
+- `super/` → `pending/`, `CATATAN.md` → `README.md` (karena ini folder dokumentasi aset, bukan aset runtime).
+- Manifest diperbarui; tes 404 menangkap referensi yang tertinggal di manifest (sebelum diperbaiki).
+- Penamaan folder tidak diseragamkan lebih jauh: nama file di dalam folder fungsi (misalnya `hud/hd_coin.webp`) sengaja dipertahankan, karena awalan itu menjaga asal aset dari masa v2. Mengubahnya butuh tabel rename terpisah dengan risiko tabrakan.
+
+## Tahap 4 — kompresi (dianalisis, tidak diterapkan massal)
+Total aset 20 MB: webp 14,0 MB (683 file), audio 4,3 MB.
+- **Webp lossy q80** (uji 44 file >50 KB): 5,79 → 4,16 MB (-28%), tapi PSNR 36–39 dB. Berpotensi terlihat pada gradasi latar. Tidak diterapkan.
+- **Webp q88**: 5,79 → 5,36 MB (-7%), PSNR median 41,5. Penghematan terlalu kecil untuk risiko visual. Tidak diterapkan.
+- **Webp q92**: -1%. Tidak berarti.
+- **Ubah dimensi** latar: tidak dilakukan. Beberapa latar dipakai dengan `border-image` dengan nilai `slice` dalam piksel, jadi mengubah ukuran akan menggeser potongan sudut.
+- **Audio**: bgm sudah 64–85 kbps. Menurunkan bitrate lagi menghemat ±0,9 MB, tapi kualitas musik harus didengarkan dulu. Tidak diterapkan.
+
+Kesimpulan: kompresi tidak memberi banyak hasil tanpa menurunkan kualitas atau mengubah cara latar dipotong. Kalau ukuran tetap jadi masalah, langkah yang lebih berguna adalah menghapus aset yang tidak terpakai dan memotong latar per bagian di CSS.

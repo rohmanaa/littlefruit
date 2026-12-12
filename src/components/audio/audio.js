@@ -1,9 +1,9 @@
 import { ASSET_DIR } from '../../constants/assets.js';
 // Audio: musik (BGM), efek (SFX) dan suara cuaca. Browser baru boleh bunyi setelah ada sentuhan pertama.
   const D = ASSET_DIR.audio;
-  const BGM = { garden: 'bgm-main-garden.ogg', relax: 'bgm-relaxing.ogg', acoustic: 'bgm-acoustic.ogg' };
-  const SFX = { click: 'sfx-button-click.mp3', water: 'sfx-watering.mp3', dig: 'sfx-shovel.mp3', grow: 'sfx-plant-grow.mp3', harvest: 'sfx-harvest.mp3', buy: 'sfx-purchase.mp3', coin: 'sfx-coin.mp3', thunder: 'sfx-thunder.mp3' };
-  const AMB = { garden: 'ambience-garden.mp3', rain: 'ambience-rain.mp3' };
+  const BGM = { garden: 'bgm_main_garden.ogg', relax: 'bgm_relaxing.ogg', acoustic: 'bgm_acoustic.ogg' };
+  const SFX = { click: 'sfx_button_click.mp3', water: 'sfx_watering.mp3', dig: 'sfx_shovel.mp3', grow: 'sfx_plant_grow.mp3', harvest: 'sfx_harvest.mp3', buy: 'sfx_purchase.mp3', coin: 'sfx_coin.mp3', thunder: 'sfx_thunder.mp3' };
+  const AMB = { garden: 'ambience_garden.mp3', rain: 'ambience_rain.mp3' };
   let cfg = { music: true, sfx: true, mv: 1, sv: 1, vib: true };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('lf_snd') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('lf_snd', JSON.stringify(cfg)); } catch (e) {} };
