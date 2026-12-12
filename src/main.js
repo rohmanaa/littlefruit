@@ -459,6 +459,14 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('iqNum').textContent = invQty;
     $('iqMinus').classList.toggle('dim', invQty <= 1); $('iqPlus').classList.toggle('dim', invQty >= invSel.n); $('iqMax').classList.toggle('dim', invQty >= invSel.n);
   }
+  // daftar item [gambar, jumlah, nama] dari objek give (gold/gem/ferts/potions) untuk layar hadiah
+  function giveItems(g, q) {
+    const L = [];
+    if (g.gold) L.push([DIT.gold.img, g.gold * q, 'Gold']); if (g.gem) L.push([DIT.gem.img, g.gem * q, 'Gem']);
+    Object.keys(g.ferts || {}).forEach(k => { const f = FERTS.find(x => x.type === k); if (f) L.push([f.img, g.ferts[k] * q, f.name]); });
+    Object.keys(g.potions || {}).forEach(k => { const o = POTIONS.find(x => x.key === k); if (o) L.push([V2 + o.img + '.webp', g.potions[k] * q, o.name]); });
+    return L;
+  }
   function invToast(msg) {
     const t = $('invToast'); $('invToastTx').textContent = msg; t.classList.add('show');
     clearTimeout(invToast.t); invToast.t = setTimeout(() => t.classList.remove('show'), 2200);
@@ -473,7 +481,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       Object.keys(g.ferts || {}).forEach(k => { addTo(S.ferts, k, g.ferts[k] * q); });
       Object.keys(g.potions || {}).forEach(k => { addTo(S.potions, k, g.potions[k] * q); });
       if (g.gold) bump($('curGold')); if (g.gem) bump($('curGem'));
-      render(); renderInv(); invToast('Berhasil dibuka! ' + giveText(g, q)); return;
+      render(); renderInv(); rwShow({ title: 'Hadiah Terbuka!', ribbon: 'yellow', hero: e.it.img, sub: e.it.name + (q > 1 ? ' ×' + q : ''), items: giveItems(g, q) }); return;
     }
     if (e.k === 'fruit') {
       rotCheck(); const qq = Math.min(q, fruitStat(e.id, e.f).n); if (qq <= 0) { renderInv(); return; }
@@ -672,8 +680,8 @@ import { PL, QS, S, mk } from './stores/state.js';
       Object.keys(g.ferts || {}).forEach(k => { addTo(S.ferts, k, g.ferts[k]); bits.push('+' + g.ferts[k] + ' Pupuk'); });
       Object.keys(g.potions || {}).forEach(k => { addTo(S.potions, k, g.potions[k]); bits.push('+' + g.potions[k] + ' Ramuan'); });
       if (p.it.once) S.packBought[p.it.id] = true;
-      toast(p.it.name + ': ' + bits.join(', ') + (p.it.rp ? ' (demo, belum ada pembayaran)' : ''));
-      Snd.sfx('buy', 200); if (g.gold) bump($('curGold')); if (g.gem || p.it.gem) bump($('curGem')); render(); renderShop(); return;
+      Snd.sfx('buy', 200); if (g.gold) bump($('curGold')); if (g.gem || p.it.gem) bump($('curGem')); render(); renderShop();
+      rwShow({ title: 'Pembelian Berhasil!', ribbon: 'yellow', hero: p.it.img || p.it.ban, sub: p.it.name + (p.it.rp ? ' (demo, belum ada pembayaran)' : ''), items: giveItems(g, 1) }); return;
     }
     Snd.sfx('buy', 200); bump($(p.it.gem ? 'curGem' : 'curGold')); render(); renderShop();
   });
@@ -973,7 +981,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       : o.hero ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-img" src="' + o.hero + '" alt="">' + (o.badge != null ? '<div class="fx-day">' + o.badge + '</div>' : '') + '</div>' : '';
     const conf = Array.from({ length: 34 }, () => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23a', '#e8423a', '#ff9d2e', '#fff3b0', '#c23a2a'][Math.floor(Math.random() * 5)] + ';animation-delay:' + (Math.random() * 3).toFixed(2) + 's;animation-duration:' + (2.6 + Math.random() * 2.4).toFixed(2) + 's"></i>').join('');
     m.innerHTML = '<div class="fx-beams"></div><div class="fx-conf">' + conf + '</div>'
-      + '<div class="fx-rib"><img src="src/assets/images/rw/rib_' + rib + '.webp" alt=""><svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="fx-arc" d="M10 18 Q50 13 90 18"/></defs><text style="font-size:'+(o.title.length > 10 ? 11.5 : 15)+'px"><textPath href="#fx-arc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg></div>'
+      + '<div class="fx-rib"><img src="src/assets/images/rw/rib_' + rib + '.webp" alt=""><svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="fx-arc" d="M10 18 Q50 13 90 18"/></defs><text style="font-size:'+(o.title.length > 13 ? 9.5 : o.title.length > 10 ? 11.5 : 15)+'px"><textPath href="#fx-arc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg></div>'
       + hero + (o.sub ? '<p class="fx-sub">' + o.sub + '</p>' : '')
       + '<div class="fx-lbl">Hadiah:</div><div class="fx-items">' + o.items.map(it => '<div class="fx-it" title="' + it[2] + '"><img src="' + it[0] + '" alt=""><b>×' + fmt(it[1]) + '</b></div>').join('') + '</div>'
       + '<div class="fx-tap">' + (o.btn ? o.btn : 'Ketuk untuk Ambil') + '</div>';
