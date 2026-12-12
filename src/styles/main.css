@@ -1928,3 +1928,5 @@
 .ab.sk.sko { background-image:url("../assets/images/btn/sq_blank_o.webp"); }
 .ab.sk > img:first-child { max-height:calc(96*var(--u)); object-fit:contain; }
 .ab.sk b { white-space:nowrap; }
+
+.ab.sk.sky { background-image:url("../assets/images/btn/sq_blank_y.webp"); }

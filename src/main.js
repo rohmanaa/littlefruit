@@ -199,7 +199,7 @@
   }
 
   // ================= EFEK ALAT (siram / pupuk / skop) =================
-  const FX = { water: 'src/assets/images/tool_can.webp', fert: 'src/assets/images/tools/fert_green.webp', dig: 'src/assets/images/tools/trowel.webp' };
+  const FX = { water: 'src/assets/images/tool_can.webp', fert: 'src/assets/images/fert/soil.webp', dig: 'src/assets/images/tools/trowel.webp' };
   function playTool(kind, onHit) {
     S.busy = true; Snd.sfx({ water: 'water', dig: 'dig', fert: 'grow' }[kind] || 'click', 300);
     const fx = $('pour'); fx.dataset.kind = kind; $('pourimg').src = FX[kind];
@@ -284,8 +284,8 @@
     { id: 'sJagung',    key: 'jagung',    name: 'Bibit Jagung',    img: PK + 'bag_corn.webp',       price: 90,  perk: 'Panen 6 jagung',    active: true },
     { name: 'Bibit Pisang',     img: PK + 'bag_banana.webp' },
     { name: 'Bibit Anggur',     img: PK + 'bag_grape.webp' },
-    { name: 'Bibit Jeruk',      img: PK + 'ic_soil_bag.webp' },
-    { name: 'Bibit Mangga',     img: PK + 'ic_soil_bag.webp' }
+    { name: 'Bibit Jeruk',      img: PK + 'bag_apple.webp' },
+    { name: 'Bibit Mangga',     img: PK + 'bag_apple.webp' }
   ];
   const aktifChip = `<span class="tagon"><img src="src/assets/images/v2/kd_sprout.webp" alt=""><b>Aktif</b></span>`;
   const seedBdg = n => n > 0 ? `<span class="seed-bdg"><img src="${PK}btn_tag_r.webp" alt=""><b>${n}</b></span>` : '';
@@ -827,7 +827,7 @@
   // ================= QUEST: Harian / Mingguan / Utama / Event =================
   // st = nama statistik (QS) atau fn = nilai dihitung dari kondisi game. go = tujuan tombol "Pergi".
   const QI = 'src/assets/images/', QV = QI + 'v2/';
-  const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tool_can.webp', seed: QV + 'kd_sprout.webp', soil: PK + 'ic_soil_bag.webp', apple: QI + 'fruits/apple.webp',
+  const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tool_can.webp', seed: QV + 'kd_sprout.webp', soil: 'src/assets/images/fert/soil.webp', apple: QI + 'fruits/apple.webp',
                 shop: QV + 'nv_ic_shop.webp', pot: QI + 'pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'tg_gift.webp',
                 book: QI + 'ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'stage_5.webp', plot: QI + 'tools/trowel.webp', target: QV + 'tg_apple.webp' };
   const QR = { gold: QV + 'hd_coin.webp', gem: QV + 'hd_gem.webp', soil: QI + 'fert/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'pt_grow.webp', xp: QI + 'res_star.webp' };
@@ -1515,7 +1515,7 @@
     { id: 'carrot',     crop: 'carrot',     key: 'wortel',   name: 'Bibit Wortel',   img: PK + 'bag_carrot.webp',     price: 40 },
     { id: 'tomato',     crop: 'tomato',     key: 'tomat',    name: 'Bibit Tomat',    img: PK + 'bag_tomato.webp',     price: 60 },
     { id: 'corn',       crop: 'corn',       key: 'jagung',   name: 'Bibit Jagung',   img: PK + 'bag_corn.webp',       price: 90 },
-    { name: 'Bibit Pisang', img: PK + 'bag_banana.webp' }, { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Nanas', img: PK + 'ic_soil_bag.webp' }];
+    { name: 'Bibit Pisang', img: PK + 'bag_banana.webp' }, { name: 'Bibit Anggur', img: PK + 'bag_grape.webp' }, { name: 'Bibit Nanas', img: PK + 'bag_apple.webp' }];
   let pickIdx = -1;
   function renderPick() {   // hanya bibit yang sudah dibeli/dimiliki (stok > 0)
     const own = SEEDS2.filter(it => it.id && (+S.seeds[it.key] || 0) > 0);
