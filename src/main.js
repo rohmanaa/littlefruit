@@ -1755,9 +1755,9 @@ import { PL, QS, S, mk } from './stores/state.js';
         <div><div class="stk-name">${CROPS[cropOf(p)].name}</div><div class="stk-ok">✔ Siap Stek</div></div></div>
       <div class="stk-sub">Peluang Hasil Stek</div>
       <div class="stk-odds">
-        <div class="stk-od"><img src="${CUT.biasa.img}" alt=""><b>90%</b></div>
-        <div class="stk-od"><img src="${CUT.bagus.img}" alt=""><b>10%</b></div>
-        <div class="stk-od gold"><img src="${CUT.emas.img}" alt=""><b>1%</b></div>
+        <div class="stk-od"><img src="src/assets/images/stek/odds_biasa.webp" alt=""><b>90%</b></div>
+        <div class="stk-od"><img src="src/assets/images/stek/odds_bagus.webp" alt=""><b>10%</b></div>
+        <div class="stk-od gold"><img src="src/assets/images/stek/odds_emas.webp" alt=""><b>1%</b></div>
       </div>
       <p class="stk-note">Bibit Emas 1% dari ranting berkualitas (0,1% per Stek).</p>
       <div class="stk-foot"><span class="stk-en">⚡ ${S.tapE}/${STEK_COST} energi</span>
