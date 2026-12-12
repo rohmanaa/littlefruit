@@ -121,6 +121,9 @@ export const prepping = p => !p.planted && p.prep > 0;
 
 export const setSrc = (img, src) => { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; } };
 
+// elemen petak Rawat: dibagi dengan main.js (diisi di sana) agar pc/popPlot bisa mengaksesnya
+export const plotEls = [];
+
 export const pc = i => { const r = plotEls[i].getBoundingClientRect(); return [r.left + r.width / 2 - 30, r.top + r.height * .45]; };
 
 export const popPlot = i => { const im = plotEls[i].querySelector('.pimg'); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; plotEls[i].classList.remove('hit'); void plotEls[i].offsetWidth; plotEls[i].classList.add('hit'); };
