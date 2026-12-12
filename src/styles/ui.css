@@ -53,8 +53,8 @@
 #fridge.man .fit::after { content:"Ambil"; position:absolute; top:-1cqw; left:50%; transform:translateX(-50%); padding:.2cqw 1.6cqw; border-radius:99cqw; background:#2fa21e; border:.4cqw solid #fff; color:#fff; font-size:2.4cqw; }
 #fridge .fempty { position:absolute; left:14%; right:14%; top:34%; text-align:center; font-size:3.6cqw; line-height:1.3; color:#fff; -webkit-text-stroke:1cqw #1d4f8f; paint-order:stroke fill; }
 #fridge .ftop { position:absolute; left:3cqw; right:3cqw; top:calc(150*var(--u) + var(--st, 0px)); display:flex; align-items:center; gap:2.4cqw; }
-#fridge .fman { flex:none; width:25cqw; height:10.4cqw; display:grid; place-items:center; background:url("../assets/images/btn/pill_o.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .6cqw 0 rgba(90,50,10,.4)); }
-#fridge.man .fman { background-image:url("../assets/images/btn/pill_g.webp"); }
+#fridge .fman { flex:none; width:25cqw; height:10.4cqw; display:grid; place-items:center; background:url("../assets/images/ui/btn/pill_o.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .6cqw 0 rgba(90,50,10,.4)); }
+#fridge.man .fman { background-image:url("../assets/images/ui/btn/pill_g.webp"); }
 #fridge .fman b, #fridge .fcap small { color:#fff; font-size:4cqw; line-height:1; -webkit-text-stroke:1cqw #8a4a00; paint-order:stroke fill; padding-bottom:.6cqw; }
 #fridge.man .fman b { -webkit-text-stroke-color:#1f5a10; }
 #fridge .fcap { flex:1; min-width:0; display:flex; align-items:center; gap:1.6cqw; padding:1cqw 2.4cqw; border-radius:3cqw; background:rgba(255,247,224,.95); border:.5cqw solid #d9a45c; box-shadow:0 .7cqw 0 rgba(90,50,10,.35); }
@@ -73,7 +73,7 @@
 #fridge .frw img { width:9cqw; height:9cqw; object-fit:contain; flex:none; }
 #fridge .frw span { flex:1; font-size:3.4cqw; font-weight:800; color:#5a3010; line-height:1.15; }
 #fridge .frw small { display:block; font-size:2.6cqw; color:#9a6a3a; font-weight:700; }
-#fridge .frw button { flex:none; min-width:20cqw; height:8cqw; display:grid; place-items:center; color:#fff; font-size:3.4cqw; -webkit-text-stroke:.8cqw #1f5a10; paint-order:stroke fill; background:url("../assets/images/btn/pill_g.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .5cqw 0 rgba(20,70,10,.4)); padding-bottom:.5cqw; }
+#fridge .frw button { flex:none; min-width:20cqw; height:8cqw; display:grid; place-items:center; color:#fff; font-size:3.4cqw; -webkit-text-stroke:.8cqw #1f5a10; paint-order:stroke fill; background:url("../assets/images/ui/btn/pill_g.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .5cqw 0 rgba(20,70,10,.4)); padding-bottom:.5cqw; }
 
 
 /* ================= RAK ALAT: 6 slot equipment (alat yang dipakai di Rawat) + 2 laci ================= */
@@ -106,8 +106,8 @@
 #rack .frw img { width:10cqw; height:10cqw; object-fit:contain; flex:none; }
 #rack .frw span { flex:1; font-size:3.4cqw; font-weight:800; color:#5a3010; line-height:1.15; }
 #rack .frw small { display:block; font-size:2.6cqw; color:#9a6a3a; font-weight:700; }
-#rack .frw button { flex:none; min-width:20cqw; height:8.4cqw; display:grid; place-items:center; color:#fff; font-size:3.4cqw; -webkit-text-stroke:.8cqw #1f5a10; paint-order:stroke fill; background:url("../assets/images/btn/pill_g.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .5cqw 0 rgba(20,70,10,.4)); padding-bottom:.5cqw; }
-#rack .frw button.rm { background-image:url("../assets/images/btn/pill_o.webp"); -webkit-text-stroke-color:#8a4a00; }
+#rack .frw button { flex:none; min-width:20cqw; height:8.4cqw; display:grid; place-items:center; color:#fff; font-size:3.4cqw; -webkit-text-stroke:.8cqw #1f5a10; paint-order:stroke fill; background:url("../assets/images/ui/btn/pill_g.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .5cqw 0 rgba(20,70,10,.4)); padding-bottom:.5cqw; }
+#rack .frw button.rm { background-image:url("../assets/images/ui/btn/pill_o.webp"); -webkit-text-stroke-color:#8a4a00; }
 /* tombol rak mini di Rawat */
 .rakbtn { display:none; position:absolute; left:calc(40*var(--u)); top:calc(545*var(--u)); width:calc(150*var(--u)); padding:calc(8*var(--u)) calc(8*var(--u)) calc(12*var(--u)); border-radius:calc(22*var(--u)); background:linear-gradient(#ffb04a,#e07a1f); border:calc(4*var(--u)) solid #8a4a1c; box-shadow:0 calc(6*var(--u)) 0 rgba(70,35,8,.45); z-index:3; pointer-events:auto; transition:transform .1s; }
 .rakbtn:active { transform:translateY(calc(3*var(--u))); }

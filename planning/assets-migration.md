@@ -106,3 +106,26 @@ src/assets/
 - **Bug yang ditemukan dan diperbaiki**: penulisan ulang nama dasar mengubah `class="bg"` di HTML menjadi `class="backgrounds/bg"` (nama `bg` juga dipakai sebagai class). Latar Peta hilang karena elemen `.bg` tidak lagi punya kelas. Sekarang dikembalikan, dan regresi hilang (Peta 1 px beda).
 - Pelajaran: penulisan ulang nama tanpa ekstensi harus memeriksa `class`/`id` di HTML dan CSS. Pemeriksaan "nama tersisa" dan tes 404 di semua route (termasuk Peta) wajib dijalankan.
 - Verifikasi: 881 path literal ada di disk; tidak ada nama `v2` tersisa tanpa subfolder; 404 nol di semua route; alur tanam identik; perbandingan piksel: Peta 1 px, Home 4 px, Shop 0, Rawat dan Inventori hanya beda animasi/cuaca.
+
+## Catatan tahap 2 — rename folder (selesai)
+Folder lama dinamai ulang ke struktur tujuan. Hanya awalan folder yang berubah; nama file tetap.
+| Lama | Baru |
+|---|---|
+| `fert/` | `fertilizers/` |
+| `pack/` | `bags/` |
+| `profil/` | `profile/` |
+| `kit/` | `ui/kit/` |
+| `btn/` | `ui/btn/` |
+| `inv/` | `inventory/` |
+| `rack/`, `fridge/` | `inventory/rack/`, `inventory/fridge/` |
+| `stek/` | `garden/greenhouse/` |
+| `apple_stages/` | `crops/apple_stages/` |
+| `ingr/` | `ingredients/` |
+| `soil/`, `rw/` | `garden/soil/`, `garden/rw/` |
+| `rawat/` (dekorasi: semak, lentera, orang-orangan, sumur) | `decor/` |
+
+Verifikasi: 930 path literal ada di disk; tidak ada sisa nama folder lama (termasuk penggabungan `QI + 'btn/…'`); 404 nol di semua route; perbandingan piksel: Shop, Inventori, Peta identik; Home 27 px; Rawat 1390 px (noise cuaca).
+
+**Belum diputuskan**: folder `super/` berisi `CATATAN.md` dan dua lembar aset (`buah_emas_sheet`, `permata_sheet`) yang belum dipakai di kode. Nama dan isinya perlu konfirmasi sebelum dipindah atau dihapus.
+
+**Belum dikerjakan**: folder `icons/`, `daily/`, `loader/`, `kitchen/`, `weather/`, `shop/`, `tools/`, `seeds/`, `pots/`, `badges/`, `crops/`, `fruits/`, `garden/`, `backgrounds/`, `ui/`, `hud/`, `nav/`, `potions/`, `ui/icons/`, `ui/cr/`, `ui/ft/`, `ui/sd/`, `ui/tg/` sudah sesuai struktur tujuan dan tidak perlu diubah. Yang tersisa: tahap 0b, tahap 3 (penamaan), dan tahap 4 (kompresi).

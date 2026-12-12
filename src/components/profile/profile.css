@@ -174,7 +174,7 @@
 #profscrim[hidden] { display:none; }
 .pf-pg button.nv { background:center/contain no-repeat; border:0; box-shadow:none; border-radius:0; width:calc(110*var(--p)); height:calc(104*var(--p)); }
 .pf-pg button.nv svg { display:none; }
-.pf-pg button.nv:first-child { background-image:url("../../assets/images/pack/nav_left.webp"); } .pf-pg button.nv:last-child { background-image:url("../../assets/images/pack/nav_right.webp"); }
+.pf-pg button.nv:first-child { background-image:url("../../assets/images/bags/nav_left.webp"); } .pf-pg button.nv:last-child { background-image:url("../../assets/images/bags/nav_right.webp"); }
 .pf-row.nav { background:transparent; border-radius:calc(18*var(--p)); cursor:pointer; }
 .pf-row.nav:active { background:rgba(255,220,150,.5); }
 

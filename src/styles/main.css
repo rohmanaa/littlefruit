@@ -495,12 +495,12 @@
   .plot .pdirt { position:absolute; left:50%; top:calc(var(--base) - 56*var(--u)); width:calc(190*var(--u)); height:calc(92*var(--u)); transform:translateX(-50%); background:center bottom / contain no-repeat; display:none; pointer-events:none; }
   .plot.empty .pdirt { display:block; }
   .plot[data-prep="0"] .pdirt { display:none; }
-  .plot[data-prep="1"] .pdirt { background-image:url("../assets/images/soil/hole.webp"); opacity:.42; filter:saturate(.7); animation:soilHint 1.4s ease-in-out infinite; }
-  .plot[data-prep="2"] .pdirt { background-image:url("../assets/images/soil/hole.webp"); animation:soilPopA .38s ease-out; }
-  .plot[data-prep="3"] .pdirt { background-image:url("../assets/images/soil/hole.webp"); }
-  .plot[data-prep="4"] .pdirt { background-image:url("../assets/images/soil/mound.webp"); animation:soilPopA .38s ease-out; }
-  .plot[data-prep="5"] .pdirt { background-image:url("../assets/images/soil/tilled.webp"); animation:soilPopB .38s ease-out; }
-  .plot[data-prep="6"] .pdirt { background-image:url("../assets/images/soil/tilled.webp"); filter:drop-shadow(0 0 calc(12*var(--u)) rgba(150,255,100,.75)); animation:soilPopA .38s ease-out; }
+  .plot[data-prep="1"] .pdirt { background-image:url("../assets/images/garden/soil/hole.webp"); opacity:.42; filter:saturate(.7); animation:soilHint 1.4s ease-in-out infinite; }
+  .plot[data-prep="2"] .pdirt { background-image:url("../assets/images/garden/soil/hole.webp"); animation:soilPopA .38s ease-out; }
+  .plot[data-prep="3"] .pdirt { background-image:url("../assets/images/garden/soil/hole.webp"); }
+  .plot[data-prep="4"] .pdirt { background-image:url("../assets/images/garden/soil/mound.webp"); animation:soilPopA .38s ease-out; }
+  .plot[data-prep="5"] .pdirt { background-image:url("../assets/images/garden/soil/tilled.webp"); animation:soilPopB .38s ease-out; }
+  .plot[data-prep="6"] .pdirt { background-image:url("../assets/images/garden/soil/tilled.webp"); filter:drop-shadow(0 0 calc(12*var(--u)) rgba(150,255,100,.75)); animation:soilPopA .38s ease-out; }
   @keyframes soilHint { 0%,100% { transform:translateX(-50%) scale(1); } 50% { transform:translateX(-50%) scale(1.07); } }
   @keyframes soilPopA { 0% { transform:translateX(-50%) scale(.82); } 60% { transform:translateX(-50%) scale(1.06); } 100% { transform:translateX(-50%) scale(1); } }
   @keyframes soilPopB { 0% { transform:translateX(-50%) scale(.82); } 60% { transform:translateX(-50%) scale(1.06); } 100% { transform:translateX(-50%) scale(1); } }
@@ -670,27 +670,27 @@
 .gemi { background:url("../assets/images/shop/ic_gem.webp") center/contain no-repeat; clip-path:none; }
 
 /* tombol pill (Beli / Pakai / Dimiliki / saldo kurang) */
-.sbuy { --pill:url("../assets/images/btn/pill_g.webp"); height:calc(78*var(--u)); padding:0 0 calc(6*var(--u)); border:0 solid transparent; border-width:0 calc(40*var(--u)); border-image:var(--pill) 0 54 0 54 fill / 0 calc(40*var(--u)) 0 calc(40*var(--u)) stretch; border-radius:0; background:none; box-shadow:none; font-size:calc(32*var(--u)); gap:calc(10*var(--u)); -webkit-text-stroke:calc(6*var(--u)) #1f5a10; }
+.sbuy { --pill:url("../assets/images/ui/btn/pill_g.webp"); height:calc(78*var(--u)); padding:0 0 calc(6*var(--u)); border:0 solid transparent; border-width:0 calc(40*var(--u)); border-image:var(--pill) 0 54 0 54 fill / 0 calc(40*var(--u)) 0 calc(40*var(--u)) stretch; border-radius:0; background:none; box-shadow:none; font-size:calc(32*var(--u)); gap:calc(10*var(--u)); -webkit-text-stroke:calc(6*var(--u)) #1f5a10; }
 .sbuy:active { transform:translateY(.4cqw); box-shadow:none; filter:brightness(.94); }
 .sbuy .coin, .sbuy .gemi { width:calc(38*var(--u)); height:calc(38*var(--u)); }
-.sbuy.own { --pill:url("../assets/images/btn/pill_b.webp"); background:none; box-shadow:none; -webkit-text-stroke-color:#12468f; }
-.sbuy.used { --pill:url("../assets/images/btn/pill_o.webp"); background:none; box-shadow:none; -webkit-text-stroke-color:#8a4a00; }
-.sbuy.poor { --pill:url("../assets/images/btn/pill_cream.webp"); background:none; box-shadow:none; color:#7a5a3a; -webkit-text-stroke:0; }
+.sbuy.own { --pill:url("../assets/images/ui/btn/pill_b.webp"); background:none; box-shadow:none; -webkit-text-stroke-color:#12468f; }
+.sbuy.used { --pill:url("../assets/images/ui/btn/pill_o.webp"); background:none; box-shadow:none; -webkit-text-stroke-color:#8a4a00; }
+.sbuy.poor { --pill:url("../assets/images/ui/btn/pill_cream.webp"); background:none; box-shadow:none; color:#7a5a3a; -webkit-text-stroke:0; }
 
 /* tombol di modal (Beli / Batal) */
 
 /* panah pulau: tombol bulat (kiri = cermin kanan) */
-.arr { width:calc(66*var(--u)); height:calc(66*var(--u)); background:url("../assets/images/btn/circ_play_g.webp") center/100% 100% no-repeat !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+.arr { width:calc(66*var(--u)); height:calc(66*var(--u)); background:url("../assets/images/ui/btn/circ_play_g.webp") center/100% 100% no-repeat !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
 .arr::after { display:none !important; }
 #aL { transform:scaleX(-1); }
 
 /* Rawat: Sekop (kotak hijau polos), Percepat (bulat ungu polos), Hasil (pill krem) */
-.ab.sk { background:url("../assets/images/btn/sq_blank_g.webp") center/100% 100% no-repeat; border:0; border-radius:0; box-shadow:none; }
+.ab.sk { background:url("../assets/images/ui/btn/sq_blank_g.webp") center/100% 100% no-repeat; border:0; border-radius:0; box-shadow:none; }
 .ab.sk > img:first-child { top:calc(14*var(--u)); }
-#bPercepat { width:calc(112*var(--u)); height:calc(112*var(--u)); left:calc(802*var(--u)); top:calc(308*var(--u)); background:url("../assets/images/btn/sq_blank_g.webp") center/100% 100% no-repeat; border:0; border-radius:0; box-shadow:none; }
+#bPercepat { width:calc(112*var(--u)); height:calc(112*var(--u)); left:calc(802*var(--u)); top:calc(308*var(--u)); background:url("../assets/images/ui/btn/sq_blank_g.webp") center/100% 100% no-repeat; border:0; border-radius:0; box-shadow:none; }
 #bPercepat > img { width:calc(84*var(--u)); transform:translate(-50%,-50%); filter:drop-shadow(0 calc(4*var(--u)) 0 rgba(40,10,80,.45)); }
 #ihasil { background:none; border:0; border-radius:0; box-shadow:none; }
-#ihasil::before { content:""; position:absolute; inset:0; border:0 solid transparent; border-width:0 calc(46*var(--u)); border-image:url("../assets/images/btn/pill_cream.webp") 0 54 0 54 fill / 0 calc(46*var(--u)) 0 calc(46*var(--u)) stretch; pointer-events:none; }
+#ihasil::before { content:""; position:absolute; inset:0; border:0 solid transparent; border-width:0 calc(46*var(--u)); border-image:url("../assets/images/ui/btn/pill_cream.webp") 0 54 0 54 fill / 0 calc(46*var(--u)) 0 calc(46*var(--u)) stretch; pointer-events:none; }
 #ihasil > * { position:relative; }
 
 /* Home: tombol Koleksi di kolom kanan */
@@ -726,8 +726,8 @@
 .kcard .kim { height:calc(104*var(--u)); display:grid; place-items:center; }
 .kcard .kim img { max-height:calc(104*var(--u)); max-width:calc(120*var(--u)); width:auto; filter:drop-shadow(0 calc(4*var(--u)) 0 rgba(70,35,8,.3)); }
 .kcard.lock .kim img { filter:brightness(0) opacity(.42); }
-.kcard .kst { display:flex; align-items:center; justify-content:center; gap:calc(4*var(--u)); width:calc(150*var(--u)); height:calc(36*var(--u)); font-size:calc(21*var(--u)); font-weight:800; line-height:1; color:#7a5a3a; border:0 solid transparent; border-width:0 calc(18*var(--u)); border-image:url("../assets/images/btn/pill_cream.webp") 0 54 0 54 fill / 0 calc(18*var(--u)) 0 calc(18*var(--u)) stretch; padding-bottom:calc(3*var(--u)); }
-.kcard .kst.g { color:#fff; -webkit-text-stroke:calc(4*var(--u)) #1f5a10; paint-order:stroke fill; border-image-source:url("../assets/images/btn/pill_g.webp"); }
+.kcard .kst { display:flex; align-items:center; justify-content:center; gap:calc(4*var(--u)); width:calc(150*var(--u)); height:calc(36*var(--u)); font-size:calc(21*var(--u)); font-weight:800; line-height:1; color:#7a5a3a; border:0 solid transparent; border-width:0 calc(18*var(--u)); border-image:url("../assets/images/ui/btn/pill_cream.webp") 0 54 0 54 fill / 0 calc(18*var(--u)) 0 calc(18*var(--u)) stretch; padding-bottom:calc(3*var(--u)); }
+.kcard .kst.g { color:#fff; -webkit-text-stroke:calc(4*var(--u)) #1f5a10; paint-order:stroke fill; border-image-source:url("../assets/images/ui/btn/pill_g.webp"); }
 .kcard .kst img { width:calc(24*var(--u)); height:calc(24*var(--u)); }
 .kdetail { flex:none; display:flex; align-items:center; gap:calc(14*var(--u)); height:calc(190*var(--u)); padding:0 calc(6*var(--u)); border:calc(30*var(--u)) solid transparent; border-image:url("../assets/images/garden/rw_mframe.webp") 56 fill / calc(30*var(--u)) stretch; color:#5a2e0e; }
 .kd-im { flex:none; width:calc(124*var(--u)); display:grid; place-items:center; }
@@ -939,12 +939,12 @@
 .screen .toast { width:calc(720*var(--u)); max-width:96%; min-height:calc(123*var(--u)); padding:calc(10*var(--u)) calc(40*var(--u)) calc(10*var(--u)) calc(205*var(--u)); display:flex; align-items:center;
   border:0; border-radius:0; background:transparent center/100% 100% no-repeat; color:#5a2e0e; font-size:calc(31*var(--u)); line-height:1.1; font-weight:800; white-space:normal; z-index:90;
   filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(0,0,0,.2)); }
-.toast.t-ok { background-image:url("../assets/images/kit/toast_ok.webp"); color:#1f5a10; }
-.toast.t-err { background-image:url("../assets/images/kit/toast_err.webp"); color:#7a1010; }
-.toast.t-info { background-image:url("../assets/images/kit/toast_info.webp"); color:#123a7a; }
-.toast.t-star { background-image:url("../assets/images/kit/toast_star.webp"); color:#7a4a00; }
+.toast.t-ok { background-image:url("../assets/images/ui/kit/toast_ok.webp"); color:#1f5a10; }
+.toast.t-err { background-image:url("../assets/images/ui/kit/toast_err.webp"); color:#7a1010; }
+.toast.t-info { background-image:url("../assets/images/ui/kit/toast_info.webp"); color:#123a7a; }
+.toast.t-star { background-image:url("../assets/images/ui/kit/toast_star.webp"); color:#7a4a00; }
 .screen .itoast { width:calc(720*var(--u)); max-width:96%; min-height:calc(123*var(--u)); padding:calc(10*var(--u)) calc(40*var(--u)) calc(10*var(--u)) calc(205*var(--u)); border:0; border-radius:0; box-shadow:none;
-  background:url("../assets/images/kit/toast_ok.webp") center/100% 100% no-repeat; color:#1f5a10; font-size:calc(30*var(--u)); font-weight:800; line-height:1.1; z-index:90; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(0,0,0,.2)); }
+  background:url("../assets/images/ui/kit/toast_ok.webp") center/100% 100% no-repeat; color:#1f5a10; font-size:calc(30*var(--u)); font-weight:800; line-height:1.1; z-index:90; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(0,0,0,.2)); }
 .itoast img { display:none; }
 
 .kov { position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(15,10,4,.5); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
@@ -1120,9 +1120,9 @@
   #qTabs button { height:auto; }
 
 /* Quest: tombol Pergi / Klaim / Selesai pakai sprite pill */
-.qbtn, .qbtn.go, .qbtn.claim, .qbtn.done { border:0; box-shadow:none; height:8cqw; min-width:19cqw; padding:0 2cqw .5cqw; display:grid; place-items:center; background:url("../assets/images/btn/pill_b.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.3)); }
-.qbtn.claim { background-image:url("../assets/images/btn/pill_g.webp"); }
-.qbtn.done { background-image:url("../assets/images/btn/pill_cream.webp"); color:#8a6a45; -webkit-text-stroke:0; filter:none; }
+.qbtn, .qbtn.go, .qbtn.claim, .qbtn.done { border:0; box-shadow:none; height:8cqw; min-width:19cqw; padding:0 2cqw .5cqw; display:grid; place-items:center; background:url("../assets/images/ui/btn/pill_b.webp") center/100% 100% no-repeat; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.3)); }
+.qbtn.claim { background-image:url("../assets/images/ui/btn/pill_g.webp"); }
+.qbtn.done { background-image:url("../assets/images/ui/btn/pill_cream.webp"); color:#8a6a45; -webkit-text-stroke:0; filter:none; }
 
 /* ================= RAWAT 12 PETAK: background baru, panel bawah fleksibel ================= */
 .screen.rawat .bg { border-width:calc(477*var(--u) + var(--a)) 0 calc(417*var(--u) + var(--b)) 0;
@@ -1293,12 +1293,12 @@
 .um .mqty + .mp, .um .mp { display:inline-flex; align-items:center; gap:1.4cqw; margin:0; font-size:5cqw; font-weight:800; }
 .um .mp .coin, .um .mp .gemi { width:6cqw; height:6cqw; }
 /* tombol modal: rasio mengikuti sprite pill (±2,8 : 1) */
-.ubtn { height:10cqw; min-width:28cqw; padding:0 3cqw .8cqw; display:grid; place-items:center; flex:none; background:url("../assets/images/btn/pill_g.webp") center/100% 100% no-repeat; font-weight:800; font-size:4.4cqw; line-height:1; color:#fff; -webkit-text-stroke:.8cqw #1f5a10; paint-order:stroke fill; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.3)); }
+.ubtn { height:10cqw; min-width:28cqw; padding:0 3cqw .8cqw; display:grid; place-items:center; flex:none; background:url("../assets/images/ui/btn/pill_g.webp") center/100% 100% no-repeat; font-weight:800; font-size:4.4cqw; line-height:1; color:#fff; -webkit-text-stroke:.8cqw #1f5a10; paint-order:stroke fill; filter:drop-shadow(0 .6cqw 0 rgba(70,35,8,.3)); }
 .ubtn:active:not(:disabled) { transform:translateY(.4cqw); }
-.ubtn.b { background-image:url("../assets/images/btn/pill_b.webp"); -webkit-text-stroke-color:#123f8c; }
-.ubtn.o { background-image:url("../assets/images/btn/pill_o.webp"); -webkit-text-stroke-color:#8a4a00; }
+.ubtn.b { background-image:url("../assets/images/ui/btn/pill_b.webp"); -webkit-text-stroke-color:#123f8c; }
+.ubtn.o { background-image:url("../assets/images/ui/btn/pill_o.webp"); -webkit-text-stroke-color:#8a4a00; }
 .ubtn.big { align-self:center; width:37cqw; min-width:0; height:13.2cqw; padding:0 1cqw .9cqw; font-size:5.4cqw; }
-.ubtn.off, .ubtn:disabled, .ubtn.used { background-image:url("../assets/images/btn/pill_cream.webp"); color:#8a6a45; -webkit-text-stroke:0; filter:none; }
+.ubtn.off, .ubtn:disabled, .ubtn.used { background-image:url("../assets/images/ui/btn/pill_cream.webp"); color:#8a6a45; -webkit-text-stroke:0; filter:none; }
 .ubtn.big:disabled { font-size:3.8cqw; }
 .ubtns { display:flex; justify-content:center; gap:3cqw; }
 .um .kr2 { text-align:left; }
@@ -1544,7 +1544,7 @@
 
 /* ===== Rawat: petak terkunci ===== */
 .plot .plk { display:none; }
-.plot.locked .plk { display:flex; position:absolute; left:calc(-6*var(--u)); right:calc(-6*var(--u)); top:calc(var(--gt) - 26*var(--u)); height:calc(var(--gh) + 40*var(--u)); flex-direction:column; align-items:center; justify-content:center; gap:calc(2*var(--u)); background:url("../assets/images/rawat/bush.webp") center bottom / 100% 100% no-repeat; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(30,50,10,.35)); z-index:3; pointer-events:none; }
+.plot.locked .plk { display:flex; position:absolute; left:calc(-6*var(--u)); right:calc(-6*var(--u)); top:calc(var(--gt) - 26*var(--u)); height:calc(var(--gh) + 40*var(--u)); flex-direction:column; align-items:center; justify-content:center; gap:calc(2*var(--u)); background:url("../assets/images/decor/bush.webp") center bottom / 100% 100% no-repeat; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(30,50,10,.35)); z-index:3; pointer-events:none; }
 .plot.locked .plk img { width:calc(64*var(--u)); margin-top:calc(14*var(--u)); filter:drop-shadow(0 calc(3*var(--u)) 0 rgba(0,0,0,.45)); }
 .plot.locked .plk b { font-size:calc(27*var(--u)); color:#fff; -webkit-text-stroke:calc(6*var(--u)) #2f4a12; paint-order:stroke fill; white-space:nowrap; padding:0 calc(14*var(--u)) calc(2*var(--u)); border-radius:999px; background:rgba(40,60,16,.55); }
 .plot.locked.ready .plk { animation:plkReady 1.4s ease-in-out infinite; }
@@ -1601,7 +1601,7 @@
 @keyframes ihint { 0%,100% { transform:translateX(-50%) translateY(0); } 50% { transform:translateX(-50%) translateY(calc(-6*var(--u))); } }
 #inv #invTabs.shop-tabs { justify-content:center; } #inv #invTabs .ui-tab { max-width:calc(150*var(--u)); }
 .screen:has(#inv:not([hidden])) .itoast { top:calc(1100*var(--u)); }
-#inv .icard .tagon { position:absolute; top:calc(-10*var(--u)); left:calc(-4*var(--u)); transform:none; width:calc(72*var(--u)); height:calc(30*var(--u)); padding:0; border:0; border-radius:0; background:url("../assets/images/inv/pill_g.webp") center/100% 100% no-repeat; display:grid; place-items:center; z-index:2; }
+#inv .icard .tagon { position:absolute; top:calc(-10*var(--u)); left:calc(-4*var(--u)); transform:none; width:calc(72*var(--u)); height:calc(30*var(--u)); padding:0; border:0; border-radius:0; background:url("../assets/images/inventory/pill_g.webp") center/100% 100% no-repeat; display:grid; place-items:center; z-index:2; }
 #inv .icard .tagon img { display:none; }
 #inv .icard .tagon b { font-size:calc(19*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(4*var(--u)) #1f6b0e; paint-order:stroke fill; }
 
@@ -1663,13 +1663,13 @@
 /* Tombol Kembali: tile biru dari set tombol navigasi (Rak Alat & Kulkas); navbar disembunyikan di kulkas */
 .screen:has(#fridge:not([hidden])) .ly-bot { display:none; }
 .bkbtn { position:absolute; left:calc(28*var(--u)); bottom:calc(26*var(--u) + var(--sb, 0px)); width:calc(168*var(--u)); height:calc(137*var(--u)); padding:0; border:0; cursor:pointer; z-index:5;
-  background:url("../assets/images/btn/nav_blue.webp") center/100% 100% no-repeat; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(2*var(--u)); -webkit-tap-highlight-color:transparent; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(8,30,90,.45)); }
+  background:url("../assets/images/ui/btn/nav_blue.webp") center/100% 100% no-repeat; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(2*var(--u)); -webkit-tap-highlight-color:transparent; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(8,30,90,.45)); }
 .bkbtn:active { transform:scale(.94); }
 .bkbtn .bk-ar { width:calc(52*var(--u)); height:calc(52*var(--u)); display:block; }
 .bkbtn b { font-size:calc(27*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(6*var(--u)) #0a2a7a; paint-order:stroke fill; }
 #inv #hotMain.bkbtn[hidden] { display:none; }
 #inv[data-view="tools"] #hotMain.bkbtn { top:auto; left:calc(28*var(--u)); bottom:calc(26*var(--u) + var(--sb, 0px)); height:calc(137*var(--u)); padding:0; gap:calc(2*var(--u)); border:0; border-radius:0; box-shadow:none;
-  background:url("../assets/images/btn/nav_blue.webp") center/100% 100% no-repeat; flex-direction:column; justify-content:center; }
+  background:url("../assets/images/ui/btn/nav_blue.webp") center/100% 100% no-repeat; flex-direction:column; justify-content:center; }
 #inv[data-view="tools"] #hotMain.bkbtn b { font-size:calc(27*var(--u)); -webkit-text-stroke:calc(6*var(--u)) #0a2a7a; }
 
 /* Dekorasi Rawat (sumur & orang-orangan sawah): di rumput hijau bawah petak, tidak menimpa semak/daun */
@@ -1760,7 +1760,7 @@
 /* Rumah & Dapur: area ketuk mengikuti rumah di background baru; gembok tampil di pintu sampai Level 10 */
 #hotHouse { left:calc(440*var(--u)); top:calc(300*var(--u)); width:calc(470*var(--u)); height:calc(600*var(--u)); }
 #hotHouse.flk { filter:none; }
-#hotHouse.flk::after { content:""; left:calc(128*var(--u)); right:auto; top:calc(372*var(--u)); width:calc(110*var(--u)); height:calc(120*var(--u)); font-size:0; background:url("../assets/images/kit/lock.webp") center/contain no-repeat; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(40,20,5,.4)); animation:lockBob 2.4s ease-in-out infinite; }
+#hotHouse.flk::after { content:""; left:calc(128*var(--u)); right:auto; top:calc(372*var(--u)); width:calc(110*var(--u)); height:calc(120*var(--u)); font-size:0; background:url("../assets/images/ui/kit/lock.webp") center/contain no-repeat; filter:drop-shadow(0 calc(6*var(--u)) 0 rgba(40,20,5,.4)); animation:lockBob 2.4s ease-in-out infinite; }
 @keyframes lockBob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(calc(-8*var(--u))) rotate(4deg); } }
 
 /* ===== Rumah: kunci di kotak, popover Kunci / Buka / Masuk ===== */
@@ -1923,12 +1923,12 @@
 
 
 /* Tombol Rawat: Siram (biru) & Pangkas (oranye) pakai ikon alat yang sama dengan Inventori/Shop */
-.ab.sk.skb { background-image:url("../assets/images/btn/nav_blue.webp"); }
-.ab.sk.sko { background-image:url("../assets/images/btn/sq_blank_o.webp"); }
+.ab.sk.skb { background-image:url("../assets/images/ui/btn/nav_blue.webp"); }
+.ab.sk.sko { background-image:url("../assets/images/ui/btn/sq_blank_o.webp"); }
 .ab.sk > img:first-child { max-height:calc(96*var(--u)); object-fit:contain; }
 .ab.sk b { white-space:nowrap; }
 
-.ab.sk.sky { background-image:url("../assets/images/btn/sq_blank_y.webp"); }
+.ab.sk.sky { background-image:url("../assets/images/ui/btn/sq_blank_y.webp"); }
 
 /* ===== Stek: rumah kaca, slot, popup ===== */
 .screen:has(#stek:not([hidden])) .ly-bot { display:none; }

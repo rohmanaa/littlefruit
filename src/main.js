@@ -237,7 +237,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   // Perk pot fokus ke Home (fx). care = efek air/tanah/pupuk untuk layar Rawat, disimpan dulu dan belum aktif (CARE_ON).
   
   
-  // 10 jenis pupuk (aset: src/assets/images/fert/). Efek: pengali tumbuh (mult) selama ms; Madu & Buah menambah hasil panen (yield)
+  // 10 jenis pupuk (aset: src/assets/images/fertilizers/). Efek: pengali tumbuh (mult) selama ms; Madu & Buah menambah hasil panen (yield)
   
   
   S.seeds = { apel: 3, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };   // stok bibit: hanya yang dimiliki/dibeli; apel 3 dari tutorial
@@ -920,7 +920,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   function renderAch() {
     const keys = Object.keys(ACH), tot = keys.reduce((s, k) => s + aCatTot(k), 0), n = keys.reduce((s, k) => s + aCatDone(k), 0), pct = Math.round(n / tot * 100);
-    $('acSum').innerHTML = `<img class="acmed" src="${QI}btn/ic_star.webp" alt=""><div class="acst"><small>Total Pencapaian</small><b>${n} / ${tot}</b></div><div class="qbar acbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>`;
+    $('acSum').innerHTML = `<img class="acmed" src="${QI}ui/btn/ic_star.webp" alt=""><div class="acst"><small>Total Pencapaian</small><b>${n} / ${tot}</b></div><div class="qbar acbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>`;
     document.querySelectorAll('#acTabs button').forEach(b => { b.classList.toggle('on', b.dataset.at === aTab); b.querySelector('.qdot').hidden = !aClaimable(b.dataset.at); });
     const ord = { claim: 0, go: 1, done: 2 };
     $('acBody').innerHTML = ACH[aTab].map((c, i) => [c, i]).sort((x, y) => ord[aState(x[0])] - ord[aState(y[0])] || x[1] - y[1]).map(([c]) => {
@@ -941,7 +941,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const c = aChain(id); if (!c || aState(c) !== 'claim') return;
     const r = ASTG[aSt(c)], stg = aSt(c); S.aSt[id] = stg + 1; aGive(r); render(); renderAch(); qUpdate();
     $('acDet').hidden = true;
-    const list = [r.gold && ['Gold', QV + 'hud/hd_coin.webp', r.gold], r.gem && ['Gem', QV + 'hud/hd_gem.webp', r.gem], r.soil && ['Pupuk Kompos', QI + 'fert/soil.webp', r.soil], r.xp && ['XP', QI + 'btn/ic_star.webp', r.xp], ['Peti Hadiah', ACHEST, r.chest]].filter(Boolean);
+    const list = [r.gold && ['Gold', QV + 'hud/hd_coin.webp', r.gold], r.gem && ['Gem', QV + 'hud/hd_gem.webp', r.gem], r.soil && ['Pupuk Kompos', QI + 'fertilizers/soil.webp', r.soil], r.xp && ['XP', QI + 'ui/btn/ic_star.webp', r.xp], ['Peti Hadiah', ACHEST, r.chest]].filter(Boolean);
     $('agBody').innerHTML = `<img class="acbig" src="${ACHEST}" alt=""><small>${c.t} • Stage ${ROM[stg]}</small><div class="acgot">${list.map(x => `<span><img src="${x[1]}" alt=""><b>x${fmt(x[2])}</b></span>`).join('')}</div><p>Peti masuk ke Inventori.</p><button class="ubtn" id="agOk">OK</button>`;
     $('acGot').hidden = false; $('agOk').onclick = () => { $('acGot').hidden = true; };
   }
@@ -977,11 +977,11 @@ import { PL, QS, S, mk } from './stores/state.js';
     }
     const rib = o.ribbon || 'red';
     const hero = o.hero === 'crown'
-      ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-crown" src="src/assets/images/ui/sd/sd_ic_crown.webp" alt="">' + (o.badge != null ? '<div class="fx-star"><img src="src/assets/images/kit/star.webp" alt=""><b>' + o.badge + '</b></div>' : '') + '</div>'
+      ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-crown" src="src/assets/images/ui/sd/sd_ic_crown.webp" alt="">' + (o.badge != null ? '<div class="fx-star"><img src="src/assets/images/ui/kit/star.webp" alt=""><b>' + o.badge + '</b></div>' : '') + '</div>'
       : o.hero ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-img" src="' + o.hero + '" alt="">' + (o.badge != null ? '<div class="fx-day">' + o.badge + '</div>' : '') + '</div>' : '';
     const conf = Array.from({ length: 34 }, () => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23a', '#e8423a', '#ff9d2e', '#fff3b0', '#c23a2a'][Math.floor(Math.random() * 5)] + ';animation-delay:' + (Math.random() * 3).toFixed(2) + 's;animation-duration:' + (2.6 + Math.random() * 2.4).toFixed(2) + 's"></i>').join('');
     m.innerHTML = '<div class="fx-beams"></div><div class="fx-conf">' + conf + '</div>'
-      + '<div class="fx-rib"><img src="src/assets/images/rw/rib_' + rib + '.webp" alt=""><svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="fx-arc" d="M10 18 Q50 13 90 18"/></defs><text style="font-size:'+(o.title.length > 13 ? 9.5 : o.title.length > 10 ? 11.5 : 15)+'px"><textPath href="#fx-arc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg></div>'
+      + '<div class="fx-rib"><img src="src/assets/images/garden/rw/rib_' + rib + '.webp" alt=""><svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="fx-arc" d="M10 18 Q50 13 90 18"/></defs><text style="font-size:'+(o.title.length > 13 ? 9.5 : o.title.length > 10 ? 11.5 : 15)+'px"><textPath href="#fx-arc" startOffset="50%" text-anchor="middle">' + o.title + '</textPath></text></svg></div>'
       + hero + (o.sub ? '<p class="fx-sub">' + o.sub + '</p>' : '')
       + '<div class="fx-lbl">Hadiah:</div><div class="fx-items">' + o.items.map(it => '<div class="fx-it" title="' + it[2] + '"><img src="' + it[0] + '" alt=""><b>×' + fmt(it[1]) + '</b></div>').join('') + '</div>'
       + '<div class="fx-tap">' + (o.btn ? o.btn : 'Ketuk untuk Ambil') + '</div>';
@@ -1024,7 +1024,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     let h = '';
     for (let day = page + 1; day <= page + 10; day++) {
       const r = dReward(day), k = Object.keys(r)[0], got = day <= st, now_ = !done && day === focus;
-      h += `<button class="dday ${got ? 'got' : ''} ${now_ ? 'now' : ''}" data-day="${day}"><span>Hari ${day}</span><img src="${DIT[k].img}" alt="${DIT[k].n}"><b>×${fmt(r[k])}</b>${got ? '<img class="ck" src="' + DI + 'inv/ic_check.webp" alt="Sudah diklaim">' : ''}</button>`;
+      h += `<button class="dday ${got ? 'got' : ''} ${now_ ? 'now' : ''}" data-day="${day}"><span>Hari ${day}</span><img src="${DIT[k].img}" alt="${DIT[k].n}"><b>×${fmt(r[k])}</b>${got ? '<img class="ck" src="' + DI + 'inventory/ic_check.webp" alt="Sudah diklaim">' : ''}</button>`;
     }
     $('drGrid').innerHTML = h;
     $('drClaim').disabled = done; $('drClaim').textContent = done ? 'Sudah Diklaim' : 'Klaim';
@@ -1763,7 +1763,7 @@ import { PL, QS, S, mk } from './stores/state.js';
 
 
   // ================= STEK: rawat -> popup konfirmasi -> popup hasil -> Inventori; tanam di rumah kaca =================
-  const CUT = { biasa: { name: 'Ranting Biasa', img: 'src/assets/images/stek/g_1.webp' }, bagus: { name: 'Ranting Berkualitas', img: 'src/assets/images/stek/g_2.webp' }, emas: { name: 'Bibit Emas', img: 'src/assets/images/stek/e_3.webp' } };
+  const CUT = { biasa: { name: 'Ranting Biasa', img: 'src/assets/images/garden/greenhouse/g_1.webp' }, bagus: { name: 'Ranting Berkualitas', img: 'src/assets/images/garden/greenhouse/g_2.webp' }, emas: { name: 'Bibit Emas', img: 'src/assets/images/garden/greenhouse/e_3.webp' } };
   const STEK_COST = 10;
   const stekRoll = () => Math.random() < 0.10 ? (Math.random() < 0.01 ? 'emas' : 'bagus') : 'biasa';   // 10% ranting berkualitas; 1% dari itu = bibit emas (0,1% total)
   const stkOvs = {};
@@ -1789,9 +1789,9 @@ import { PL, QS, S, mk } from './stores/state.js';
         <div><div class="stk-name">${CROPS[cropOf(p)].name}</div><div class="stk-ok">✔ Siap Stek</div></div></div>
       <div class="stk-sub">Peluang Hasil Stek</div>
       <div class="stk-odds">
-        <div class="stk-od"><img src="src/assets/images/stek/g_1.webp" alt=""><b>90%</b></div>
-        <div class="stk-od"><img src="src/assets/images/stek/g_2.webp" alt=""><b>10%</b></div>
-        <div class="stk-od gold"><img src="src/assets/images/stek/e_3.webp" alt=""><b>1%</b></div>
+        <div class="stk-od"><img src="src/assets/images/garden/greenhouse/g_1.webp" alt=""><b>90%</b></div>
+        <div class="stk-od"><img src="src/assets/images/garden/greenhouse/g_2.webp" alt=""><b>10%</b></div>
+        <div class="stk-od gold"><img src="src/assets/images/garden/greenhouse/e_3.webp" alt=""><b>1%</b></div>
       </div>
       <p class="stk-note">Bibit Emas 1% dari ranting berkualitas (0,1% per Stek).</p>
       <div class="stk-foot"><span class="stk-en">⚡ ${S.tapE}/${STEK_COST} energi</span>
@@ -1825,7 +1825,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     S.stkSlots.forEach((c, i) => {
       const b = document.createElement('button'); b.className = 'stk-slot' + (c ? ' full' : ''); b.dataset.i = i;
       b.style.left = 'calc(' + STK_POS[i][0] + ' * var(--u))'; b.style.top = 'calc(' + STK_POS[i][1] + ' * var(--u))';
-      b.innerHTML = c ? `<img class="spot" src="${ASSET_PREFIX.pot + (S.potUse || 'clay') + '.webp'}" alt=""><img class="smound" src="src/assets/images/soil/mound.webp" alt=""><img class="sp" src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/stek/slot_plus.webp" alt="">';   // pakai pot default dari Shop
+      b.innerHTML = c ? `<img class="spot" src="${ASSET_PREFIX.pot + (S.potUse || 'clay') + '.webp'}" alt=""><img class="smound" src="src/assets/images/garden/soil/mound.webp" alt=""><img class="sp" src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/garden/greenhouse/slot_plus.webp" alt="">';   // pakai pot default dari Shop
       box.appendChild(b);
     });
   }

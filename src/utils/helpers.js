@@ -63,7 +63,7 @@ export const invSrc = e => e.k === 'pot' ? ASSET_PREFIX.pot + e.it.id + '.webp' 
 export const rakStyle = i => { const r = Math.floor(i / 2), c = i % 2; return 'left:' + ((RAK.cx[c] - RAK.sw / 2) / RAK.w * 100).toFixed(2) + '%;top:' + ((RAK.floor[r] - RAK.sh) / RAK.h * 100).toFixed(2) + '%;width:' + (RAK.sw / RAK.w * 100).toFixed(2) + '%;height:' + (RAK.sh / RAK.h * 100).toFixed(2) + '%'; };
 
 export const IVIEW_F = () => ({   // tiap objek di ruangan punya halaman & fungsi sendiri
-    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', ASSET.fert_soil], ['pot', 'Pot', ASSET.pot_clay], ['stek', 'Stek', 'src/assets/images/stek/g_1.webp'], ['paket', 'Paket', V2 + 'ui/tg/tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
+    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', ASSET.fert_soil], ['pot', 'Pot', ASSET.pot_clay], ['stek', 'Stek', 'src/assets/images/garden/greenhouse/g_1.webp'], ['paket', 'Paket', V2 + 'ui/tg/tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
     fridge: { title: 'Kulkas', first: 'kulkas', tabs: [['kulkas', 'Kulkas', FR + 'apple.webp'], ['tas', 'Tas', SH + 'ic_item.webp']] },
     tools: { title: 'Rak Alat', first: 'alat', tabs: [['alat', 'Alat', V2 + 'garden/rw_i_shovel.webp']] }
   });

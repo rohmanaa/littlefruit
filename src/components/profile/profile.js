@@ -1,7 +1,7 @@
 // Profil Pemain: 5 tab (Profil, Statistik, Gelar, Aktivitas, Pengaturan).
 // Angka asli diambil dari window.Game (main.js); sisanya angka contoh (BASE) yang ditambah aktivitas nyata.
 (() => {
-  const KEY = 'lf_prof', IMG = 'src/assets/images/profil/';
+  const KEY = 'lf_prof', IMG = 'src/assets/images/profile/';
   const $ = id => document.getElementById(id);
   const im = (n, c) => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + IMG + n + '.webp" alt="">';
   const G = () => window.Game;

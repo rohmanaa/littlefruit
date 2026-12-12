@@ -132,11 +132,11 @@ export const DECOR_IDS = ['well', 'lantern', 'scare'];
 export const BUY_TABS = [['bibit', 'Bibit', 'sprout'], ['pot', 'Pot', 'pot'], ['pupuk', 'Pupuk', 'fert'], ['alat', 'Alat', 'shovel'], ['dekor', 'Dekorasi', 'fence'], ['bahan', 'Bahan', 'bahan'], ['koin', 'Koin & Gem', 'coin'], ['lain', 'Lainnya', 'star']];
 
 export const INGR = [
-  { id: 'iTepung',  key: 'tepung',  name: 'Tepung',  img: 'src/assets/images/ingr/tepung.webp',  price: 40, perk: 'Bahan dasar kue dan roti' },
-  { id: 'iGula',    key: 'gula',    name: 'Gula',    img: 'src/assets/images/ingr/gula.webp',    price: 30, perk: 'Pemanis untuk masakan' },
-  { id: 'iTelur',   key: 'telur',   name: 'Telur',   img: 'src/assets/images/ingr/telur.webp',   price: 25, perk: 'Pengikat adonan' },
-  { id: 'iSusu',    key: 'susu',    name: 'Susu',    img: 'src/assets/images/ingr/susu.webp',    price: 50, perk: 'Bahan krim dan kue' },
-  { id: 'iMentega', key: 'mentega', name: 'Mentega', img: 'src/assets/images/ingr/mentega.webp', price: 60, perk: 'Bikin masakan gurih' }
+  { id: 'iTepung',  key: 'tepung',  name: 'Tepung',  img: 'src/assets/images/ingredients/tepung.webp',  price: 40, perk: 'Bahan dasar kue dan roti' },
+  { id: 'iGula',    key: 'gula',    name: 'Gula',    img: 'src/assets/images/ingredients/gula.webp',    price: 30, perk: 'Pemanis untuk masakan' },
+  { id: 'iTelur',   key: 'telur',   name: 'Telur',   img: 'src/assets/images/ingredients/telur.webp',   price: 25, perk: 'Pengikat adonan' },
+  { id: 'iSusu',    key: 'susu',    name: 'Susu',    img: 'src/assets/images/ingredients/susu.webp',    price: 50, perk: 'Bahan krim dan kue' },
+  { id: 'iMentega', key: 'mentega', name: 'Mentega', img: 'src/assets/images/ingredients/mentega.webp', price: 60, perk: 'Bikin masakan gurih' }
 ];
 
 export const SELL_TABS = [['tas', 'Tas', 'sprout'], ['kulkas', 'Kulkas', 'scale']];
@@ -203,9 +203,9 @@ export const QI = ASSET_DIR.images, QV = QI;
 
 export const QIC = { basket: QV + 'ui/icons/kd_basket.webp', can: QI + 'tools/tool_can.webp', seed: QV + 'ui/icons/kd_sprout.webp', soil: ASSET.fert_soil, apple: QI + 'fruits/apple.webp',
                 shop: QV + 'nav/nv_ic_shop.webp', pot: QI + 'pots/pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'ui/tg/tg_gift.webp',
-                book: QI + 'ui/ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'crops/stage_5.webp', plot: QI + 'garden/rw_i_shovel.webp', target: QV + 'ui/tg/tg_apple.webp' };
+                book: QI + 'ui/ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'ui/btn/sq_cal_b.webp', tree: QI + 'crops/stage_5.webp', plot: QI + 'garden/rw_i_shovel.webp', target: QV + 'ui/tg/tg_apple.webp' };
 
-export const QR = { gold: QV + 'hud/hd_coin.webp', gem: QV + 'hud/hd_gem.webp', soil: QI + 'fert/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'potions/pt_grow.webp', xp: QI + 'ui/bars/res_star.webp' };
+export const QR = { gold: QV + 'hud/hd_coin.webp', gem: QV + 'hud/hd_gem.webp', soil: QI + 'fertilizers/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'potions/pt_grow.webp', xp: QI + 'ui/bars/res_star.webp' };
 
 export const QRN = { gold: 'Gold', gem: 'Gem', soil: 'Pupuk Kompos', seed: 'Bibit Apel', potion: 'Ramuan Tumbuh', xp: 'XP' };
 
