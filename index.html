@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="src/components/profile/profile.css">
 <link rel="preload" as="image" href="src/assets/images/loader/bg.webp"><link rel="preload" as="image" href="src/assets/images/loader/logo.webp"><link rel="preload" as="image" href="src/assets/images/loader/bar_frame.webp">
 <style>
-#loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(5vh,env(safe-area-inset-top)) 0 max(5vh,env(safe-area-inset-bottom));background:#7fd0ff url(src/assets/images/loader/bg.webp) center bottom/cover no-repeat;font-family:"Lilita One","Baloo 2",system-ui,sans-serif;transition:opacity .4s}
+#loader{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,calc(100vh*941/1670));transform:translateX(-50%);z-index:9999;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(5vh,env(safe-area-inset-top)) 0 max(5vh,env(safe-area-inset-bottom));background:#7fd0ff url(src/assets/images/loader/bg.webp) center bottom/cover no-repeat;font-family:"Lilita One","Baloo 2",system-ui,sans-serif;transition:opacity .4s}
 #loader.out{opacity:0;pointer-events:none}
-#loader .ldlogo{width:min(88vw,460px);height:auto;margin-top:2vh;filter:drop-shadow(0 6px 0 rgba(70,35,8,.25));animation:ldb 2.4s ease-in-out infinite}
+#loader .ldlogo{width:min(56%,270px);height:auto;margin-top:2vh;filter:drop-shadow(0 6px 0 rgba(70,35,8,.25));animation:ldb 2.4s ease-in-out infinite}
 #loader .ldbot{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
-#loader .ldtrack{position:relative;width:min(84vw,430px);aspect-ratio:4.356/1}
+#loader .ldtrack{position:relative;width:min(78%,360px);aspect-ratio:4.356/1}
 #loader .ldtrack>*{position:absolute}
 #loader .ldin{left:4.84%;width:90.31%;top:52.97%;height:32.31%;border-radius:999px;background:linear-gradient(#5a2f10,#7a4519);box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
 #loader .ldbar{left:4.84%;width:90.31%;top:52.97%;height:32.31%;background:url(src/assets/images/loader/bar_fill.webp) 0 0/100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .15s}
@@ -43,6 +43,8 @@ html:not(.ready) body{overflow:hidden}
   <div class="a" id="bigw" hidden><img id="big" src="src/assets/images/v2/tree_big.webp" alt="Pohon apel"></div>
   <div class="a" id="hit"></div>
   <button class="a hm" id="hotHouse" data-feat="house" aria-label="Masuk rumah"></button>
+  <button class="a hm" id="hotBox" aria-label="Kotak" style="display:none"></button>
+  <button class="a" id="hpop" hidden></button>
 
     <div class="rw" id="rwbg"></div>
     <div class="rw" id="rwdirty" hidden><canvas></canvas>
@@ -120,12 +122,14 @@ html:not(.ready) body{overflow:hidden}
   <span id="klaim" hidden></span><span id="cnum" hidden></span><span id="ckclip" hidden></span>
 
   <section class="a" id="shop" hidden aria-label="Toko">
-    <div class="sh-bld"><img src="src/assets/images/shop/building.webp" alt=""><b class="gt">Shop</b></div>
+    <div class="sh-mode" id="shopMode"><button data-m="beli" class="on"><img src="src/assets/images/shop/ic/cart.webp" alt=""><span>Beli</span></button><button data-m="jual"><img src="src/assets/images/shop/ic/swap.webp" alt=""><span>Jual</span></button></div>
     <div class="wood shop-panel">
-      
-      <div class="shop-grid" id="shopGrid"></div>
+      <div class="shop-tabs" id="shopTabs"></div>
+      <div class="shop-main">
+        <div class="shop-grid" id="shopGrid"></div>
+        <div class="sh-pg" id="shopPg"><button id="spPrev" aria-label="Sebelumnya"><img src="src/assets/images/shop/ic/prev.webp" alt=""></button><div id="spDots"></div><button id="spNext" aria-label="Berikutnya"><img src="src/assets/images/shop/ic/next.webp" alt=""></button></div>
+      </div>
       <div class="sh-feat" id="shopFeat" hidden></div>
-      <div class="shop-tabs" id="shopTabs"><button data-st="pupuk" class="on"><img src="src/assets/images/v2/ft_soil.webp" alt=""><span>Pupuk</span></button><button data-st="bibit"><img src="src/assets/images/v2/rw_i_seed.webp" alt=""><span>Bibit</span></button><button data-st="alat"><img src="src/assets/images/v2/rw_i_shovel.webp" alt=""><span>Alat</span></button><button data-st="spesial"><img src="src/assets/images/shop/ic_spesial.webp" alt=""><span>Spesial</span></button><button data-st="koin"><img src="src/assets/images/shop/ic_koin.webp" alt=""><span>Koin</span></button></div>
     </div>
   </section>
   <section class="a" id="inv" hidden aria-label="Inventori">
@@ -154,7 +158,19 @@ html:not(.ready) body{overflow:hidden}
     <div class="fpanel" id="fPanel" hidden></div>
     <button class="bkbtn" id="fBack" aria-label="Kembali ke Inventori"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button>
   </section>
-  <section class="a" id="kitchen" hidden aria-label="Dapur"><img class="kbg" src="src/assets/images/kitchen/bg.webp" alt=""><button class="bkbtn" id="kBack" aria-label="Kembali ke Home"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button></section>
+  <section class="a" id="kitchen" hidden aria-label="Dapur"><svg class="kbg" viewBox="0 0 941 1672" preserveAspectRatio="xMidYMid slice" aria-hidden="false"><image href="src/assets/images/kitchen/bg.webp" width="941" height="1672"/><rect class="khot" id="hotStove" x="312" y="680" width="200" height="285" rx="24" aria-label="Kompor"/></svg><button class="bkbtn" id="kBack" aria-label="Kembali ke Home"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button></section>
+  <section class="a" id="stove" hidden aria-label="Kompor"><img class="kbg" src="src/assets/images/kitchen/stove.webp" alt=""><button class="bkbtn" id="sBack" aria-label="Kembali ke Dapur"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button></section>
+  <section class="a" id="rack" hidden aria-label="Rak Alat">
+    <div class="rimg" id="rImg">
+      <img class="rbg" src="src/assets/images/rack/bg.webp" alt="">
+      <div class="rslots" id="rackSlots"></div>
+      <div class="rplq"><b>Rak Alat</b></div>
+      <b class="rinfo" id="rackInfo"></b>
+    </div>
+    <button class="bkbtn" id="rackBack" aria-label="Kembali"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button>
+    <button class="rhelp" id="rackHelp" aria-label="Bantuan"><b>?</b></button>
+    <div class="rpanel" id="rackPanel" hidden></div>
+  </section>
   <section class="a" id="koleksi" hidden aria-label="Koleksi">
     <div class="wood shop-panel">
       <div class="shop-head"><b class="gt">Koleksi</b><button id="kClose" aria-label="Tutup koleksi"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
@@ -196,6 +212,7 @@ html:not(.ready) body{overflow:hidden}
     </div>
   </section>
   <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="src/assets/images/tool_can.webp" alt=""><i></i><i></i><i></i><i></i><i></i></div>
+  <div data-modal="rwModal" data-title="Hadiah" data-title-id="rwTitle" data-body-id="rwBody"></div>
   <div data-modal="invDetail" data-title="Detail Item" data-title-id="idTitle" data-close-id="idClose">
     <div class="irow"><div class="islot"><img src="src/assets/images/inv/slot_sq.webp" alt=""><img class="ii" id="idImg" alt=""></div><div class="itx"><h4 id="idName"></h4><p id="idDesc"></p><span class="icnt" id="idOwn"></span></div></div>
     <div class="ibub" id="idBub"><img src="src/assets/images/inv/bubble.webp" alt=""><img class="bi" src="src/assets/images/inv/ic_info.webp" alt=""><span id="idBubTx"></span></div>
@@ -242,7 +259,6 @@ html:not(.ready) body{overflow:hidden}
   </div>
   <div data-modal="acDet" data-title="Detail Pencapaian" data-close-id="adX"><div class="acdet" id="adBody"></div></div>
   <div data-modal="acGot" data-title="Hadiah Diterima!" data-close-id="agX"><div class="acdet" id="agBody"></div></div>
-  <div data-modal="dPop" data-title="Detail Hadiah" data-title-id="dpTitle" data-body-id="dpBody" data-close-attr="data-d=close"></div>
   <div class="a" id="profscrim" hidden></div>
   <section class="a" id="profile" hidden aria-label="Profil Pemain"></section>
   <div class="toast" id="toast"></div>
