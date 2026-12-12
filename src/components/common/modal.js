@@ -16,7 +16,7 @@
     const title = make('b', 'gt'); title.textContent = o.title; if (o.titleId) title.id = o.titleId;
     const x = make('button'); x.type = 'button'; x.setAttribute('aria-label', 'Tutup'); if (o.closeId) x.id = o.closeId;
     if (o.closeAttr) { const [k, v] = o.closeAttr.split('='); x.setAttribute(k, v); }
-    const img = make('img'); img.src = 'src/assets/images/ui_btn_close.webp'; img.alt = ''; x.append(img);
+    const img = make('img'); img.src = 'src/assets/images/ui/ui_btn_close.webp'; img.alt = ''; x.append(img);
     const body = make('div', 'kbody umbody'); if (o.bodyId) body.id = o.bodyId;
     body.append(...src.childNodes);
     head.append(title, x); box.append(head, body); root.append(box);

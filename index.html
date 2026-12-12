@@ -36,9 +36,9 @@ html:not(.ready) body{overflow:hidden}
   <img class="a grass" style="left:calc(800*var(--u));top:calc(1262*var(--u));width:calc(84*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
   <img class="a grass" style="left:calc(300*var(--u));top:calc(1390*var(--u));width:calc(60*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
   <section class="a" id="plant" hidden>
-    <img class="pot-back" src="src/assets/images/pot_clay.webp" alt="">
-    <img class="tree" id="tree" src="src/assets/images/stage_1.webp" alt="">
-    <img class="pot-front" src="src/assets/images/pot_clay.webp" alt="">
+    <img class="pot-back" src="src/assets/images/pots/pot_clay.webp" alt="">
+    <img class="tree" id="tree" src="src/assets/images/crops/stage_1.webp" alt="">
+    <img class="pot-front" src="src/assets/images/pots/pot_clay.webp" alt="">
   </section>
   <div class="a" id="bigw" hidden><img id="big" src="src/assets/images/v2/tree_big.webp" alt="Pohon apel"></div>
   <div class="a" id="hit"></div>
@@ -173,7 +173,7 @@ html:not(.ready) body{overflow:hidden}
   </section>
   <section class="a" id="koleksi" hidden aria-label="Koleksi">
     <div class="wood shop-panel">
-      <div class="shop-head"><b class="gt">Koleksi</b><button id="kClose" aria-label="Tutup koleksi"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+      <div class="shop-head"><b class="gt">Koleksi</b><button id="kClose" aria-label="Tutup koleksi"><img src="src/assets/images/ui/ui_btn_close.webp" alt=""></button></div>
       <div class="shop-tabs" id="kTabs"><button data-kt="all" class="on">Semua</button><button data-kt="common">Common</button><button data-kt="uncommon">Uncommon</button><button data-kt="rare">Rare</button><button data-kt="epic">Epic</button></div>
       <div class="kprog">
         <img class="kb" src="src/assets/images/v2/kd_basket.webp" alt="">
@@ -187,7 +187,7 @@ html:not(.ready) body{overflow:hidden}
   </section>
   <section class="a" id="quest" hidden aria-label="Quest">
     <div class="wood shop-panel">
-      <div class="shop-head"><b class="gt">Quest</b><button id="qClose" aria-label="Tutup quest"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+      <div class="shop-head"><b class="gt">Quest</b><button id="qClose" aria-label="Tutup quest"><img src="src/assets/images/ui/ui_btn_close.webp" alt=""></button></div>
       <div class="shop-tabs qtabs" id="qTabs">
         <button data-qt="harian" class="on"><img src="src/assets/images/icons/calendar.webp" alt=""><span>Harian</span><i class="qdot" hidden></i></button>
         <button data-qt="mingguan"><img src="src/assets/images/btn/sq_cal_b.webp" alt=""><span>Mingguan</span><i class="qdot" hidden></i></button>
@@ -199,7 +199,7 @@ html:not(.ready) body{overflow:hidden}
   </section>
   <section class="a" id="dreward" hidden aria-label="Daily Reward">
     <div class="wood shop-panel">
-      <div class="shop-head"><b class="gt">Daily Reward</b><button id="drClose" aria-label="Tutup daily reward"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+      <div class="shop-head"><b class="gt">Daily Reward</b><button id="drClose" aria-label="Tutup daily reward"><img src="src/assets/images/ui/ui_btn_close.webp" alt=""></button></div>
       <div class="drbody">
         <div class="drtop">
           <img src="src/assets/images/icons/calendar.webp" alt="">
@@ -211,7 +211,7 @@ html:not(.ready) body{overflow:hidden}
       <button class="ubtn big" id="drClaim">Klaim</button>
     </div>
   </section>
-  <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="src/assets/images/tool_can.webp" alt=""><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="a pour" id="pour" data-kind="water"><img id="pourimg" src="src/assets/images/tools/tool_can.webp" alt=""><i></i><i></i><i></i><i></i><i></i></div>
   <div data-modal="rwModal" data-title="Hadiah" data-title-id="rwTitle" data-body-id="rwBody"></div>
   <div data-modal="invDetail" data-title="Detail Item" data-title-id="idTitle" data-close-id="idClose">
     <div class="irow"><div class="islot"><img src="src/assets/images/inv/slot_sq.webp" alt=""><img class="ii" id="idImg" alt=""></div><div class="itx"><h4 id="idName"></h4><p id="idDesc"></p><span class="icnt" id="idOwn"></span></div></div>
@@ -236,7 +236,7 @@ html:not(.ready) body{overflow:hidden}
       <button class="spar" id="spNext" aria-label="Berikutnya">&#8250;</button>
     </div>
   <section class="a rw" id="potpick" hidden aria-label="Ramuan">
-      <div class="wood shop-panel"><div class="shop-head"><b class="gt">Ramuan</b><button id="ptClose" aria-label="Tutup"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>
+      <div class="wood shop-panel"><div class="shop-head"><b class="gt">Ramuan</b><button id="ptClose" aria-label="Tutup"><img src="src/assets/images/ui/ui_btn_close.webp" alt=""></button></div>
       <div class="shop-grid" id="ptGrid"></div></div>
     </section>
   <div data-modal="fertpick" data-sheet data-title="Pilih Pupuk" data-close-id="fpClose">
@@ -253,7 +253,7 @@ html:not(.ready) body{overflow:hidden}
   <input type="hidden" id="kcKind">
   <div data-modal="ach" data-title="Pencapaian" data-close-id="acX" data-size="lg">
     <div class="acsum" id="acSum"></div>
-    <div class="shop-tabs qtabs actabs" id="acTabs"><button data-at="plant" class="on"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><span>Berkebun</span><i class="qdot" hidden></i></button><button data-at="harvest"><img src="src/assets/images/fruits/apple.webp" alt=""><span>Panen</span><i class="qdot" hidden></i></button><button data-at="koleksi"><img src="src/assets/images/ui_book.webp" alt=""><span>Koleksi</span><i class="qdot" hidden></i></button><button data-at="ekonomi"><img src="src/assets/images/v2/hd_coin.webp" alt=""><span>Ekonomi</span><i class="qdot" hidden></i></button><button data-at="jelajah"><img src="src/assets/images/v2/nv_ic_map.webp" alt=""><span>Eksplorasi</span><i class="qdot" hidden></i></button></div>
+    <div class="shop-tabs qtabs actabs" id="acTabs"><button data-at="plant" class="on"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><span>Berkebun</span><i class="qdot" hidden></i></button><button data-at="harvest"><img src="src/assets/images/fruits/apple.webp" alt=""><span>Panen</span><i class="qdot" hidden></i></button><button data-at="koleksi"><img src="src/assets/images/ui/ui_book.webp" alt=""><span>Koleksi</span><i class="qdot" hidden></i></button><button data-at="ekonomi"><img src="src/assets/images/v2/hd_coin.webp" alt=""><span>Ekonomi</span><i class="qdot" hidden></i></button><button data-at="jelajah"><img src="src/assets/images/v2/nv_ic_map.webp" alt=""><span>Eksplorasi</span><i class="qdot" hidden></i></button></div>
     <div class="qbody acbody" id="acBody"></div>
     <div class="accat" id="acCat"></div>
   </div>

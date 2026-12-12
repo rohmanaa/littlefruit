@@ -3,7 +3,8 @@
 Status terakhir:
 - **Tahap 0 — selesai** (`constants/assets.js` dibuat; path literal di `main.js`, `constants/data.js`, `utils/helpers.js` diganti `ASSET.*` / `ASSET_DIR.*` / `ASSET_PREFIX.*`).
 - **Tahap 1 — sebagian selesai**: 8 duplikat dihapus (kebanyakan dengan isi byte-identik, diverifikasi md5 sebelum hapus). Grup `fert/soil` + `v2/rw_i_bag` ditunda (lihat catatan).
-- **Tahap 2–4 — belum dimulai.**
+- **Tahap 2 — sebagian selesai**: 103 file lepas di `images/` root sudah dipindah ke folder tujuan (`crops/`, `pots/`, `badges/`, `ui/`, `ui/bars/`, `ui/tags/`, `tools/`, `garden/`) dengan `git mv`. Folder yang sudah ada (`fert/`, `kit/`, `shop/`, `v2/`, `weather/`, dan seterusnya) belum disentuh.
+- **Tahap 3–4 — belum dimulai.**
 
 ## Catatan hasil tahap 0 dan 1
 - Path yang dibentuk dari potongan string (contoh `QI + 'tools/trowel.webp'`) tidak terlihat oleh pencarian path lengkap. Satu referensi seperti ini ditemukan dan diperbaiki. Pencarian untuk tahap berikutnya harus mencari nama file dan awalannya, bukan hanya path lengkap.
@@ -91,3 +92,9 @@ src/assets/
 - Semua path aset ada di `constants/assets.js`.
 - Tidak ada 404 di layar mana pun.
 - Ukuran total turun (target: ukuran audio dan `v2/bg_*` dikurangi).
+
+## Catatan tahap 2
+- Referensi yang diperbarui: path lengkap di semua file (JS, HTML, JSON, komponen), penggabungan `QI + '...'` dan `DI + '...'`, awalan `ASSET_PREFIX.pot` dan `ASSET_PREFIX.stage`, dan satu referensi CSS (`rawat_dirty`) yang sempat terlewat dan memunculkan 404. Pencarian ulang di seluruh repo memastikan tidak ada sisa path lama.
+- Verifikasi: 404 nol di layar yang dibuka; jumlah aset yang diminta tetap 636; alur tanam identik; semua literal aset ada di disk (sisa yang tampak hilang adalah template literal dengan variabel, sudah dicek satu per satu).
+- Perbandingan piksel Rawat dan Home tidak bisa dipakai di sini: cuaca acak, dan base serta versi baru kebetulan berbeda cuaca (hujan vs cerah). Shop, Peta, dan Inventori bersih.
+- Folder yang sudah ada tapi belum dirapikan (`v2/` 117 file, `fert/`, `kit/`, `shop/`) masuk tahap 2 lanjutan. Pemindahan `v2/` berisiko karena `V2 + name` dipakai banyak tempat dan tiap nama harus dipetakan ke folder barunya.

@@ -134,7 +134,7 @@
   const root = $('profile');
   let open_ = false, tab = 'profil', gFil = 'semua', aFil = 'semua', aPg = 0, edBadge = false, edName = false;
   root.innerHTML =
-    '<div class="pf-frame"><div class="shop-head"><b class="gt">Profil Pemain</b><button data-a="back" aria-label="Tutup profil"><img src="src/assets/images/ui_btn_close.webp" alt=""></button></div>' +
+    '<div class="pf-frame"><div class="shop-head"><b class="gt">Profil Pemain</b><button data-a="back" aria-label="Tutup profil"><img src="src/assets/images/ui/ui_btn_close.webp" alt=""></button></div>' +
     '<div class="pf-tabs" id="pfTabs"></div><div class="pf-body" id="pfBody"></div></div>';
   const body = $('pfBody');
 

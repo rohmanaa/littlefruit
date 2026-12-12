@@ -15,10 +15,10 @@ export const ASSET = {
   fert_water: 'src/assets/images/fert/water.webp',
   kit_lock: 'src/assets/images/kit/lock.webp',
   kit_signpost: 'src/assets/images/kit/signpost.webp',
-  pot_clay: 'src/assets/images/pot_clay.webp',
-  rawat_dirty: 'src/assets/images/rawat_dirty.webp',
+  pot_clay: 'src/assets/images/pots/pot_clay.webp',
+  rawat_dirty: 'src/assets/images/garden/rawat_dirty.webp',
   soil_shovel: 'src/assets/images/v2/rw_i_shovel.webp',
-  tool_can: 'src/assets/images/tool_can.webp',
+  tool_can: 'src/assets/images/tools/tool_can.webp',
   tools_axe: 'src/assets/images/tools/axe.webp',
   tools_brush: 'src/assets/images/tools/brush.webp',
   tools_fork: 'src/assets/images/tools/fork.webp',
@@ -40,7 +40,7 @@ export const ASSET = {
   v2_bg_peta4: 'src/assets/images/v2/bg_peta4.webp',
   v2_ft_pack: 'src/assets/images/v2/ft_pack.webp',
   v2_tg_gift: 'src/assets/images/v2/tg_gift.webp',
-  ui_btn_lock: 'src/assets/images/ui_btn_lock.webp',
+  ui_btn_lock: 'src/assets/images/ui/ui_btn_lock.webp',
   v2_kd_sprout: 'src/assets/images/v2/kd_sprout.webp',
   v2_ic_clock: 'src/assets/images/v2/ic_clock.webp',
   v2_hd_coin: 'src/assets/images/v2/hd_coin.webp',
@@ -55,9 +55,9 @@ export const ASSET = {
 };
 
 export const ASSET_PREFIX = {
-  pot: 'src/assets/images/pot_',
+  pot: 'src/assets/images/pots/pot_',
   rw_rib: 'src/assets/images/rw/rib_',
-  stage: 'src/assets/images/stage_',
+  stage: 'src/assets/images/crops/stage_',
 };
 
 export const ASSET_DIR = {

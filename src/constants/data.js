@@ -190,11 +190,11 @@ export const TAB_OF = Object.fromEntries(Object.entries(ROUTE).map(([k, v]) => [
 
 export const QI = ASSET_DIR.images, QV = QI + 'v2/';
 
-export const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tool_can.webp', seed: QV + 'kd_sprout.webp', soil: ASSET.fert_soil, apple: QI + 'fruits/apple.webp',
-                shop: QV + 'nv_ic_shop.webp', pot: QI + 'pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'tg_gift.webp',
-                book: QI + 'ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'stage_5.webp', plot: QI + 'v2/rw_i_shovel.webp', target: QV + 'tg_apple.webp' };
+export const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tools/tool_can.webp', seed: QV + 'kd_sprout.webp', soil: ASSET.fert_soil, apple: QI + 'fruits/apple.webp',
+                shop: QV + 'nv_ic_shop.webp', pot: QI + 'pots/pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'tg_gift.webp',
+                book: QI + 'ui/ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'crops/stage_5.webp', plot: QI + 'v2/rw_i_shovel.webp', target: QV + 'tg_apple.webp' };
 
-export const QR = { gold: QV + 'hd_coin.webp', gem: QV + 'hd_gem.webp', soil: QI + 'fert/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'pt_grow.webp', xp: QI + 'res_star.webp' };
+export const QR = { gold: QV + 'hd_coin.webp', gem: QV + 'hd_gem.webp', soil: QI + 'fert/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'pt_grow.webp', xp: QI + 'ui/bars/res_star.webp' };
 
 export const QRN = { gold: 'Gold', gem: 'Gem', soil: 'Pupuk Kompos', seed: 'Bibit Apel', potion: 'Ramuan Tumbuh', xp: 'XP' };
 
@@ -220,7 +220,7 @@ export const DIT = {
     gold:  { n: 'Gold',        img: DI + 'v2/hd_coin.webp',        d: 'Mata uang untuk membeli bibit, pupuk, dan alat di Toko.' },
     gem:   { n: 'Gem',         img: DI + 'v2/hd_gem.webp',         d: 'Mata uang langka untuk item spesial di Toko.' },
     seed:  { n: 'Bibit Apel',  img: PK + 'bag_apple.webp',    d: 'Bibit untuk ditanam di petak kebun (menu Rawat).' },
-    can:   { n: 'Penyiram',    img: DI + 'tool_can.webp',          d: 'Alat untuk menyiram tanaman di kebunmu. Siram jadi +50 air.' },
+    can:   { n: 'Penyiram',    img: DI + 'tools/tool_can.webp',          d: 'Alat untuk menyiram tanaman di kebunmu. Siram jadi +50 air.' },
     chest: { n: 'Peti Hadiah', img: DI + 'daily/chest_red.webp',   d: 'Masuk ke Inventori. Buka untuk mendapat Gold, Gem, pupuk, dan ramuan.' }
   };
 
