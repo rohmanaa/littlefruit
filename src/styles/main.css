@@ -895,7 +895,7 @@
 #inv .sh-bld b { display:none; }
 
 /* ================= PETA (layar penuh seperti Rawat) ================= */
-.screen:not(.peta) .pt { display:none !important; }
+.screen:not(.peta) .pv { display:none !important; }
 .screen.peta { background:#1d94ec; }
 .screen.peta .plate:not(.plate-r), .screen.peta #plant, .screen.peta #bigw, .screen.peta .daisy, .screen.peta .grass, .screen.peta #hit,
 .screen.peta #bdttl, .screen.peta .krow, .screen.peta #island, .screen.peta #timer, .screen.peta #tgpanel, .screen.peta #tgapple,

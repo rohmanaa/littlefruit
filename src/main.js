@@ -677,7 +677,6 @@ import { PL, QS, S, mk } from './stores/state.js';
   [$('shopGrid'), $('shopFeat')].forEach(el => el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sell) return askSell(b.dataset.sell, b.dataset.f === '1');   // Jual: pilih jumlah dulu
-        }
     if (b.dataset.use) { S.potUse = b.dataset.use; applyPot(); toast('Pakai ' + POT.name); renderShop(); return; }
     if (b.dataset.buy) {
       const f = FERTS.find(x => x.id === b.dataset.buy); if (f) return ask(f, 'fert');
