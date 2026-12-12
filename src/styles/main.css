@@ -1901,3 +1901,12 @@
 .rwfx.kov .kmodal .umbody, .rwfx .kmodal .umbody { background:none !important; box-shadow:none !important; }
 .rwfx #rwBody .rw-sub { color:#fff; font-weight:800; text-shadow:0 .4cqw 0 rgba(60,25,0,.7), 0 0 1.4cqw rgba(0,0,0,.6); }
 .rwfx .ditem b { color:#fff; -webkit-text-stroke:1.1cqw #6b3a0a; paint-order:stroke fill; }
+
+/* Reward: item dikecilkan, rapat 4 per baris, area item bisa digulir bila banyak */
+.rwfx #rwBody .ditems { display:grid; grid-template-columns:repeat(4,1fr); gap:1cqw 0; max-height:50cqh; overflow-y:auto; border-radius:0; background:none; padding:0 2cqw; justify-items:center; scrollbar-width:none; }
+.rwfx #rwBody .ditems::-webkit-scrollbar { display:none; }
+.rwfx #rwBody .ditem img { width:14cqw; height:14cqw; }
+.rwfx #rwBody .ditem b { font-size:4.6cqw; }
+.rwfx #rwBody .rw-sub { font-size:3.6cqw; margin-bottom:2cqw; }
+.rwfx #rwBody .ditems:has(.ditem:nth-child(-n+3):last-child) { grid-template-columns:repeat(3,1fr); }
+.rwfx #rwBody .ditems:has(.ditem:nth-child(-n+3):last-child) .ditem img { width:18cqw; height:18cqw; }
