@@ -358,6 +358,14 @@ import { PL, QS, S, mk } from './stores/state.js';
     });
     S.fruitB = S.fruitB.filter(b => b.n > 0); return gold;
   }
+  function sellQuote(id, q, f) {   // total Gold untuk q buah (paling lama dulu), tanpa mengubah stok
+    const fr = DEX.find(x => x.id === id); let gold = 0, left = q;
+    S.fruitB.filter(b => b.id === id && !!b.f === !!f).sort((a, b) => bAge(b) - bAge(a)).forEach(b => {
+      const k = Math.min(left, b.n); if (k <= 0) return;
+      gold += Math.round(k * fr.sell * (bAge(b) < FRESH_MS ? 1 : WILT_PRICE)); left -= k;
+    });
+    return gold;
+  }
   function moveFruit(id, q, toFridge) {   // tas <-> kulkas; umur ikut terbawa
     if (toFridge) q = Math.min(q, FR_CAP - fridgeN()); if (q <= 0) return 0;
     let left = q; const moved = [];
@@ -610,15 +618,27 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('mQty').hidden = !pending.stack; refreshQty();
     $('modal').hidden = false;
   }
+  function askSell(id, inF) {   // dialog jual: pilih jumlah seperti beli
+    const st = fruitStat(id, inF); if (st.n <= 0) return;
+    const fr = DEX.find(x => x.id === id);
+    pending = { kind: 'sell', id, inF, it: { name: fr.name }, qty: 1, max: st.n, stack: true };
+    $('mTitle').textContent = 'Jual ' + fr.name + '?'; $('mYes').textContent = 'Jual';
+    $('mQty').hidden = false; refreshQty(); $('modal').hidden = false;
+  }
   function refreshQty() {
     if (!pending) return;
-    $('qNum').textContent = pending.qty; $('mPrice').innerHTML = priceHtml(pending.it, pending.qty);
+    const sell = pending.kind === 'sell';
+    $('qNum').textContent = pending.qty;
+    $('mPrice').innerHTML = sell ? '<i class="coin"></i>+' + fmt(sellQuote(pending.id, pending.qty, pending.inF)) : priceHtml(pending.it, pending.qty);
     $('qMinus').classList.toggle('dim', pending.qty <= 1);
-    $('qPlus').classList.toggle('dim', pending.qty >= 99 || !canPay(pending.it, pending.qty + 1));
+    $('qPlus').classList.toggle('dim', sell ? pending.qty >= pending.max : (pending.qty >= 99 || !canPay(pending.it, pending.qty + 1)));
+    $('qMax').hidden = !sell; $('qMax').classList.toggle('dim', sell && pending.qty >= pending.max);
   }
+  $('qMax').addEventListener('click', () => { if (pending && pending.kind === 'sell') { pending.qty = pending.max; refreshQty(); } });
   $('qMinus').addEventListener('click', () => { if (pending && pending.qty > 1) { pending.qty--; refreshQty(); } });
   $('qPlus').addEventListener('click', () => {
     if (!pending) return;
+    if (pending.kind === 'sell') { if (pending.qty >= pending.max) { toast('Stok hanya ' + pending.max); return; } pending.qty++; refreshQty(); return; }
     if (pending.qty >= 99) { toast('Maksimal 99'); return; }
     if (!canPay(pending.it, pending.qty + 1)) { toast((pending.it.gem ? 'Gem' : 'Gold') + ' tidak cukup untuk jumlah lebih'); return; }
     pending.qty++; refreshQty();
@@ -627,6 +647,11 @@ import { PL, QS, S, mk } from './stores/state.js';
   $('mYes').addEventListener('click', () => {
     const p = pending; pending = null; $('modal').hidden = true;
     if (!p) return;
+    if (p.kind === 'sell') {
+      const q = Math.min(p.qty, fruitStat(p.id, p.inF).n); if (q <= 0) return;
+      const gold = sellFruit(p.id, q, p.inF); S.gold += gold; bump($('curGold')); Snd.sfx('buy', 200); render(); renderShop();
+      toast('Terjual ' + q + ' ' + p.it.name + ': +' + fmt(gold) + ' Gold', 'ok'); return;
+    }
     const q = p.stack ? p.qty : 1;
     if (!canPay(p.it, q)) { toast('Saldo tidak cukup'); return; }
     pay(p.it, q); qadd('buy'); if (p.kind === 'pot') qadd('potbuy'); if (p.kind === 'tool') qadd('deco');
@@ -651,11 +676,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   });
   [$('shopGrid'), $('shopFeat')].forEach(el => el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sell) {   // Jual: semua stok buah ini (dari tas / kulkas)
-      const id = b.dataset.sell, inF = b.dataset.f === '1', st = fruitStat(id, inF); if (st.n <= 0) return;
-      const gold = sellFruit(id, st.n, inF); S.gold += gold; bump($('curGold')); Snd.sfx('buy', 200); render(); renderShop();
-      toast('Terjual ' + st.n + ' ' + DEX.find(x => x.id === id).name + ': +' + fmt(gold) + ' Gold', 'ok'); return;
-    }
+    if (b.dataset.sell) return askSell(b.dataset.sell, b.dataset.f === '1');   // Jual: pilih jumlah dulu
+        }
     if (b.dataset.use) { S.potUse = b.dataset.use; applyPot(); toast('Pakai ' + POT.name); renderShop(); return; }
     if (b.dataset.buy) {
       const f = FERTS.find(x => x.id === b.dataset.buy); if (f) return ask(f, 'fert');

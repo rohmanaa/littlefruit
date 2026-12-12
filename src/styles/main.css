@@ -2025,3 +2025,8 @@
 /* orang-orangan: pindah ke rumput kosong di kiri tengah (tidak menimpa karung/semak/batu) */
 #dcScare { left:calc(250*var(--u)); top:calc(1414*var(--u)); width:calc(72*var(--u)); z-index:3; }
 .dcspk[data-for="dcScare"] { left:calc(250*var(--u)); top:calc(1414*var(--u)); width:calc(72*var(--u)); height:calc(111*var(--u)); z-index:3; }
+
+/* dialog jual: tombol 'Jual semua' */
+.qmax { display:block; margin:calc(8*var(--u)) auto 0; padding:calc(6*var(--u)) calc(26*var(--u)); border:0; border-radius:999px; background:linear-gradient(#ffd45a,#f0a418); color:#6a3a08; font-size:calc(26*var(--u)); font-weight:900; box-shadow:0 calc(4*var(--u)) 0 #b86e0a; cursor:pointer; }
+.qmax[hidden] { display:none; }
+.qmax.dim { opacity:.5; }
