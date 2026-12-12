@@ -1,0 +1,82 @@
+# Rencana Migrasi Aset (bertahap)
+
+Status: **rencana**. Belum ada file yang dipindah.
+
+## Kondisi awal (hasil audit)
+- 658 file, ±19 MB di `src/assets/`.
+- 106 file lepas di `src/assets/images/` tanpa folder.
+- `src/assets/images/v2/` berisi 117 file dengan awalan campur (`bg_`, `rw_`, `kd_`, `nv_`, `pt_`).
+- Penamaan tidak konsisten (`stage_1` vs `tree_1`, `ui_btn_lock` vs `lock`).
+- 8 grup file berisi byte yang sama (duplikat), antara lain:
+  - sekop: `soil/shovel`, `tools/trowel`, `v2/rw_i_shovel`
+  - gembok: `kit/lock`, `kit/lock_gold`, `kit/lock_gray`, `ui_btn_lock`
+  - kursor tangan: `ui/cursor_hand`, `ui/hand_point`
+  - tahap/pohon: `stage_1..3` sama dengan `tree_1..3`
+  - tanah: `fert/soil` sama dengan `soil/...`
+- Audio (`audio/`) sudah terpisah, tapi file bgm ±1,5 MB per file.
+
+## Prinsip
+1. **Satu sumber per gambar.** Duplikat dihapus, referensi diarahkan ke satu file.
+2. **Path hanya di satu tempat.** Idealnya semua path aset lewat konstanta di `src/constants/assets.js`, sehingga pemindahan file tidak perlu menyentuh banyak kode.
+3. **Setiap tahap bisa dibatalkan.** Satu tahap = satu commit.
+4. **Verifikasi tiap tahap:** 404 nol di konsol, dan perbandingan piksel per layar terhadap commit sebelumnya.
+
+## Struktur tujuan
+```
+src/assets/
+  audio/          (sudah ada, nama dirapikan)
+  backgrounds/    bg_* (rawat, home, peta, shop, kitchen)
+  ui/             tombol, panel, ikon navigasi, cursor, gembok
+  shop/           ikon dan elemen toko
+  inventory/      ikon dan kartu inventori, rak
+  garden/         petak, tanah, sekop, tanda bantuan
+  crops/          tahap tumbuh dan pohon per tanaman
+  fruits/         gambar buah
+  seeds/          biji per jenis tanaman
+  bags/           karung bibit/pupuk di toko
+  fertilizers/    pupuk
+  tools/          alat (kaleng air, gunting)
+  decor/          sumur, orang-orangan, lentera, semak
+  weather/        ikon cuaca
+  profile/        avatar dan frame profil
+  kitchen/        dapur dan kompor
+  daily/          hadiah harian
+  loader/         layar loading
+```
+
+## Tahap
+
+### Tahap 0 — Persiapan (tanpa mengubah file)
+- Buat `src/constants/assets.js` yang memuat semua path sebagai satu objek.
+- Ganti path literal di `main.js` dan komponen dengan `ASSET.xxx`. Nama file belum berubah.
+- Verifikasi: layar identik, 404 nol.
+
+### Tahap 1 — Hapus duplikat dan file tidak terpakai
+- Kandidat hapus setelah dicek ulang: `tree_1..3` (tidak ditemukan referensi), `lock_gold`, `lock_gray`.
+- Untuk duplikat: tentukan satu sumber, ubah `ASSET.xxx` di satu tempat, hapus sisanya.
+- Verifikasi: hitung ulang aset yang diminta di browser (`t_used`), pastikan tidak ada yang hilang.
+
+### Tahap 2 — Pindah per folder tujuan (satu folder per commit)
+- Urutan: `ui/` → `backgrounds/` → `shop/` → `inventory/` → `garden/` → `crops/` → `fruits/` → `seeds/` → `bags/` → `fertilizers/` → `tools/` → `decor/` → sisanya.
+- Setiap commit memindahkan satu kelompok dan memperbarui `assets.js` serta `manifest.json`.
+- Verifikasi per commit: 404 nol, perbandingan piksel per layar.
+
+### Tahap 3 — Ganti nama ke pola seragam
+- Huruf kecil, pemisah `_`, tanpa awalan acak.
+- Dilakukan bersamaan dengan Tahap 2 per kelompok, bukan setelahnya, agar tidak dobel kerja.
+
+### Tahap 4 — Kompresi
+- Audio: ukur kualitas vs ukuran (bitrate lebih rendah untuk bgm).
+- Gambar `v2/bg_*`: cek apakah ukuran bisa dikurangi tanpa terlihat berbeda di HP.
+
+## Risiko
+- **Path dinamis**: kode yang membentuk nama file dari variabel (`V2 + BUB[b][0]`) tidak terlihat oleh pencarian biasa. Mitigasi: rekam aset yang diminta di browser sebelum dan sesudah tiap tahap.
+- **Cache HP**: pengguna yang sudah membuka versi lama mungkin memegang file lama. Mitigasi: deploy tiap tahap sebagai commit terpisah, dan tidak menghapus file lama di tahap yang sama dengan pemindahannya.
+- **Manifest**: `manifest.json` harus ikut diperbarui, jika tidak preload gagal diam-diam.
+
+## Kriteria selesai
+- Tidak ada file lepas di `images/` root.
+- Tidak ada duplikat isi (diverifikasi dengan md5).
+- Semua path aset ada di `constants/assets.js`.
+- Tidak ada 404 di layar mana pun.
+- Ukuran total turun (target: ukuran audio dan `v2/bg_*` dikurangi).
