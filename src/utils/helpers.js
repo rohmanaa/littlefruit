@@ -104,7 +104,8 @@ export const dItemsOf = r => Object.keys(r).map(k => [DIT[k].img, r[k], DIT[k].n
 export const cropOf = p => CROPS[p.crop] ? p.crop : 'apple';
 
 export const spFor = (p, s) => {   // [file, lebar] sprite untuk tahap s
-    const k = cropOf(p); if (k === 'apple' || !(s in SI)) return SP[s];
+    const k = cropOf(p); if (s === 'seed') return ['@@seed_' + k, 96];   // benih di gundukan: benih tanaman yang ditanam
+    if (k === 'apple' || !(s in SI)) return SP[s];
     return ['@@' + k + '_' + (SI[s] + 1), Math.round(CROPS[k].w[SI[s]] * CK)];
   };
 

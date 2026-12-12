@@ -49,7 +49,6 @@ export const ASSET = {
   pack_map_lock: 'src/assets/images/pack/map_lock.webp',
   v2_nv_ic_sprout: 'src/assets/images/v2/nv_ic_sprout.webp',
   pack_map_pill: 'src/assets/images/pack/map_pill.webp',
-  soil_seeds: 'src/assets/images/soil/seeds.webp',
   v2_sd_badge: 'src/assets/images/v2/sd_badge.webp',
   v2_rw_b_empty: 'src/assets/images/v2/rw_b_empty.webp',
 };

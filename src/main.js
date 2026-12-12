@@ -1221,7 +1221,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   PL.forEach((p, i) => {
     const el = document.createElement('div');
     el.className = 'plot r' + (Math.floor(i / 3) + 1); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
-    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="' + ASSET.soil_seeds + '" alt=""><div class="ptime"></div>' +
+    el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="' + ASSET_DIR.seeds + 'apple.webp" alt=""><div class="ptime"></div>' +
       '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.webp" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.webp" alt=""></div></div>' +
       '<img class="pplus" src="' + V2 + 'rw_plus.webp" alt="Tanam"><div class="plk"><img src="' + ASSET.ui_btn_lock + '" alt=""><b></b></div>';
     plotsEl.appendChild(el); plotEls.push(el);

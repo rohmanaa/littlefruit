@@ -295,7 +295,7 @@ export const CX = [228, 460, 695, 215, 462, 710, 207, 465, 725, 195, 465, 742];
 
 export const AS = ASSET_DIR.apple_stages;
 
-export const SP = { seed: ['rw_t_seed', 96], sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
+export const SP = { sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
                fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
 
 export const CP = ASSET_DIR.crops, CK = 0.27;
