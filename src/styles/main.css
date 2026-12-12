@@ -1910,3 +1910,4 @@
 .rwfx #rwBody .rw-sub { font-size:3.6cqw; margin-bottom:2cqw; }
 .rwfx #rwBody .ditems:has(.ditem:nth-child(-n+3):last-child) { grid-template-columns:repeat(3,1fr); }
 .rwfx #rwBody .ditems:has(.ditem:nth-child(-n+3):last-child) .ditem img { width:18cqw; height:18cqw; }
+.rwfx #rwBody .rw-sub { font-size:5cqw; line-height:1.25; } .rwfx #rwBody .rw-sub small { font-size:3.4cqw; font-weight:700; opacity:.9; }

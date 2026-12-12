@@ -1840,7 +1840,7 @@
     const idx = pool.map((_, k) => k).sort(() => Math.random() - 0.5).slice(0, 4);
     const items = idx.map(k => { const o = pool[k](); o.give(o.n); return [o.img, o.n, o.name]; });
     const nw = Object.values(GATE).filter(f => f.lv && f.lv > from && f.lv <= to).map(f => f.n).concat(SEEDS.filter(x => x.active && seedLv(x.key) > from && seedLv(x.key) <= to).map(x => x.name.replace('Bibit ', '') + ' (baru)'));
-    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? ' · Terbuka: <b>' + nw.join(', ') + '</b>' : ''), items });
+    rwShow({ title: 'Naik Level!', ribbon: 'yellow', sub: 'Level ' + to + (nw.length ? '<br><small>Terbuka: <b>' + nw.slice(0, 2).join(', ') + (nw.length > 2 ? ' +' + (nw.length - 2) + ' lagi' : '') + '</b></small>' : ''), items });
   }
   onLevelUp = (from, to) => {
     Snd.sfx('harvest', 200);
