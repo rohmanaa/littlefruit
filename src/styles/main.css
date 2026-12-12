@@ -688,7 +688,7 @@
 .ab.sk { background:url("../assets/images/btn/sq_blank_g.webp") center/100% 100% no-repeat; border:0; border-radius:0; box-shadow:none; }
 .ab.sk > img:first-child { top:calc(14*var(--u)); }
 #bPercepat { width:calc(112*var(--u)); height:calc(112*var(--u)); left:calc(802*var(--u)); top:calc(308*var(--u)); background:url("../assets/images/btn/circ_blank_p.webp") center/100% 100% no-repeat; border:0; border-radius:0; box-shadow:none; }
-#bPercepat > img { filter:drop-shadow(0 calc(4*var(--u)) 0 rgba(40,10,80,.45)); }
+#bPercepat > img { width:calc(84*var(--u)); transform:translate(-50%,-50%); filter:drop-shadow(0 calc(4*var(--u)) 0 rgba(40,10,80,.45)); }
 #ihasil { background:none; border:0; border-radius:0; box-shadow:none; }
 #ihasil::before { content:""; position:absolute; inset:0; border:0 solid transparent; border-width:0 calc(46*var(--u)); border-image:url("../assets/images/btn/pill_cream.webp") 0 54 0 54 fill / 0 calc(46*var(--u)) 0 calc(46*var(--u)) stretch; pointer-events:none; }
 #ihasil > * { position:relative; }
@@ -2062,3 +2062,4 @@
 #fx-full .fx-it b { position:absolute; right:calc(-6*var(--u)); bottom:calc(-8*var(--u)); font-size:calc(66*var(--u)); font-weight:400; color:#fff; -webkit-text-stroke:calc(9*var(--u)) #1a1208; paint-order:stroke fill; }
 #fx-full .fx-tap { position:absolute; bottom:calc(120*var(--u)); left:0; right:0; text-align:center; color:#fff6dc; font-size:calc(66*var(--u)); -webkit-text-stroke:calc(9*var(--u)) #0b1c42; paint-order:stroke fill; animation:rwfBlink 1.4s ease-in-out infinite; }
 @keyframes rwfBlink { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.55; transform:scale(.97); } }
+#stkgo { display:none !important; }  /* tombol Rumah Kaca sekarang ada di bPercepat */

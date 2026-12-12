@@ -1538,7 +1538,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('ptGrid').innerHTML = h;
     $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
   }
-  $('bPercepat').addEventListener('click', () => { renderPots(); $('potpick').hidden = false; });
+  $('bPercepat').addEventListener('click', () => { closeInv(); $('stek').hidden = false; renderStek(); });
   $('ptClose').addEventListener('click', () => { $('potpick').hidden = true; });
   function usePotion(key) {
     if (S.potions[key] <= 0) return;
@@ -1629,7 +1629,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       S.ferts = S.ferts || {}; S.seeds = S.seeds || {}; S.potions = S.potions || {};
       fix(S.ferts, FERTS.map(f => f.type)); fix(S.seeds, ['apel', 'stroberi', 'semangka', 'wortel', 'tomat', 'jagung']); fix(S.potions, POTIONS.map(x => x.key)); }
     if (!S.cut) S.cut = { biasa: 0, bagus: 0, emas: 0 };
-    if (!S.slots) S.slots = [null, null, null, null, null, null];
+    if (!S.stkSlots) S.stkSlots = [null, null, null, null, null, null];
     if (S.unlHouse === undefined) { S.unlHouse = S.lv >= 10; S.houseKey = S.houseIn = S.unlHouse; }
     { const MIG = { basket: 'sickle', gloves: 'pickaxe', hat: 'fork', boots: 'hoe' };   // alat lama -> alat baru (efek setara)
       Object.keys(MIG).forEach(o => { if (S.toolsOwned && S.toolsOwned[o]) { S.toolsOwned[MIG[o]] = true; if (S.toolsOn && S.toolsOn[o]) S.toolsOn[MIG[o]] = true; } if (S.toolsOwned) delete S.toolsOwned[o]; if (S.toolsOn) delete S.toolsOn[o]; }); }
@@ -1820,8 +1820,9 @@ import { PL, QS, S, mk } from './stores/state.js';
   // halaman rumah kaca: 6 slot tempat menanam ranting (pusat slot dalam satuan u, di atas dasar batu)
   const STK_POS = [[213, 746], [470, 746], [727, 746], [213, 1096], [470, 1096], [727, 1096]];
   function renderStek() {
+    if (!S.cut) S.cut = { biasa: 0, bagus: 0, emas: 0 }; if (!S.stkSlots) S.stkSlots = [null, null, null, null, null, null];
     const box = $('stkSlots'); box.innerHTML = '';
-    S.slots.forEach((c, i) => {
+    S.stkSlots.forEach((c, i) => {
       const b = document.createElement('button'); b.className = 'stk-slot' + (c ? ' full' : ''); b.dataset.i = i;
       b.style.left = 'calc(' + STK_POS[i][0] + ' * var(--u))'; b.style.top = 'calc(' + STK_POS[i][1] + ' * var(--u))';
       b.innerHTML = c ? `<img class="spot" src="${ASSET_PREFIX.pot + (S.potUse || 'clay') + '.webp'}" alt=""><img class="smound" src="src/assets/images/soil/mound.webp" alt=""><img class="sp" src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/stek/slot_plus.webp" alt="">';   // pakai pot default dari Shop
@@ -1833,12 +1834,12 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (!have.length) { toast('Belum ada ranting. Stek dulu di Rawat'); return; }
     stkOv('stekPick', '<div class="stk-head"><b>Tanam di Rumah Kaca</b></div>' + have.map(k => `<button class="stk-pick" data-stk="${k}"><img src="${CUT[k].img}" alt=""><span>${CUT[k].name}</span><em>×${S.cut[k]}</em></button>`).join('') + '<button class="stk-x" data-stk="close" aria-label="Tutup">×</button>', act => {
       if (act === 'close') return stkHide('stekPick');
-      S.cut[act]--; S.slots[i] = { t: act }; stkHide('stekPick'); renderStek(); render(); toast(CUT[act].name + ' ditanam');
+      S.cut[act]--; S.stkSlots[i] = { t: act }; stkHide('stekPick'); renderStek(); render(); toast(CUT[act].name + ' ditanam');
     });
   }
   $('stkSlots').addEventListener('click', e => {
     const b = e.target.closest('.stk-slot'); if (!b) return; const i = +b.dataset.i;
-    if (S.slots[i]) { toast(CUT[S.slots[i].t].name + ' sedang ditanam'); return; }
+    if (S.stkSlots[i]) { toast(CUT[S.stkSlots[i].t].name + ' sedang ditanam'); return; }
     stekPick(i);
   });
   function openStek() { closeInv(); $('stek').hidden = false; renderStek(); }
