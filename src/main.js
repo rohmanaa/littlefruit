@@ -1410,6 +1410,7 @@
       if (raining() && p.planted) p.wStage = stageOf(p.grow);
       bub.hidden = !b;
       if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? 'src/assets/images/soil/shovel.webp' : V2 + BUB[b][1] + '.webp'); }
+      { const ps = el.querySelector('.pseed'); const sd = 'src/assets/images/seeds/' + cropOf(p) + '.webp'; if (ps && ps.getAttribute('src') !== sd) ps.src = sd; }
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
       el.querySelector('.pfc').style.width = Math.max(6, Math.min(100, p.grow)) + '%';
     });
