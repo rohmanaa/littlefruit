@@ -99,11 +99,11 @@ export const SEEDS = [
 export const aktifChip = `<span class="tagon"><img src="${ASSET.v2_kd_sprout}" alt=""><b>Aktif</b></span>`;
 
 export const POTIONS = [
-    { id: 'pGrow',   key: 'grow',   name: 'Ramuan Tumbuh', img: 'pt_grow',   price: 300, perk: 'Tumbuh +15% di petak terpilih' },
-    { id: 'pWater',  key: 'water',  name: 'Ramuan Air',    img: 'pt_water',  price: 150, perk: 'Air petak terisi penuh' },
-    { id: 'pFlower', key: 'flower', name: 'Ramuan Subur',  img: 'pt_flower', price: 400, perk: 'Pupuk aktif 3 menit tanpa pupuk' },
-    { id: 'pApple',  key: 'apple',  name: 'Ramuan Panen',  img: 'pt_apple',  gem: 8,     perk: 'Hasil panen petak +3 apel' },
-    { id: 'pGrape',  key: 'grape',  name: 'Ramuan Ilmu',   img: 'pt_grape',  gem: 5,     perk: '+150 XP langsung' }
+    { id: 'pGrow',   key: 'grow',   name: 'Ramuan Tumbuh', img: 'potions/pt_grow',   price: 300, perk: 'Tumbuh +15% di petak terpilih' },
+    { id: 'pWater',  key: 'water',  name: 'Ramuan Air',    img: 'potions/pt_water',  price: 150, perk: 'Air petak terisi penuh' },
+    { id: 'pFlower', key: 'flower', name: 'Ramuan Subur',  img: 'potions/pt_flower', price: 400, perk: 'Pupuk aktif 3 menit tanpa pupuk' },
+    { id: 'pApple',  key: 'apple',  name: 'Ramuan Panen',  img: 'potions/pt_apple',  gem: 8,     perk: 'Hasil panen petak +3 apel' },
+    { id: 'pGrape',  key: 'grape',  name: 'Ramuan Ilmu',   img: 'potions/pt_grape',  gem: 5,     perk: '+150 XP langsung' }
   ];
 
 export const SH = ASSET_DIR.shop;
@@ -199,13 +199,13 @@ export const ROUTE = { Home: 'home', Peta: 'peta', Rawat: 'rawat', Inventori: 'i
 
 export const TAB_OF = Object.fromEntries(Object.entries(ROUTE).map(([k, v]) => [v, k]));
 
-export const QI = ASSET_DIR.images, QV = QI + 'v2/';
+export const QI = ASSET_DIR.images, QV = QI;
 
-export const QIC = { basket: QV + 'kd_basket.webp', can: QI + 'tools/tool_can.webp', seed: QV + 'kd_sprout.webp', soil: ASSET.fert_soil, apple: QI + 'fruits/apple.webp',
-                shop: QV + 'nv_ic_shop.webp', pot: QI + 'pots/pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'tg_gift.webp',
-                book: QI + 'ui/ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'crops/stage_5.webp', plot: QI + 'v2/rw_i_shovel.webp', target: QV + 'tg_apple.webp' };
+export const QIC = { basket: QV + 'ui/icons/kd_basket.webp', can: QI + 'tools/tool_can.webp', seed: QV + 'ui/icons/kd_sprout.webp', soil: ASSET.fert_soil, apple: QI + 'fruits/apple.webp',
+                shop: QV + 'nav/nv_ic_shop.webp', pot: QI + 'pots/pot_wood.webp', deco: QI + 'tools/lantern.webp', fence: QI + 'tools/fence.webp', gift: QV + 'ui/tg/tg_gift.webp',
+                book: QI + 'ui/ui_book.webp', cal: QI + 'icons/calendar.webp', cal7: QI + 'btn/sq_cal_b.webp', tree: QI + 'crops/stage_5.webp', plot: QI + 'garden/rw_i_shovel.webp', target: QV + 'ui/tg/tg_apple.webp' };
 
-export const QR = { gold: QV + 'hd_coin.webp', gem: QV + 'hd_gem.webp', soil: QI + 'fert/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'pt_grow.webp', xp: QI + 'ui/bars/res_star.webp' };
+export const QR = { gold: QV + 'hud/hd_coin.webp', gem: QV + 'hud/hd_gem.webp', soil: QI + 'fert/soil.webp', seed: PK + 'bag_apple.webp', potion: QV + 'potions/pt_grow.webp', xp: QI + 'ui/bars/res_star.webp' };
 
 export const QRN = { gold: 'Gold', gem: 'Gem', soil: 'Pupuk Kompos', seed: 'Bibit Apel', potion: 'Ramuan Tumbuh', xp: 'XP' };
 
@@ -221,15 +221,15 @@ export const ACAT = { plant: 'Berkebun', harvest: 'Panen Buah', koleksi: 'Koleks
 
 export const ACAT_GIFT = { gem: 100, gold: 2000 };
 
-export const ACI = Object.assign({}, QIC, { prune: QI + 'tools/pruners.webp', map: QV + 'nv_ic_map.webp', gold: QV + 'hd_coin.webp', crown: QV + 'sd_ic_crown.webp' });
+export const ACI = Object.assign({}, QIC, { prune: QI + 'tools/pruners.webp', map: QV + 'nav/nv_ic_map.webp', gold: QV + 'hud/hd_coin.webp', crown: QV + 'ui/sd/sd_ic_crown.webp' });
 
 export const ACHEST = QI + 'daily/chest_red.webp';
 
 export const DI = ASSET_DIR.images, DKEY = 'lf_daily';
 
 export const DIT = {
-    gold:  { n: 'Gold',        img: DI + 'v2/hd_coin.webp',        d: 'Mata uang untuk membeli bibit, pupuk, dan alat di Toko.' },
-    gem:   { n: 'Gem',         img: DI + 'v2/hd_gem.webp',         d: 'Mata uang langka untuk item spesial di Toko.' },
+    gold:  { n: 'Gold',        img: DI + 'hud/hd_coin.webp',        d: 'Mata uang untuk membeli bibit, pupuk, dan alat di Toko.' },
+    gem:   { n: 'Gem',         img: DI + 'hud/hd_gem.webp',         d: 'Mata uang langka untuk item spesial di Toko.' },
     seed:  { n: 'Bibit Apel',  img: PK + 'bag_apple.webp',    d: 'Bibit untuk ditanam di petak kebun (menu Rawat).' },
     can:   { n: 'Penyiram',    img: DI + 'tools/tool_can.webp',          d: 'Alat untuk menyiram tanaman di kebunmu. Siram jadi +50 air.' },
     chest: { n: 'Peti Hadiah', img: DI + 'daily/chest_red.webp',   d: 'Masuk ke Inventori. Buka untuk mendapat Gold, Gem, pupuk, dan ramuan.' }
@@ -296,7 +296,7 @@ export const CX = [228, 460, 695, 215, 462, 710, 207, 465, 725, 195, 465, 742];
 export const AS = ASSET_DIR.apple_stages;
 
 export const SP = { sprout: ['@rawat_1', 92], bush: ['@rawat_2', 88], flower: ['@rawat_3', 126],
-               fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['rw_t_dead', 130] };
+               fruit: ['@rawat_4', 127], ready: ['@rawat_5', 182], dead: ['garden/rw_t_dead', 130] };
 
 export const CP = ASSET_DIR.crops, CK = 0.27;
 
@@ -324,7 +324,7 @@ export const PREP = [null,
     { t: 'Beri pupuk', h: 'Tap tombol Pupuk', b: 'bag', btn: 'bPupuk' },
     { t: 'Beri air', h: 'Tap tombol Siram', b: 'water', btn: 'bSiram' }];
 
-export const BUB = { cherry: ['rw_b_cherry'], water: ['rw_b_water'], shovel: ['rw_b_empty', 'rw_i_shovel'], seed: ['rw_b_empty', 'rw_i_seed'], bag: ['rw_b_empty', 'rw_i_bag'] };
+export const BUB = { cherry: ['garden/rw_b_cherry'], water: ['garden/rw_b_water'], shovel: ['garden/rw_b_empty', 'garden/rw_i_shovel'], seed: ['garden/rw_b_empty', 'garden/rw_i_seed'], bag: ['garden/rw_b_empty', 'garden/rw_i_bag'] };
 
 export const ROWY = [688, 866, 1048, 1232];
 

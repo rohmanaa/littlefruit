@@ -816,13 +816,13 @@ import { PL, QS, S, mk } from './stores/state.js';
     });
     const list = QUESTS[qTab]; let h = '';
     if (qTab === 'utama') h += `<img class="qban" src="${QI}shop/q_utama.webp" alt="Kisah Utama Fruvia">`;
-    if (qTab === 'event') h += `<div class="qbanw"><img class="qban" src="${QI}shop/q_event.webp" alt="Festival Buah"><div class="qtime"><img src="${QV}ic_clock.webp" alt=""><span>Sisa Waktu<b id="qTimer">${evLeft()}</b></span></div></div>`;
+    if (qTab === 'event') h += `<div class="qbanw"><img class="qban" src="${QI}shop/q_event.webp" alt="Festival Buah"><div class="qtime"><img src="${QV}ui/icons/ic_clock.webp" alt=""><span>Sisa Waktu<b id="qTimer">${evLeft()}</b></span></div></div>`;
     if (qTab !== 'utama') {
       const n = qCount(qTab), tot = list.length, hd = QHEAD[qTab], ready = qBonusReady(qTab);
       let gifts = '';
       for (let i = 0; i < 5; i++) {
         const need = Math.ceil(tot * (i + 1) / 5), got = n >= need, last = i === 4;
-        gifts += `<span class="qg ${got ? 'got' : ''} ${last && ready ? 'ready' : ''} ${last && S.qBonus[qTab] ? 'open' : ''}" ${last ? 'data-bonus="' + qTab + '"' : ''}><img src="${QV}tg_gift.webp" alt="">${got && !(last && ready) ? '<i class="ck"></i>' : ''}</span>`;
+        gifts += `<span class="qg ${got ? 'got' : ''} ${last && ready ? 'ready' : ''} ${last && S.qBonus[qTab] ? 'open' : ''}" ${last ? 'data-bonus="' + qTab + '"' : ''}><img src="${QV}ui/tg/tg_gift.webp" alt="">${got && !(last && ready) ? '<i class="ck"></i>' : ''}</span>`;
       }
       h += `<div class="qprog"><img class="qpi" src="${QIC[hd.ic]}" alt=""><div class="qpt"><span>Progres ${hd.n}</span><b>${n} / ${tot}</b></div>
         <div class="qpb"><div class="qpbar"><i style="width:${n / tot * 100}%"></i></div><div class="qgifts">${gifts}</div></div></div>`;
@@ -929,7 +929,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       return `<div class="qrow main acrow ${st}" data-adet="${c.id}"><img class="qi" src="${ACI[c.ic]}" alt=""><div class="qm"><b>${c.t}<em>${st === 'done' ? 'Tamat' : 'Stage ' + ROM[s]}</em></b><p>${c.d(st === 'done' ? c.g[4] : g)}</p><div class="qbar"><i style="width:${st === 'done' ? 100 : v / g * 100}%"></i><span>${fmt(st === 'done' ? c.g[4] : v)} / ${fmt(st === 'done' ? c.g[4] : g)}</span></div></div><div class="acrw"><small>Hadiah</small><div class="acr">${aRewardHtml(r)}</div></div>${btn}</div>`;
     }).join('');
     const k = aTab, d = aCatDone(k), t = aCatTot(k), ready = d >= t && !S.aCatGift[k];
-    $('acCat').innerHTML = `<img class="acci" src="${ACI[{ plant: 'seed', harvest: 'basket', koleksi: 'book', ekonomi: 'gold', jelajah: 'map' }[k]]}" alt=""><div class="acct"><small>Progress Kategori</small><b>${ACAT[k]}</b></div><div class="qbar"><i style="width:${d / t * 100}%"></i><span>${d} / ${t}</span></div><button class="acgift ${ready ? 'ready' : ''}" data-acgift="${k}"><img src="${QV}tg_gift.webp" alt="">${S.aCatGift[k] ? '<i class="ck"></i>' : ''}</button>`;
+    $('acCat').innerHTML = `<img class="acci" src="${ACI[{ plant: 'seed', harvest: 'basket', koleksi: 'book', ekonomi: 'gold', jelajah: 'map' }[k]]}" alt=""><div class="acct"><small>Progress Kategori</small><b>${ACAT[k]}</b></div><div class="qbar"><i style="width:${d / t * 100}%"></i><span>${d} / ${t}</span></div><button class="acgift ${ready ? 'ready' : ''}" data-acgift="${k}"><img src="${QV}ui/tg/tg_gift.webp" alt="">${S.aCatGift[k] ? '<i class="ck"></i>' : ''}</button>`;
   }
   function aGive(r) {
     if (r.gold) S.gold += r.gold; if (r.gem) S.gem += r.gem; if (r.soil) addTo(S.ferts, 'soil', r.soil);
@@ -941,7 +941,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const c = aChain(id); if (!c || aState(c) !== 'claim') return;
     const r = ASTG[aSt(c)], stg = aSt(c); S.aSt[id] = stg + 1; aGive(r); render(); renderAch(); qUpdate();
     $('acDet').hidden = true;
-    const list = [r.gold && ['Gold', QV + 'hd_coin.webp', r.gold], r.gem && ['Gem', QV + 'hd_gem.webp', r.gem], r.soil && ['Pupuk Kompos', QI + 'fert/soil.webp', r.soil], r.xp && ['XP', QI + 'btn/ic_star.webp', r.xp], ['Peti Hadiah', ACHEST, r.chest]].filter(Boolean);
+    const list = [r.gold && ['Gold', QV + 'hud/hd_coin.webp', r.gold], r.gem && ['Gem', QV + 'hud/hd_gem.webp', r.gem], r.soil && ['Pupuk Kompos', QI + 'fert/soil.webp', r.soil], r.xp && ['XP', QI + 'btn/ic_star.webp', r.xp], ['Peti Hadiah', ACHEST, r.chest]].filter(Boolean);
     $('agBody').innerHTML = `<img class="acbig" src="${ACHEST}" alt=""><small>${c.t} • Stage ${ROM[stg]}</small><div class="acgot">${list.map(x => `<span><img src="${x[1]}" alt=""><b>x${fmt(x[2])}</b></span>`).join('')}</div><p>Peti masuk ke Inventori.</p><button class="ubtn" id="agOk">OK</button>`;
     $('acGot').hidden = false; $('agOk').onclick = () => { $('acGot').hidden = true; };
   }
@@ -977,7 +977,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     }
     const rib = o.ribbon || 'red';
     const hero = o.hero === 'crown'
-      ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-crown" src="src/assets/images/v2/sd_ic_crown.webp" alt="">' + (o.badge != null ? '<div class="fx-star"><img src="src/assets/images/kit/star.webp" alt=""><b>' + o.badge + '</b></div>' : '') + '</div>'
+      ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-crown" src="src/assets/images/ui/sd/sd_ic_crown.webp" alt="">' + (o.badge != null ? '<div class="fx-star"><img src="src/assets/images/kit/star.webp" alt=""><b>' + o.badge + '</b></div>' : '') + '</div>'
       : o.hero ? '<div class="fx-hero"><img class="fx-rays" src="src/assets/images/daily/rays.webp" alt=""><img class="fx-img" src="' + o.hero + '" alt="">' + (o.badge != null ? '<div class="fx-day">' + o.badge + '</div>' : '') + '</div>' : '';
     const conf = Array.from({ length: 34 }, () => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23a', '#e8423a', '#ff9d2e', '#fff3b0', '#c23a2a'][Math.floor(Math.random() * 5)] + ';animation-delay:' + (Math.random() * 3).toFixed(2) + 's;animation-duration:' + (2.6 + Math.random() * 2.4).toFixed(2) + 's"></i>').join('');
     m.innerHTML = '<div class="fx-beams"></div><div class="fx-conf">' + conf + '</div>'
@@ -1020,7 +1020,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('drFill').style.width = Math.max(0, Math.min(100, (st - base - 7) / 21 * 100)) + '%';
     $('drLead').style.width = Math.min(100, (st - base) / 7 * 100) + '%';
     $('drMiles').innerHTML = DMILE.map((m, i) => { const day = base + (i + 1) * 7;
-      return `<button class="dmile m${i} ${st >= day ? 'got' : ''}" data-mile="${day}" aria-label="Bonus hari ${day}"><img src="${DI}v2/tg_gift.webp" alt=""><i></i><b>${day}</b></button>`; }).join('');
+      return `<button class="dmile m${i} ${st >= day ? 'got' : ''}" data-mile="${day}" aria-label="Bonus hari ${day}"><img src="${DI}ui/tg/tg_gift.webp" alt=""><i></i><b>${day}</b></button>`; }).join('');
     let h = '';
     for (let day = page + 1; day <= page + 10; day++) {
       const r = dReward(day), k = Object.keys(r)[0], got = day <= st, now_ = !done && day === focus;
@@ -1222,8 +1222,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     const el = document.createElement('div');
     el.className = 'plot r' + (Math.floor(i / 3) + 1); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
     el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="' + ASSET_DIR.seeds + 'apple.webp" alt=""><div class="ptime"></div>' +
-      '<div class="pbar"><img class="tr" src="' + V2 + 'rw_track.webp" alt=""><div class="pfc"><img src="' + V2 + 'rw_fill.webp" alt=""></div></div>' +
-      '<img class="pplus" src="' + V2 + 'rw_plus.webp" alt="Tanam"><div class="plk"><img src="' + ASSET.ui_btn_lock + '" alt=""><b></b></div>';
+      '<div class="pbar"><img class="tr" src="' + V2 + 'garden/rw_track.webp" alt=""><div class="pfc"><img src="' + V2 + 'garden/rw_fill.webp" alt=""></div></div>' +
+      '<img class="pplus" src="' + V2 + 'garden/rw_plus.webp" alt="Tanam"><div class="plk"><img src="' + ASSET.ui_btn_lock + '" alt=""><b></b></div>';
     plotsEl.appendChild(el); plotEls.push(el);
     el.addEventListener('click', e => onPlot(i, e));
   });
@@ -1268,7 +1268,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : needWater(p) ? 'water' : needFert(p) ? 'bag' : null;
       if (raining() && p.planted) p.wStage = stageOf(p.grow);
       bub.hidden = !b;
-      if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'rw_i_shovel' ? ASSET.soil_shovel : V2 + BUB[b][1] + '.webp'); }
+      if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'garden/rw_i_shovel' ? ASSET.soil_shovel : V2 + BUB[b][1] + '.webp'); }
       { const ps = el.querySelector('.pseed'); const sd = ASSET_DIR.seeds + cropOf(p) + '.webp'; if (ps && ps.getAttribute('src') !== sd) ps.src = sd; }
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
       el.querySelector('.pfc').style.width = Math.max(6, Math.min(100, p.grow)) + '%';
@@ -1528,7 +1528,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   $('bPangkas').addEventListener('click', () => stekOpen());
   // ---- ramuan: dipakai ke petak terpilih ----
   function renderPots() {
-    let h = `<div class="scard"><div class="im"><img src="${V2}rw_i_potion.webp" alt=""></div><h4>Percepat</h4><p>Tumbuh +25% di petak terpilih</p>
+    let h = `<div class="scard"><div class="im"><img src="${V2}garden/rw_i_potion.webp" alt=""></div><h4>Percepat</h4><p>Tumbuh +25% di petak terpilih</p>
       <button class="sbuy ${S.gem >= 5 ? '' : 'poor'}" data-fast="1"><i class="gemi"></i>5</button></div>`;
     POTIONS.forEach(it => {
       const n = S.potions[it.key];
@@ -1682,8 +1682,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     const seedKs = Object.keys(SEED_LV).filter(k => SEED_LV[k] <= L), nk = Object.keys(SEED_LV).find(k => SEED_LV[k] > from && SEED_LV[k] <= to);
     const ferK = L < 10 ? 'soil' : L < 20 ? 'chicken' : 'cow', potK = pick(['grow', 'water', 'flower']);
     const pool = [
-      () => ({ img: QV + 'hd_coin.webp', n: rnd(80, 150) * L * n, name: 'Koin', give: q => { S.gold += q; } }),
-      () => ({ img: QV + 'hd_gem.webp', n: rnd(2, 4 + Math.floor(L / 3)) * n, name: 'Gem', give: q => { S.gem += q; } }),
+      () => ({ img: QV + 'hud/hd_coin.webp', n: rnd(80, 150) * L * n, name: 'Koin', give: q => { S.gold += q; } }),
+      () => ({ img: QV + 'hud/hd_gem.webp', n: rnd(2, 4 + Math.floor(L / 3)) * n, name: 'Gem', give: q => { S.gem += q; } }),
       () => { const k = nk || pick(seedKs), sd = SEEDS.find(x => x.key === k); return { img: sd.img, n: rnd(2, 3 + Math.floor(L / 4)) * n, name: sd.name, give: q => { S.seeds[k] = (S.seeds[k] || 0) + q; } }; },
       () => { const f = FERTS.find(x => x.type === ferK); return { img: f.img, n: rnd(1, 2 + Math.floor(L / 5)) * n, name: f.name, give: q => { addTo(S.ferts, ferK, q); } }; },
       () => { const pt = POTIONS.find(x => x.key === potK); return { img: QV + pt.img + '.webp', n: rnd(1, 2) * n, name: pt.name, give: q => { addTo(S.potions, potK, q); } }; }
@@ -1726,7 +1726,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (S.cleaned && !S.unlInv) setTimeout(() => unlockFeat('inv'), 900);
     else if (S.harvN >= 2 && !S.giftFirst) {   // panen kedua: hadiah main pertama
       S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render();
-      setTimeout(() => rwShow({ title: 'Hadiah Pertama!', ribbon: 'yellow', sub: 'Selamat! Panen keduamu berhasil.', items: [[QV + 'hd_coin.webp', FIRST_GIFT.gold, 'Koin'], [QV + 'hd_gem.webp', FIRST_GIFT.gem, 'Gem'], [SEEDS.find(x => x.key === 'apel').img, FIRST_GIFT.seed, 'Bibit Apel']] }), 1200);
+      setTimeout(() => rwShow({ title: 'Hadiah Pertama!', ribbon: 'yellow', sub: 'Selamat! Panen keduamu berhasil.', items: [[QV + 'hud/hd_coin.webp', FIRST_GIFT.gold, 'Koin'], [QV + 'hud/hd_gem.webp', FIRST_GIFT.gem, 'Gem'], [SEEDS.find(x => x.key === 'apel').img, FIRST_GIFT.seed, 'Bibit Apel']] }), 1200);
     }
   }
   const inPrep = () => PL.some(p => !p.planted && p.prep > 0);

@@ -28,19 +28,19 @@ html:not(.ready) body{overflow:hidden}
 <main class="screen" id="screen">
   <div class="bg" aria-hidden="true"></div>
   <div class="ly ly-mid">
-  <div class="a pv" id="pmap"><img class="pbg" id="pbgImg" src="src/assets/images/v2/bg_peta.webp" alt=""><div id="pnodes"></div></div>
-  <img class="a grass" style="left:calc(345*var(--u));top:calc(1010*var(--u));width:calc(100*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
-  <img class="a grass" style="left:calc(405*var(--u));top:calc(1098*var(--u));width:calc(70*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
-  <img class="a grass" style="left:calc(655*var(--u));top:calc(1100*var(--u));width:calc(66*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
-  <img class="a grass" style="left:calc(110*var(--u));top:calc(1262*var(--u));width:calc(70*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
-  <img class="a grass" style="left:calc(800*var(--u));top:calc(1262*var(--u));width:calc(84*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
-  <img class="a grass" style="left:calc(300*var(--u));top:calc(1390*var(--u));width:calc(60*var(--u))" src="src/assets/images/v2/grass.webp" alt="">
+  <div class="a pv" id="pmap"><img class="pbg" id="pbgImg" src="src/assets/images/backgrounds/bg_peta.webp" alt=""><div id="pnodes"></div></div>
+  <img class="a grass" style="left:calc(345*var(--u));top:calc(1010*var(--u));width:calc(100*var(--u))" src="src/assets/images/backgrounds/grass.webp" alt="">
+  <img class="a grass" style="left:calc(405*var(--u));top:calc(1098*var(--u));width:calc(70*var(--u))" src="src/assets/images/backgrounds/grass.webp" alt="">
+  <img class="a grass" style="left:calc(655*var(--u));top:calc(1100*var(--u));width:calc(66*var(--u))" src="src/assets/images/backgrounds/grass.webp" alt="">
+  <img class="a grass" style="left:calc(110*var(--u));top:calc(1262*var(--u));width:calc(70*var(--u))" src="src/assets/images/backgrounds/grass.webp" alt="">
+  <img class="a grass" style="left:calc(800*var(--u));top:calc(1262*var(--u));width:calc(84*var(--u))" src="src/assets/images/backgrounds/grass.webp" alt="">
+  <img class="a grass" style="left:calc(300*var(--u));top:calc(1390*var(--u));width:calc(60*var(--u))" src="src/assets/images/backgrounds/grass.webp" alt="">
   <section class="a" id="plant" hidden>
     <img class="pot-back" src="src/assets/images/pots/pot_clay.webp" alt="">
     <img class="tree" id="tree" src="src/assets/images/crops/stage_1.webp" alt="">
     <img class="pot-front" src="src/assets/images/pots/pot_clay.webp" alt="">
   </section>
-  <div class="a" id="bigw" hidden><img id="big" src="src/assets/images/v2/tree_big.webp" alt="Pohon apel"></div>
+  <div class="a" id="bigw" hidden><img id="big" src="src/assets/images/garden/tree_big.webp" alt="Pohon apel"></div>
   <div class="a" id="hit"></div>
   <button class="a hm" id="hotHouse" data-feat="house" aria-label="Masuk rumah"></button>
   <button class="a hm" id="hotBox" aria-label="Kotak" style="display:none"></button>
@@ -57,8 +57,8 @@ html:not(.ready) body{overflow:hidden}
       <div id="rwdecor"><img id="dcLantern" src="src/assets/images/rawat/lantern.webp" alt=""><img id="dcScare" src="src/assets/images/rawat/scarecrow.webp" alt=""><img id="dcWell" src="src/assets/images/rawat/well.webp" alt=""></div>
       <div id="plots" class="rw"></div>
       <div id="tpop" hidden><i class="pa"></i>
-        <button class="a ab sk" id="bSekop"><img src="src/assets/images/v2/rw_i_shovel.webp" alt=""><b>Sekop</b></button>
-        <button class="a ab sk" id="bBibit"><img src="src/assets/images/v2/rw_i_seed.webp" alt=""><b>Bibit</b></button>
+        <button class="a ab sk" id="bSekop"><img src="src/assets/images/garden/rw_i_shovel.webp" alt=""><b>Sekop</b></button>
+        <button class="a ab sk" id="bBibit"><img src="src/assets/images/garden/rw_i_seed.webp" alt=""><b>Bibit</b></button>
         <button class="a ab sk sky" id="bPupuk" data-feat="pupuk"><img src="src/assets/images/fert/soil.webp" alt=""><b>Pupuk</b><em class="bdg" id="bdgP">3</em></button>
         <button class="a ab sk skb" id="bSiram"><img src="src/assets/images/tools/watering_can_flower.webp" alt=""><b>Siram</b></button>
         <button class="a ab sk sko" id="bPangkas" data-feat="pangkas"><img src="src/assets/images/tools/pruners.webp" alt=""><b>Stek</b></button>
@@ -75,24 +75,24 @@ html:not(.ready) body{overflow:hidden}
     <div class="a" id="hdpanel"><img src="src/assets/images/pack/profile_bar.webp" alt=""></div>
   <div class="a nm gb" id="nm">PetaniBuah</div>
   <div class="a lvt gb">Lv. <span id="lv">25</span></div>
-  <div class="a" id="xpbox"><img class="tr fill" style="position:absolute" src="src/assets/images/v2/hd_xptrack.webp" alt=""><div id="xpclip"><img src="src/assets/images/v2/hd_xpfill.webp" alt=""></div><b class="center gb" id="xptxt">620/1000</b></div>
-  <div class="a" id="avatar"><img src="src/assets/images/v2/hd_avatar.webp" alt=""></div>
-  <img class="a" id="ring" src="src/assets/images/v2/hd_ring.webp" alt="">
+  <div class="a" id="xpbox"><img class="tr fill" style="position:absolute" src="src/assets/images/hud/hd_xptrack.webp" alt=""><div id="xpclip"><img src="src/assets/images/hud/hd_xpfill.webp" alt=""></div><b class="center gb" id="xptxt">620/1000</b></div>
+  <div class="a" id="avatar"><img src="src/assets/images/hud/hd_avatar.webp" alt=""></div>
+  <img class="a" id="ring" src="src/assets/images/hud/hd_ring.webp" alt="">
   <button class="a" id="profbtn" aria-label="Profil Pemain"></button>
 
   <div class="cw cur2" id="curGold">
-    <img class="c cpill" src="src/assets/images/v2/hd_pill1.webp" alt=""><div class="c gt center cval" id="gold">12.450</div>
-    <img class="c cico" src="src/assets/images/v2/hd_coin.webp" alt=""></div>
+    <img class="c cpill" src="src/assets/images/hud/hd_pill1.webp" alt=""><div class="c gt center cval" id="gold">12.450</div>
+    <img class="c cico" src="src/assets/images/hud/hd_coin.webp" alt=""></div>
   <div class="cw cur2" id="curGem">
-    <img class="c cpill" src="src/assets/images/v2/hd_pill2.webp" alt=""><div class="c gt center cval" id="gem">320</div>
-    <img class="c cico gem" src="src/assets/images/v2/hd_gem.webp" alt=""></div>
-  <div class="a" id="tgpanel"><img class="fill" src="src/assets/images/v2/tg_panel.webp" alt=""></div>
-  <img class="a" id="tgapple" src="src/assets/images/v2/tg_apple.webp" alt="">
+    <img class="c cpill" src="src/assets/images/hud/hd_pill2.webp" alt=""><div class="c gt center cval" id="gem">320</div>
+    <img class="c cico gem" src="src/assets/images/hud/hd_gem.webp" alt=""></div>
+  <div class="a" id="tgpanel"><img class="fill" src="src/assets/images/ui/tg/tg_panel.webp" alt=""></div>
+  <img class="a" id="tgapple" src="src/assets/images/ui/tg/tg_apple.webp" alt="">
   <div class="a" id="tgttl">Apel</div>
-  <div class="a" id="tgtrack"><img class="fill" style="position:absolute" src="src/assets/images/v2/tg_track.webp" alt=""><div id="tgclip"><img src="src/assets/images/v2/tg_fill.webp" alt=""></div><b class="center gb" id="tgnum">255/600</b></div>
-  <button class="a" id="tggift"><img src="src/assets/images/v2/tg_gift.webp" alt=""></button>
-  <div class="a" id="timer"><img class="fill" style="position:absolute" src="src/assets/images/v2/tg_timer.webp" alt=""><b class="center gb" id="timetxt">12m</b></div>
-  <button class="a rw" id="rwtg" aria-label="Target Panen"><img class="tga" src="src/assets/images/v2/tg_apple.webp" alt=""><span>Target Panen</span><b id="rwtgnum">0/600</b></button>
+  <div class="a" id="tgtrack"><img class="fill" style="position:absolute" src="src/assets/images/ui/tg/tg_track.webp" alt=""><div id="tgclip"><img src="src/assets/images/ui/tg/tg_fill.webp" alt=""></div><b class="center gb" id="tgnum">255/600</b></div>
+  <button class="a" id="tggift"><img src="src/assets/images/ui/tg/tg_gift.webp" alt=""></button>
+  <div class="a" id="timer"><img class="fill" style="position:absolute" src="src/assets/images/ui/tg/tg_timer.webp" alt=""><b class="center gb" id="timetxt">12m</b></div>
+  <button class="a rw" id="rwtg" aria-label="Target Panen"><img class="tga" src="src/assets/images/ui/tg/tg_apple.webp" alt=""><span>Target Panen</span><b id="rwtgnum">0/600</b></button>
   <div class="a rw" id="ipanel">
     <div id="idet"><b class="dt">Detail Pohon</b>
       <div class="dr"><span>Kelembapan</span><div class="dbar"><i id="dMoist"></i></div><em id="dMoistT">0%</em></div>
@@ -100,20 +100,20 @@ html:not(.ready) body{overflow:hidden}
       <div class="dr"><span>Pupuk</span><em class="w" id="dFert"></em></div>
       <div class="dr"><span>Pangkas</span><em class="w" id="dPrune"></em></div>
     </div>
-    <img class="fill" src="src/assets/images/v2/tg_panel.webp" alt="">
-    <img class="a" id="iapple" src="src/assets/images/v2/tg_apple.webp" alt="">
+    <img class="fill" src="src/assets/images/ui/tg/tg_panel.webp" alt="">
+    <img class="a" id="iapple" src="src/assets/images/ui/tg/tg_apple.webp" alt="">
     <b class="a iname" id="iname">Pohon Apel</b>
-    <div class="a istat"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><i id="istxt">Proses Pertumbuhan</i></div>
-    <div class="a" id="itrack"><img class="fill" src="src/assets/images/v2/tg_track.webp" alt=""><div id="ifclip"><img src="src/assets/images/v2/tg_fill.webp" alt=""></div><b id="itime">00:31:55</b></div>
+    <div class="a istat"><img src="src/assets/images/nav/nv_ic_sprout.webp" alt=""><i id="istxt">Proses Pertumbuhan</i></div>
+    <div class="a" id="itrack"><img class="fill" src="src/assets/images/ui/tg/tg_track.webp" alt=""><div id="ifclip"><img src="src/assets/images/ui/tg/tg_fill.webp" alt=""></div><b id="itime">00:31:55</b></div>
     
-    <button class="a" id="iinfo" aria-label="Info" hidden><img src="src/assets/images/v2/rw_info.webp" alt=""></button>
+    <button class="a" id="iinfo" aria-label="Info" hidden><img src="src/assets/images/garden/rw_info.webp" alt=""></button>
     <button class="a" id="ihandle" aria-label="Detail"><i></i></button>
   </div>
 
-  <button class="a plate" style="top:calc(175*var(--u))" id="questBtn" data-feat="quest"><img class="pl" src="src/assets/images/v2/sd_plate1.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_quest.webp" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_quest.webp" style="width:calc(82*var(--u))" alt=""><img class="badge" src="src/assets/images/v2/sd_badge.webp" alt=""><i class="qd" id="questDot" hidden></i></button>
-  <button class="a plate" style="top:calc(335*var(--u))" id="daily"><img class="pl" src="src/assets/images/v2/sd_plate2.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_reward.webp" style="top:calc(28*var(--u));width:calc(86*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_reward.webp" style="width:calc(101*var(--u))" alt=""><img class="badge" id="dailyBadge" src="src/assets/images/v2/sd_badge.webp" alt=""></button>
-  <button class="a plate" style="top:calc(493*var(--u))" id="achBtn" data-feat="quest"><img class="pl" src="src/assets/images/v2/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/v2/sd_ic_crown.webp" style="top:calc(22*var(--u));width:calc(100*var(--u))" alt=""><img class="lb" src="src/assets/images/v2/sd_lbl_ach.webp" style="width:calc(140*var(--u))" alt=""></button>
-  <button class="a plate plate-r" id="koleksiBtn" data-feat="koleksi" style="top:calc(175*var(--u))"><img class="pl" src="src/assets/images/v2/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/icons/journal.webp" alt=""><span class="lb tl-k gb">Koleksi</span></button>
+  <button class="a plate" style="top:calc(175*var(--u))" id="questBtn" data-feat="quest"><img class="pl" src="src/assets/images/ui/sd/sd_plate1.webp" alt=""><img class="ic" src="src/assets/images/ui/sd/sd_ic_quest.webp" style="top:calc(22*var(--u));width:calc(94*var(--u))" alt=""><img class="lb" src="src/assets/images/ui/sd/sd_lbl_quest.webp" style="width:calc(82*var(--u))" alt=""><img class="badge" src="src/assets/images/ui/sd/sd_badge.webp" alt=""><i class="qd" id="questDot" hidden></i></button>
+  <button class="a plate" style="top:calc(335*var(--u))" id="daily"><img class="pl" src="src/assets/images/ui/sd/sd_plate2.webp" alt=""><img class="ic" src="src/assets/images/ui/sd/sd_ic_reward.webp" style="top:calc(28*var(--u));width:calc(86*var(--u))" alt=""><img class="lb" src="src/assets/images/ui/sd/sd_lbl_reward.webp" style="width:calc(101*var(--u))" alt=""><img class="badge" id="dailyBadge" src="src/assets/images/ui/sd/sd_badge.webp" alt=""></button>
+  <button class="a plate" style="top:calc(493*var(--u))" id="achBtn" data-feat="quest"><img class="pl" src="src/assets/images/ui/sd/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/ui/sd/sd_ic_crown.webp" style="top:calc(22*var(--u));width:calc(100*var(--u))" alt=""><img class="lb" src="src/assets/images/ui/sd/sd_lbl_ach.webp" style="width:calc(140*var(--u))" alt=""></button>
+  <button class="a plate plate-r" id="koleksiBtn" data-feat="koleksi" style="top:calc(175*var(--u))"><img class="pl" src="src/assets/images/ui/sd/sd_plate3.webp" alt=""><img class="ic" src="src/assets/images/icons/journal.webp" alt=""><span class="lb tl-k gb">Koleksi</span></button>
   <button class="a pv pnav" id="pPrev" aria-label="Dunia sebelumnya"><img src="src/assets/images/pack/nav_left.webp" alt=""></button>
   <button class="a pv pnav" id="pNext" aria-label="Dunia berikutnya"><img src="src/assets/images/pack/nav_right.webp" alt=""></button>
   <div class="a pv" id="pTitle"><img src="src/assets/images/pack/map_title.webp" alt=""><b>Peta Biome</b></div>
@@ -184,10 +184,10 @@ html:not(.ready) body{overflow:hidden}
       <div class="shop-head"><b class="gt">Koleksi</b><button id="kClose" aria-label="Tutup koleksi"><img src="src/assets/images/ui/ui_btn_close.webp" alt=""></button></div>
       <div class="shop-tabs" id="kTabs"><button data-kt="all" class="on">Semua</button><button data-kt="common">Common</button><button data-kt="uncommon">Uncommon</button><button data-kt="rare">Rare</button><button data-kt="epic">Epic</button></div>
       <div class="kprog">
-        <img class="kb" src="src/assets/images/v2/kd_basket.webp" alt="">
+        <img class="kb" src="src/assets/images/ui/icons/kd_basket.webp" alt="">
         <div class="kc"><span>Koleksi Kamu:</span><b id="kCount">6/18</b></div>
-        <div class="ktrack"><img class="kt" src="src/assets/images/v2/rw_track.webp" alt=""><div class="kfill" id="kFill"><img src="src/assets/images/v2/rw_fill.webp" alt=""></div><b id="kPct">33%</b></div>
-        <button class="kgift" id="kGift" aria-label="Hadiah koleksi"><img src="src/assets/images/v2/tg_gift.webp" alt=""></button>
+        <div class="ktrack"><img class="kt" src="src/assets/images/garden/rw_track.webp" alt=""><div class="kfill" id="kFill"><img src="src/assets/images/garden/rw_fill.webp" alt=""></div><b id="kPct">33%</b></div>
+        <button class="kgift" id="kGift" aria-label="Hadiah koleksi"><img src="src/assets/images/ui/tg/tg_gift.webp" alt=""></button>
       </div>
       <div class="kgrid" id="kGrid"></div>
       <div class="kdetail" id="kDetail"></div>
@@ -233,12 +233,12 @@ html:not(.ready) body{overflow:hidden}
   </div>
   <div class="itoast" id="invToast"><img src="src/assets/images/inv/ic_check.webp" alt=""><span id="invToastTx"></span></div>
   <div data-modal="modal" data-title="Beli?" data-title-id="mTitle" data-close-id="mX">
-    <div class="mqty" id="mQty"><button id="qMinus" aria-label="Kurangi"><img src="src/assets/images/v2/qty_minus.webp" alt=""></button><div class="qn"><img src="src/assets/images/v2/qty_num.webp" alt=""><b id="qNum">1</b></div><button id="qPlus" aria-label="Tambah"><img src="src/assets/images/v2/qty_plus.webp" alt=""></button></div><div class="mp" id="mPrice"></div>
+    <div class="mqty" id="mQty"><button id="qMinus" aria-label="Kurangi"><img src="src/assets/images/ui/icons/qty_minus.webp" alt=""></button><div class="qn"><img src="src/assets/images/ui/icons/qty_num.webp" alt=""><b id="qNum">1</b></div><button id="qPlus" aria-label="Tambah"><img src="src/assets/images/ui/icons/qty_plus.webp" alt=""></button></div><div class="mp" id="mPrice"></div>
     <button class="qmax" id="qMax" hidden>Jual semua</button>
     <div class="ubtns"><button class="ubtn b" id="mNo">Batal</button><button class="ubtn" id="mYes">Beli</button></div>
   </div>
   <button class="a rw" id="ispeed" aria-label="Percepat dengan gem" hidden><img src="src/assets/images/kit/btn_yellow.webp" alt=""><span>⚡<img src="src/assets/images/shop/ic_gem.webp" alt=""><b id="ispeedN">1</b></span></button>
-  <button class="a rw" id="bPercepat" aria-label="Rumah Kaca"><img src="src/assets/images/v2/rw_i_greenhouse.webp" alt=""><em class="bdg" id="bdgR" hidden>0</em></button>
+  <button class="a rw" id="bPercepat" aria-label="Rumah Kaca"><img src="src/assets/images/garden/rw_i_greenhouse.webp" alt=""><em class="bdg" id="bdgR" hidden>0</em></button>
     <div data-modal="seedpick" data-sheet data-title="Pilih Bibit" data-close-id="spClose">
       <button class="spar" id="rawat-seed-prev" aria-label="Sebelumnya">&#8249;</button>
       <div id="spGrid"></div>
@@ -262,7 +262,7 @@ html:not(.ready) body{overflow:hidden}
   <input type="hidden" id="kcKind">
   <div data-modal="ach" data-title="Pencapaian" data-close-id="acX" data-size="lg">
     <div class="acsum" id="acSum"></div>
-    <div class="shop-tabs qtabs actabs" id="acTabs"><button data-at="plant" class="on"><img src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><span>Berkebun</span><i class="qdot" hidden></i></button><button data-at="harvest"><img src="src/assets/images/fruits/apple.webp" alt=""><span>Panen</span><i class="qdot" hidden></i></button><button data-at="koleksi"><img src="src/assets/images/ui/ui_book.webp" alt=""><span>Koleksi</span><i class="qdot" hidden></i></button><button data-at="ekonomi"><img src="src/assets/images/v2/hd_coin.webp" alt=""><span>Ekonomi</span><i class="qdot" hidden></i></button><button data-at="jelajah"><img src="src/assets/images/v2/nv_ic_map.webp" alt=""><span>Eksplorasi</span><i class="qdot" hidden></i></button></div>
+    <div class="shop-tabs qtabs actabs" id="acTabs"><button data-at="plant" class="on"><img src="src/assets/images/nav/nv_ic_sprout.webp" alt=""><span>Berkebun</span><i class="qdot" hidden></i></button><button data-at="harvest"><img src="src/assets/images/fruits/apple.webp" alt=""><span>Panen</span><i class="qdot" hidden></i></button><button data-at="koleksi"><img src="src/assets/images/ui/ui_book.webp" alt=""><span>Koleksi</span><i class="qdot" hidden></i></button><button data-at="ekonomi"><img src="src/assets/images/hud/hd_coin.webp" alt=""><span>Ekonomi</span><i class="qdot" hidden></i></button><button data-at="jelajah"><img src="src/assets/images/nav/nv_ic_map.webp" alt=""><span>Eksplorasi</span><i class="qdot" hidden></i></button></div>
     <div class="qbody acbody" id="acBody"></div>
     <div class="accat" id="acCat"></div>
   </div>
@@ -274,12 +274,12 @@ html:not(.ready) body{overflow:hidden}
 
   <div class="ly ly-bot">
 
-  <img class="a" id="navbar" src="src/assets/images/v2/nv_bar.webp" alt="">
-  <button class="a tab" data-tab="Peta" data-feat="peta" style="left:calc(0.0*var(--u));--dx:calc(19*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_map.webp" alt=""><span class="tl gb">Peta</span></button>
-  <button class="a tab" data-tab="Rawat" style="left:calc(188.2*var(--u));--dx:calc(7*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_sprout.webp" alt=""><span class="tl gb">Rawat</span></button>
-  <button class="a tab active" data-tab="Home" style="left:calc(376.4*var(--u));--dx:calc(0*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_home.webp" alt=""><span class="tl gb">Home</span></button>
-  <button class="a tab" data-tab="Inventori" data-feat="inv" style="left:calc(564.6*var(--u));--dx:calc(-3*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_bag.webp" alt=""><span class="tl gb">Inventori</span></button>
-  <button class="a tab" data-tab="Shop" data-feat="shop" style="left:calc(752.8*var(--u));--dx:calc(-16*var(--u))"><img class="tile" src="src/assets/images/v2/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/v2/nv_ic_shop.webp" alt=""><span class="tl gb">Shop</span></button>
+  <img class="a" id="navbar" src="src/assets/images/nav/nv_bar.webp" alt="">
+  <button class="a tab" data-tab="Peta" data-feat="peta" style="left:calc(0.0*var(--u));--dx:calc(19*var(--u))"><img class="tile" src="src/assets/images/nav/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/nav/nv_ic_map.webp" alt=""><span class="tl gb">Peta</span></button>
+  <button class="a tab" data-tab="Rawat" style="left:calc(188.2*var(--u));--dx:calc(7*var(--u))"><img class="tile" src="src/assets/images/nav/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/nav/nv_ic_sprout.webp" alt=""><span class="tl gb">Rawat</span></button>
+  <button class="a tab active" data-tab="Home" style="left:calc(376.4*var(--u));--dx:calc(0*var(--u))"><img class="tile" src="src/assets/images/nav/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/nav/nv_ic_home.webp" alt=""><span class="tl gb">Home</span></button>
+  <button class="a tab" data-tab="Inventori" data-feat="inv" style="left:calc(564.6*var(--u));--dx:calc(-3*var(--u))"><img class="tile" src="src/assets/images/nav/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/nav/nv_ic_bag.webp" alt=""><span class="tl gb">Inventori</span></button>
+  <button class="a tab" data-tab="Shop" data-feat="shop" style="left:calc(752.8*var(--u));--dx:calc(-16*var(--u))"><img class="tile" src="src/assets/images/nav/nv_yellow.webp" alt=""><img class="ic" src="src/assets/images/nav/nv_ic_shop.webp" alt=""><span class="tl gb">Shop</span></button>
 </div>
 </main>
 

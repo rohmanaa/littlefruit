@@ -3,7 +3,8 @@
 Status terakhir:
 - **Tahap 0 — selesai** (`constants/assets.js` dibuat; path literal di `main.js`, `constants/data.js`, `utils/helpers.js` diganti `ASSET.*` / `ASSET_DIR.*` / `ASSET_PREFIX.*`).
 - **Tahap 1 — sebagian selesai**: 8 duplikat dihapus (kebanyakan dengan isi byte-identik, diverifikasi md5 sebelum hapus). Grup `fert/soil` + `v2/rw_i_bag` ditunda (lihat catatan).
-- **Tahap 2 — sebagian selesai**: 103 file lepas di `images/` root sudah dipindah ke folder tujuan (`crops/`, `pots/`, `badges/`, `ui/`, `ui/bars/`, `ui/tags/`, `tools/`, `garden/`) dengan `git mv`. Folder yang sudah ada (`fert/`, `kit/`, `shop/`, `v2/`, `weather/`, dan seterusnya) belum disentuh.
+- **Tahap 2 — selesai untuk `images/` root dan `v2/`** (lihat catatan di bawah). Folder lain yang sudah ada (`fert/`, `kit/`, `shop/`, `weather/`, dll) belum diubah.
+- (rincian sebelumnya) **Tahap 2 — sebagian selesai**: 103 file lepas di `images/` root sudah dipindah ke folder tujuan (`crops/`, `pots/`, `badges/`, `ui/`, `ui/bars/`, `ui/tags/`, `tools/`, `garden/`) dengan `git mv`. Folder yang sudah ada (`fert/`, `kit/`, `shop/`, `v2/`, `weather/`, dan seterusnya) belum disentuh.
 - **Tahap 3–4 — belum dimulai.**
 
 ## Catatan hasil tahap 0 dan 1
@@ -98,3 +99,10 @@ src/assets/
 - Verifikasi: 404 nol di layar yang dibuka; jumlah aset yang diminta tetap 636; alur tanam identik; semua literal aset ada di disk (sisa yang tampak hilang adalah template literal dengan variabel, sudah dicek satu per satu).
 - Perbandingan piksel Rawat dan Home tidak bisa dipakai di sini: cuaca acak, dan base serta versi baru kebetulan berbeda cuaca (hujan vs cerah). Shop, Peta, dan Inventori bersih.
 - Folder yang sudah ada tapi belum dirapikan (`v2/` 117 file, `fert/`, `kit/`, `shop/`) masuk tahap 2 lanjutan. Pemindahan `v2/` berisiko karena `V2 + name` dipakai banyak tempat dan tiap nama harus dipetakan ke folder barunya.
+
+## Catatan tahap 2 lanjutan (v2/)
+- `v2/` (118 file) dibagi ke: `backgrounds/`, `hud/`, `nav/`, `potions/`, `garden/`, `ui/icons/`, `ui/cr/`, `ui/ft/`, `ui/sd/`, `ui/tg/`.
+- Basis `ASSET_DIR.v2` sekarang `images/`, dan `QV = QI`. Semua pemakaian `V2 + nama` / `QV + nama` memakai subfolder lengkap, misalnya `V2 + BUB[b][0] + '.webp'` dengan nilai `'garden/rw_b_empty'`.
+- **Bug yang ditemukan dan diperbaiki**: penulisan ulang nama dasar mengubah `class="bg"` di HTML menjadi `class="backgrounds/bg"` (nama `bg` juga dipakai sebagai class). Latar Peta hilang karena elemen `.bg` tidak lagi punya kelas. Sekarang dikembalikan, dan regresi hilang (Peta 1 px beda).
+- Pelajaran: penulisan ulang nama tanpa ekstensi harus memeriksa `class`/`id` di HTML dan CSS. Pemeriksaan "nama tersisa" dan tes 404 di semua route (termasuk Peta) wajib dijalankan.
+- Verifikasi: 881 path literal ada di disk; tidak ada nama `v2` tersisa tanpa subfolder; 404 nol di semua route; alur tanam identik; perbandingan piksel: Peta 1 px, Home 4 px, Shop 0, Rawat dan Inventori hanya beda animasi/cuaca.

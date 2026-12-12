@@ -63,9 +63,9 @@ export const invSrc = e => e.k === 'pot' ? ASSET_PREFIX.pot + e.it.id + '.webp' 
 export const rakStyle = i => { const r = Math.floor(i / 2), c = i % 2; return 'left:' + ((RAK.cx[c] - RAK.sw / 2) / RAK.w * 100).toFixed(2) + '%;top:' + ((RAK.floor[r] - RAK.sh) / RAK.h * 100).toFixed(2) + '%;width:' + (RAK.sw / RAK.w * 100).toFixed(2) + '%;height:' + (RAK.sh / RAK.h * 100).toFixed(2) + '%'; };
 
 export const IVIEW_F = () => ({   // tiap objek di ruangan punya halaman & fungsi sendiri
-    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', ASSET.fert_soil], ['pot', 'Pot', ASSET.pot_clay], ['stek', 'Stek', 'src/assets/images/stek/g_1.webp'], ['paket', 'Paket', V2 + 'tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
+    main: { title: 'Inventori', first: 'item', tabs: [['item', 'Item', ASSET.fert_soil], ['pot', 'Pot', ASSET.pot_clay], ['stek', 'Stek', 'src/assets/images/stek/g_1.webp'], ['paket', 'Paket', V2 + 'ui/tg/tg_gift.webp'], ['spesial', 'Spesial', SH + 'ic_spesial.webp']] },
     fridge: { title: 'Kulkas', first: 'kulkas', tabs: [['kulkas', 'Kulkas', FR + 'apple.webp'], ['tas', 'Tas', SH + 'ic_item.webp']] },
-    tools: { title: 'Rak Alat', first: 'alat', tabs: [['alat', 'Alat', V2 + 'rw_i_shovel.webp']] }
+    tools: { title: 'Rak Alat', first: 'alat', tabs: [['alat', 'Alat', V2 + 'garden/rw_i_shovel.webp']] }
   });
 
 export const invPlot = e => e.k === 'fert' || e.k === 'potion' || e.k === 'seed';
@@ -90,7 +90,7 @@ export const rwHtml = (rw, cls = '') => Object.keys(rw).map(k => `<span class="q
 
 export const ownCount = o => Object.keys(o || {}).filter(k => o[k]).length;
 
-export const aRewardHtml = r => { const cur = r.gem ? ['gem', QV + 'hd_gem.webp', r.gem] : ['gold', QV + 'hd_coin.webp', r.gold];
+export const aRewardHtml = r => { const cur = r.gem ? ['gem', QV + 'hud/hd_gem.webp', r.gem] : ['gold', QV + 'hud/hd_coin.webp', r.gold];
     return `<span><img src="${cur[1]}" alt=""><b>x${fmt(cur[2])}</b></span><span><img class="ch" src="${ACHEST}" alt=""><b>x${r.chest}</b></span>`; };
 
 export const dayNo = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
