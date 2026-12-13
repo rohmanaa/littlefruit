@@ -49,3 +49,15 @@ test('needFertOf sama dengan rumus lama (acak 4000 kasus)', () => {
     assert.equal(needFertOf(p, { now, fertStock }), old(p, now, fertStock));
   }
 });
+
+import { homeYield, plotYield, earnValue } from '../src/services/harvest.js';
+test('hasil panen dan nilai jual sama dengan rumus lama (acak 3000 kasus)', () => {
+  for (let i = 0; i < 3000; i++) {
+    const fr = Math.floor(rnd() * 9), ty = Math.floor(rnd() * 4), pr = Math.floor(rnd() * 4), pb = 3 + Math.floor(rnd() * 3);
+    assert.equal(homeYield(fr, ty, pr, pb), fr + (fr ? ty : 0) + pr * pb);
+    const yb = 8 + Math.floor(rnd() * 4), cy = Math.floor(rnd() * 5), fy = pick([undefined, 0, 2, 5]);
+    assert.equal(plotYield(yb, cy, pr, pb, fy), yb - 8 + cy + pr * pb + (fy || 0));
+    const n = Math.floor(rnd() * 40), per = pick([undefined, 20, 35, 60]), mult = 1 + rnd() * 0.5 + rnd() * 0.3;
+    assert.equal(earnValue(n, per, mult), Math.round(n * (per || 35) * mult));
+  }
+});

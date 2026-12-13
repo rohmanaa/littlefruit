@@ -7,6 +7,7 @@ import { ALLW, wState } from './stores/state.js';
 import { SAVE_VERSION, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
 import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garden.js';
+import { homeYield, plotYield, earnValue } from './services/harvest.js';
 import { $ } from './utils/dom.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -67,7 +68,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   const yieldOf = () => 8 + toolFx('yield');
   const potFx = k => (POT.fx && POT.fx[k]) || 0;   // efek pot yang dipakai (lihat POTS)
   const tapMax = () => TAP_MAX + potFx('tap');
-  const earnOf = (n, per) => Math.round(n * (per || 35) * (1 + toolFx('earn') + potFx('earn')));
+  const earnOf = (n, per) => earnValue(n, per, 1 + toolFx('earn') + potFx('earn'));
   const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
   const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
   const drainMult = () => Math.max(.2, 1 - toolFx('drain')) * Wx.drain();
@@ -198,7 +199,7 @@ import { PL, QS, S, mk } from './stores/state.js';
 
   // ================= PANEN =================
   function harvest(x, y) {
-    const n = FRUITS[stage] + (FRUITS[stage] ? toolFx('yield') : 0) + S.pruned * pruneBonus(), earn = earnOf(n); S.pruned = 0;
+    const n = homeYield(FRUITS[stage], toolFx('yield'), S.pruned, pruneBonus()), earn = earnOf(n); S.pruned = 0;
     S.collected = Math.min(S.goal, S.collected + n); S.gold += earn; S.exp += xpOf(n); S.dex.apple = 1; addFruit('apple', n); qadd('harvest', n); afterHarvest();
     floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40);
     S.grow = 0; stage = 0; S.planted = false; S.prep = 0; Snd.sfx('harvest', 200);
@@ -900,7 +901,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (p === S) harvest(x, y);
     else {
       const ck = cropOf(p), cd = DEX.find(f => f.id === ck);
-      const n = yieldOf() - 8 + CROPS[ck].yield + p.pruned * pruneBonus() + (p.fertYield || 0), earn = earnOf(n, cd.sell);
+      const n = plotYield(yieldOf(), CROPS[ck].yield, p.pruned, pruneBonus(), p.fertYield), earn = earnOf(n, cd.sell);
       S.gold += earn; S.exp += xpOf(n); S.dex[ck] = 1; addFruit(ck, n); qadd('harvest', n); if (ck === 'apple') S.collected = Math.min(S.goal, S.collected + n);
       floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0; p.fertYield = 0; Snd.sfx('harvest', 200);
       bump($('curGold'));
