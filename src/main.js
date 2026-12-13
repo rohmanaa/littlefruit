@@ -14,7 +14,7 @@ import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble } from './services/plot-view.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { FX, HAND_F, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
+import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
 import { initFridge, openFridge, renderFridge } from './views/fridge.js';
@@ -1030,7 +1030,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (!canDig(p.prep)) { stepMsg(p); return; }
     pourAt(i, 'dig');
     const hit = toolActive('trowel') ? 1400 : 2900;   // sekop: gali cepat; tangan: lambat
-    playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); }, hit, toolActive('trowel') ? null : HAND_F);
+    playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); }, hit, toolActive('trowel') ? null : handFrames(p.prep));
   });
   $('bBibit').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel];

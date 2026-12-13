@@ -5,7 +5,11 @@ import { ASSET } from '../constants/assets.js';
 import { $ } from '../utils/dom.js';
 
 export const FX = { water: ASSET.tool_can, fert: ASSET.fert_soil, dig: ASSET.tools_trowel };
-export const HAND_F = Array.from({ length: 10 }, (_, i) => 'src/assets/images/tools/hand/hand_' + (i + 1) + '.webp');
+const handPath = n => 'src/assets/images/tools/hand/hand_' + n + '.webp';
+export const HAND_F = Array.from({ length: 10 }, (_, i) => handPath(i + 1));
+// frame per langkah tangan (prep): 1 gali (menggali ke bawah), 3 urug (menyapu tanah), 4 ratakan (tap-tap dengan kilau)
+export const HAND_STEP = { 1: [2, 3, 7, 8], 3: [5, 6], 4: [4, 9] };
+export const handFrames = prep => HAND_STEP[prep] && HAND_STEP[prep].map(handPath);
 
 let deps = null;
 export function initGardenFx(d) { deps = d; }
