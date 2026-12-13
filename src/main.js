@@ -1730,13 +1730,22 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('stek-lobby-pot').classList.toggle('is-claim', pend > 0);
     // isi rak sesuai kondisi: ranting di kiri, pot (+ tanaman, + gold siap klaim) di kanan
     const X = [[19.5, 30, 40.5], [59.5, 70, 80.5]], Y = [52.2, 62.8], box = $('stek-lobby-items'); let html = '';
+    // ukuran tanah mengikuti mulut tiap pot: [pusat x %, tepi bawah tanah % dari tinggi pot, lebar tanah % dari lebar pot, rasio tinggi/lebar gambar pot]
+    const SOIL = [[50, 25, 70, 1.017], [50, 24, 66, .937], [50, 22, 62, .943], [49, 25, 64, .943], [50, 24, 68, 1.033], [50, 25, 68, .993]];
+    const WU = 92, SOIL_AR = 2.3;
+    const soilFor = (i, withPlant) => {
+      const [cx, by, w, r] = SOIL[i], sw = WU * w / 100, sh = sw / SOIL_AR, ph = WU * r, top = ph * by / 100 - sh, left = WU * cx / 100 - sw / 2;
+      const soil = `<img class="stek-lobby-soil" src="src/assets/images/garden/greenhouse/soil.webp" alt="" style="left:calc(${left.toFixed(1)}*var(--lu));top:calc(${top.toFixed(1)}*var(--lu));width:calc(${sw.toFixed(1)}*var(--lu));height:calc(${sh.toFixed(1)}*var(--lu))">`;
+      const base = top + sh * .62;   // pangkal tanaman menancap di tanah
+      return { soil, plantStyle: `left:calc(${(WU * cx / 100).toFixed(1)}*var(--lu));bottom:calc(${(ph - base).toFixed(1)}*var(--lu))` };
+    };
     const potEl = (x, y, i, plant, tag, empty) => `<div class="stek-lobby-it${empty ? ' is-empty' : ''}" style="left:${x}%;top:${y}%">${plant}<img class="stek-lobby-pot" src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">${tag}</div>`;
     for (let i = 0; i < 6; i++) {
       const sx = X[0][i % 3], sy = Y[i < 3 ? 0 : 1], px = X[1][i % 3];
       const c = (S.stkSlots || [])[i];
-      html += potEl(sx, sy, i, c ? `<img class="stek-lobby-soil" src="src/assets/images/garden/greenhouse/soil.webp" alt=""><img class="stek-lobby-pl is-cut" src="${CUT[c.t].img}" alt="">` : '', '', !c);
+      { const f = soilFor(i); html += potEl(sx, sy, i, c ? f.soil + `<img class="stek-lobby-pl is-cut" src="${CUT[c.t].img}" alt="" style="${f.plantStyle}">` : '', '', !c); }
       const q = (S.potSlots || [])[i];
-      html += potEl(px, sy, i, q && !q.need ? `<img class="stek-lobby-soil" src="src/assets/images/garden/greenhouse/soil.webp" alt=""><img class="stek-lobby-pl" src="src/assets/images/crops/${potStageImg(q)}.webp" alt="">` : '',
+      html += potEl(px, sy, i, q && !q.need ? soilFor(i).soil + `<img class="stek-lobby-pl" src="src/assets/images/crops/${potStageImg(q)}.webp" alt="" style="${soilFor(i).plantStyle}">` : '',
         q && !q.need && q.pend > 0 ? `<b class="stek-lobby-coin">+${q.pend}</b>` : q && q.need ? '<b class="stek-lobby-coin is-need">Stek</b>' : '', !q);
     }
     box.innerHTML = html;

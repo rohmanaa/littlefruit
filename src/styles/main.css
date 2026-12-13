@@ -2011,10 +2011,10 @@
 /* ranting ditanam di pot default */
 .stk-slot.full img { margin:0; }
 .stk-slot.full img.spot { position:absolute; left:50%; bottom:calc(34*var(--u)); width:calc(150*var(--u)); max-height:none; transform:translateX(-50%); animation:none; }
-.stk-slot.full img.sp { position:absolute; left:50%; bottom:calc(138*var(--u)); width:calc(120*var(--u)); max-height:calc(130*var(--u)); margin-left:calc(-60*var(--u)); transform-origin:50% 100%; z-index:2; }
+.stk-slot.full img.sp { position:absolute; left:50%; bottom:calc(152*var(--u)); width:calc(120*var(--u)); max-height:calc(130*var(--u)); margin-left:calc(-60*var(--u)); transform-origin:50% 100%; z-index:2; }
 
 /* tanah di dalam pot */
-.stk-slot.full img.smound { position:absolute; left:50%; bottom:calc(122*var(--u)); width:calc(84*var(--u)); margin-left:calc(-42*var(--u)); animation:none; z-index:1; }
+.stk-slot.full img.smound { position:absolute; left:50%; bottom:calc(146*var(--u)); width:calc(105*var(--u)); height:calc(46*var(--u)); max-height:none; object-fit:fill; margin-left:calc(-52.5*var(--u)); animation:none; z-index:1; }
 .stek-pot-slot.full img.sp { bottom:calc(124*var(--u)); width:calc(112*var(--u)); margin-left:calc(-56*var(--u)); }
 
 /* bibit jatuh ke lubang: lebih kecil, terkubur sebagian */
@@ -2087,8 +2087,8 @@
 .stek-lobby-it img { display:block; width:100%; height:auto; filter:drop-shadow(0 calc(4*var(--lu)) calc(5*var(--lu)) rgba(0,0,0,.35)); }
 .stek-lobby-it.is-empty { opacity:.45; }
 .stek-lobby-it .stek-lobby-pot { position:relative; z-index:1; }
-.stek-lobby-it .stek-lobby-pl { position:absolute; z-index:3; left:50%; bottom:66%; width:78%; transform:translateX(-50%); filter:none; }
-.stek-lobby-it .stek-lobby-pl.is-cut { width:56%; bottom:66%; }
+.stek-lobby-it .stek-lobby-pl { position:absolute; z-index:3; width:70%; transform:translateX(-50%); filter:none; }
+.stek-lobby-it .stek-lobby-pl.is-cut { width:52%; }
 .stek-lobby-coin { z-index:4; position:absolute; right:calc(-14*var(--lu)); top:calc(-34*var(--lu)); font-size:calc(24*var(--lu)); font-weight:800; color:#5a2e0e; background:linear-gradient(#fff2a8,#ffc83a); border:calc(2*var(--lu)) solid #c0781f; border-radius:999px; padding:calc(2*var(--lu)) calc(10*var(--lu)); animation:stkGlow 1.4s ease-in-out infinite; }
 .stek-lobby-coin.is-need { background:#e9d8b8; border-color:#a07a4a; animation:none; }
-img.stek-lobby-soil { position:absolute; z-index:2; left:50%; top:4%; width:54%; height:auto; transform:translateX(-50%); filter:none; }
+img.stek-lobby-soil { position:absolute; z-index:2; filter:none; object-fit:fill; }
