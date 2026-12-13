@@ -8,7 +8,7 @@ import { SAVE_VERSION, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
 import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garden.js';
 import { earnValue, homeYield, plotHarvest, xpValue } from './services/harvest.js';
-import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
+import { canDig, canSeed, canWaterPlant, fertBlock, fertPatch, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/plot-view.js';
@@ -1060,15 +1060,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   function checkFert(soft) {
     const p = PL[sel];
     if (!p) { toast('Pilih petak dulu'); return null; }
-    if (!p.planted) {
-      if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return null; }
-      if (!canFert(p.prep)) { stepMsg(p); return null; }
-    } else {
-      if (p.dead) { toast('Pohon sudah layu'); return null; }
-      if (p.fert2) { toast('Tanaman ini sudah dipupuk'); return null; }
-      if (now() < p.fertEnd) { toast('Pupuk masih aktif ' + mmss(p.fertEnd - now())); return null; }
-    }
-    if (S.fertStock <= 0 && !soft) { toast(S.unlShop ? 'Pupuk habis. Beli di Shop' : 'Pupuk habis. Dapatkan dari hadiah level'); return null; }
+    const b = fertBlock(p, { soft, fertStock: S.fertStock, unlShop: S.unlShop, now: now(), left: mmss(p.fertEnd - now()) });
+    if (b) { if (b.step) stepMsg(p); else toast(b.msg); return null; }
     return p;
   }
   function renderFertPick() {
@@ -1081,8 +1074,9 @@ import { PL, QS, S, mk } from './stores/state.js';
     FX.fert = f.img; pourAt(i, 'fert');
     playTool('fert', () => {
       S.ferts[type]--; fertFx(i); qadd('fert'); S.exp += 3;
-      if (!p.planted) { p.prep = 6; floatText('Pupuk meresap', 'fert', ...pc(i)); }
-      else { p.fertEnd = now() + f.ms * (p === S ? POT.fert : 1); p.fertMult = f.mult; p.fertYield = f.yield || 0; p.fert2 = true; p.nextFert = p.fertEnd + 120000; floatText('Subur x' + f.mult.toLocaleString('id-ID'), 'fert', ...pc(i)); }
+      Object.assign(p, fertPatch(p, f, { now: now(), potMult: p === S ? POT.fert : 1 }));
+      if (!p.planted) floatText('Pupuk meresap', 'fert', ...pc(i));
+      else floatText('Subur x' + f.mult.toLocaleString('id-ID'), 'fert', ...pc(i));
       levelCheck(); render();
     });
   }
