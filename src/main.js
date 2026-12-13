@@ -6,7 +6,7 @@ import { qadd } from './services/progress.js';
 import { ALLW, wState } from './stores/state.js';
 import { SAVE_VERSION, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
-import { growMultOf, growRateOf } from './services/garden.js';
+import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garden.js';
 import { $ } from './utils/dom.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -88,7 +88,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   // Gelembung perawatan: air muncul setiap ganti tahap (atau saat tanah layu), pupuk cukup sekali lagi saat pohon sudah besar
      // air sekali per tahap tumbuh
-  const needFert = p => p.planted && !p.dead && p.grow >= 50 && p.grow < 90 && !p.fert2 && now() >= p.fertEnd && S.fertStock > 0;
+  const needFert = p => needFertOf(p, { now: now(), fertStock: S.fertStock });
   let stage = stageOf(S.grow), lastWater = waterLv();
   // Ukuran pohon di Home = progres target panen (collected/goal), bukan tahap tumbuh pohon yang sedang ditanam
   const viewIdx = () => Math.max(0, Math.min(7, Math.floor(S.collected / S.goal * 8)));
@@ -804,7 +804,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   
   
-  const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
+  const pCare = p => careMultOf(p.moist, p === S ? SOIL_M[soilLv()] : 1, WATER_M, tier);
   const pRate = p => growRateOf({ auto: AUTO, lv: S.lv, spd: CROPS[cropOf(p)].spd, weather: Wx.grow(), care: pCare(p), bonus: 1 + toolFx('grow') + potFx('grow'), fertActive: now() < p.fertEnd, fertMult: p.fertMult, defaultFert: FERT_MULT });          // % tumbuh per detik
   
   

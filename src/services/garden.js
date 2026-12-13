@@ -10,3 +10,13 @@ export function growRateOf({ auto, lv, spd, weather, care, bonus, fertActive, fe
 export function growMultOf({ care, bonus, fertActive, fertMult, defaultFert }) {
   return care * bonus * (fertActive ? (fertMult || defaultFert) : 1);
 }
+
+// Pengaruh siram (tier air) dikali pengaruh tanah. soilM = 1 untuk tanaman yang bukan tanaman utama.
+export function careMultOf(moist, soilM, waterM, tierOf) {
+  return waterM[tierOf(moist)] * soilM;
+}
+
+// Pohon butuh pupuk: sudah tumbuh setengah, belum dipupuk, pupuk aktif sudah habis, stok ada.
+export function needFertOf(p, { now, fertStock }) {
+  return p.planted && !p.dead && p.grow >= 50 && p.grow < 90 && !p.fert2 && now >= p.fertEnd && fertStock > 0;
+}

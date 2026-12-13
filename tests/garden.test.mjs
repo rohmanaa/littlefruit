@@ -29,3 +29,23 @@ test('growMultOf sama dengan rumus lama (acak 2000 kasus)', () => {
     assert.equal(growMultOf({ care: a.care, bonus: a.bonus, fertActive: a.fertOn, fertMult: a.fertMult, defaultFert: FERT_MULT }), oldMult(a));
   }
 });
+
+import { careMultOf, needFertOf } from '../src/services/garden.js';
+const tierOld = v => v >= 40 ? 'ok' : v >= 15 ? 'dry' : 'wilt';
+const WM = { ok: 1, dry: 0.7, wilt: 0.4 };
+
+test('careMultOf sama dengan rumus lama (acak 2000 kasus)', () => {
+  for (let i = 0; i < 2000; i++) {
+    const moist = rnd() * 100, soilM = pick([1, 0.8, 1.25, 1.5]);
+    assert.equal(careMultOf(moist, soilM, WM, tierOld), WM[tierOld(moist)] * soilM);
+  }
+});
+
+test('needFertOf sama dengan rumus lama (acak 4000 kasus)', () => {
+  const old = (p, now, fertStock) => p.planted && !p.dead && p.grow >= 50 && p.grow < 90 && !p.fert2 && now >= p.fertEnd && fertStock > 0;
+  for (let i = 0; i < 4000; i++) {
+    const p = { planted: rnd() < .8, dead: rnd() < .1, grow: rnd() * 100, fert2: rnd() < .3, fertEnd: rnd() * 1e6 };
+    const now = rnd() * 1e6, fertStock = pick([0, 1, 5]);
+    assert.equal(needFertOf(p, { now, fertStock }), old(p, now, fertStock));
+  }
+});
