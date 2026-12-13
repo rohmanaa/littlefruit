@@ -413,11 +413,8 @@
   .plot .bub { position:absolute; left:calc(80*var(--u)); top:var(--bub); width:calc(100*var(--u)); z-index:3; animation:bobb 1.8s ease-in-out infinite; }
   @keyframes bobb { 0%,100% { transform:translateY(0);} 50% { transform:translateY(calc(-6*var(--u)));} }
   .plot .ptime { position:absolute; left:0; right:0; top:var(--bt); text-align:center; font-family:inherit; font-weight:800; font-size:calc(29*var(--u)); line-height:1; color:#fff; -webkit-text-stroke:calc(7*var(--u)) #3a1a0a; paint-order:stroke fill; z-index:2; }
-  .plot .pbar { position:absolute; right:calc(4*var(--u)); bottom:calc(4*var(--u)); width:calc(56*var(--u)); height:calc(56*var(--u)); top:auto; z-index:1; }
-  .plot .rawat-ring { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
-  .plot .rawat-ring circle { fill:none; stroke-width:10; }
-  .plot .rawat-ring-t { stroke:#a39d9c; }
-  .plot .rawat-ring-f { stroke:#8ee04a; stroke-linecap:butt; stroke-dasharray:100 100; stroke-dashoffset:100; transition:stroke-dashoffset .3s; }
+  .plot .pbar { position:absolute; right:calc(4*var(--u)); bottom:calc(8*var(--u)); width:calc(96*var(--u)); height:calc(30*var(--u)); top:auto; z-index:1; }
+  .plot .pbar .tr { position:absolute; inset:0; width:100%; height:100%; }
     .plot .pfc { position:absolute; left:calc(4*var(--u)); top:calc(4*var(--u)); height:calc(24*var(--u)); width:20%; overflow:hidden; border-radius:calc(12*var(--u)); transition:width .4s; }
   .plot .pfc img { width:calc(196*var(--u)); height:calc(24*var(--u)); max-width:none; }
   .plot .pplus { position:absolute; left:calc(82*var(--u)); top:calc(62*var(--u)); width:calc(96*var(--u)); animation:ping 1.8s infinite; }
@@ -477,7 +474,7 @@
   /* Rawat: petak sudah ada di background, plot disejajarkan dengan 6 lahan */
   #rbed { display:none; }
   .plot { width:calc(236 * var(--u)); }
-  .plot .pbar { right:calc(4*var(--u)); }
+  
   .plot .bub { left:calc(68 * var(--u)); }
   .plot .pplus { left:calc(70 * var(--u)); }
   .plot .glow { left:calc(9 * var(--u)); right:calc(9 * var(--u)); border-radius:calc(26 * var(--u)); }
