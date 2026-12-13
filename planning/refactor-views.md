@@ -8,7 +8,7 @@ Status: **Kulkas, Rak Alat, Peta, Shop, Inventori, dan dialog beli/jual selesai*
 3. ✅ Layar Shop (`views/shop.js`): state tab/halaman, render kartu, buka/tutup, wiring tab dan halaman dipindah ke `initShop()`. Ekonomi `canPay`/`pay` ke `services/shop.js`. Perdagangan buah (`addFruit`, `sellValue`, `sellFruit`, `sellQuote`) ke `services/fruits.js`. **Belum dipindah**: handler klik pembelian (paket, pot, pupuk, dialog beli/jual `ask`/`askSell`), karena bercampur dengan logika Inventori dan Rawat. Masuk langkah berikutnya bersama dialog.
 4. ✅ Layar Inventori (`views/inventory.js`): state tab/halaman/pilihan, render grid, detail item, dan konfirmasi pakai/jual. `initInv(ctx)` menerima callback lazy (`render`, `rwShow`, `applyPot`, `openStek`, `showTab`, `doFert`, `usePotion`). API: `openInv`, `closeInv`, `renderInv`, `setInvView`, `giveItems`, dan getter `view`. `invEntries` ke `services/inventory.js`. `CUT` (data statis ranting) pindah ke `constants/data.js`. 
 5. Dialog beli/jual (`views/buy.js`) ✅: `ask`, `askSell`, `refreshQty`, tombol dialog. `initBuy(ctx)` dengan callback lazy; `inv` diteruskan sebagai objek.
-6. Layar Rawat (`views/garden.js`) — paling besar dan paling banyak dependensi (petak, tanam, hujan). Kerjakan terakhir.
+6. Layar Rawat (`views/garden.js`) — **dipetakan, belum dipindah; lihat "Pemetaan Rawat" di bawah** — paling besar dan paling banyak dependensi (petak, tanam, hujan). Kerjakan terakhir.
 6. Quest, achievement, daily, profil — tiap popup jadi view sendiri.
 7. Penyimpanan (`saveGame`/`loadGame`) pindah ke `stores/save.js`.
 
@@ -48,3 +48,18 @@ Status: **Kulkas, Rak Alat, Peta, Shop, Inventori, dan dialog beli/jual selesai*
 - Tes fungsional sekarang memverifikasi angka saldo, bukan hanya keberadaan elemen. Tes lama tidak menangkap bug ini.
 - Pelajaran: setiap kali sebuah global dijadikan modul, cari semua pemakaiannya (`grep "Nama\."`) dan pastikan ada impornya. Pemeriksa identifier sudah menangkapnya, tetapi hanya kalau dijalankan pada setiap file yang berisi pemakaian.
 - Hasil: tidak ada 404, tidak ada error, piksel Shop dan Peta nol, Inventori 1796 px (animasi).
+
+## Pemetaan Rawat (langkah 6)
+Blok petak utama: baris ~796–1196 (`// RAWAT: 6 petak`). 32 deklarasi, sekitar 60 nama dari luar blok.
+
+**Blocker 1 — state cache pohon Home di `main.js`**
+`let stage`, `let lastWater` (baris 89), dan `let vStage` (baris 92) ditulis dari blok Rawat (`stage = stageOf(...)`, `lastWater = waterLv()`, `stage = 0` saat panen) dan dibaca oleh `setSprite`, `pop`, panen, dan tick (`TICK`). Binding impor tidak boleh ditugaskan dari modul lain, jadi pemindahan blok ini sekarang akan rusak diam-diam.
+
+**Prasyarat yang diusulkan (urutan wajib)**
+1. **6a — Pohon Home** → `views/home.js`: `stage`, `lastWater`, `vStage`, `setSprite`, `pop`, `checkStage`, panen (`harvest`), dan tick. Cache dipindah ke satu objek `homeUi = { stage, lastWater, vStage }` di `stores/ui.js` supaya bisa dibaca dan ditulis lintas modul tanpa menugaskan binding impor. Penulisan `stage = ...` diganti `homeUi.stage = ...`. Ini perubahan identifier, dicek dengan AST (bukan pencarian teks, karena `p.stage` dan `ASSET_PREFIX.stage` tidak boleh ikut).
+2. **6b — Petak Rawat** → `views/garden.js` dengan `initGarden(ctx)`: penugasan ke `sel`, `plkI`, `pickIdx` tetap di dalam modul (sudah lokal). Yang keluar dari modul dan perlu API: `sel` (dibaca `main.js` untuk ramuan), `OWN`, `renderPlots`, `doFert`, `usePotion`, `target`. Callback lazy untuk fungsi dari `main.js` yang belum dipindah.
+3. **6c — Gerbang & tutorial** tetap di `main.js` sampai Home dan Rawat stabil.
+
+**Cara verifikasi tiap sub-langkah** (sama seperti sebelumnya): tes fungsional alur tanam, panen, siram, pupuk, dan pohon Home dibandingkan dengan `HEAD` (angka emas, stok, dan tampilan pohon); 404 nol; perbandingan piksel; pemeriksaan identifier dan impor-harus-ada.
+
+**Catatan**: pemeriksaan identifier saja tidak cukup untuk variabel `let` yang ditulis dari modul lain. Pemeriksaan baru yang perlu ditambahkan: penugasan ke binding impor (`ASSIGN-VAR` pada nama impor) harus nol.
