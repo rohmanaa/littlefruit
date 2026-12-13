@@ -13,6 +13,7 @@ import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble } from './services/plot-view.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
+import { applyPotion } from './services/potion.js';
 import { FX, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -1118,12 +1119,15 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (S.potions[key] <= 0) return;
     if (!PL[sel]) { toast('Pilih petak dulu'); return; }
     const p = PL[sel], i = sel;
-    if (key !== 'grape') { if (prepping(p) || !p.planted || p.dead) { toast('Pilih petak berisi pohon hidup dulu'); return; } }
-    if (key === 'grow') { if (p.grow >= 100) { toast('Pohon sudah matang'); return; } p.grow = Math.min(100, p.grow + 15); if (p === S) checkStage(true); floatText('+15%', 'xp', ...pc(i)); popPlot(i); }
-    if (key === 'water') { if (p.moist >= 95) { toast('Tanah sudah basah'); return; } p.moist = 100; p.wStage = stageOf(p.grow); if (p === S) lastWater = waterLv(); wetFx(i); floatText('Air penuh', 'water', ...pc(i)); }
-    if (key === 'flower') { if (now() < p.fertEnd) { toast('Pupuk masih aktif'); return; } p.fertEnd = now() + 180000; p.fertMult = FERT_MULT; p.fert2 = true; p.nextFert = p.fertEnd + 120000; fertFx(i); floatText('Subur x' + FERT_MULT, 'fert', ...pc(i)); }
-    if (key === 'apple') { if (p.grow >= 100) { toast('Sudah matang. Panen dulu'); return; } if (p.pruned >= 3) { toast('Bonus panen sudah maksimal'); return; } p.pruned++; floatText('Hasil +' + pruneBonus(), 'gold', ...pc(i)); }
-    if (key === 'grape') { S.exp += 150; floatText('+150 XP', 'xp', ...pc(i)); }
+    const r = applyPotion(p, key, { now: now(), stage: stageOf, fertMult: FERT_MULT, pruneBonus: pruneBonus() });
+    if (r.error) { toast(r.error); return; }
+    if (r.exp) S.exp += r.exp;
+    if (r.fx === 'grow' && p === S) checkStage(true);
+    if (r.fx === 'water' && p === S) lastWater = waterLv();
+    if (r.fx === 'water') wetFx(i);
+    if (r.fx === 'fert') fertFx(i);
+    if (r.fx === 'grow') popPlot(i);
+    floatText(r.text, r.kind, ...pc(i));
     S.potions[key]--; levelCheck(); render(); renderPots();
   }
   $('ptGrid').addEventListener('click', e => {
