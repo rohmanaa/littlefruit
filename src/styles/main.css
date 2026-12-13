@@ -2083,7 +2083,7 @@
 .stek-lobby-badge { margin-bottom:calc(14*var(--lu)); font-size:calc(32*var(--lu)); font-weight:800; color:#fff8e6; background:rgba(90,42,12,.9); padding:calc(8*var(--lu)) calc(18*var(--lu)); border:calc(3*var(--lu)) solid #c9925a; border-radius:999px; white-space:nowrap; }
 .stek-lobby-hot.is-claim .stek-lobby-badge { background:#c0781f; animation:stkGlow 1.4s ease-in-out infinite; }
 .stek-lobby-items { position:absolute; inset:0; pointer-events:none; }
-.stek-lobby-it { position:absolute; width:calc(92*var(--lu)); transform:translate(-50%,-100%); }
+.stek-lobby-it { position:absolute; width:calc(112*var(--lu)); transform:translate(-50%,-100%); }
 .stek-lobby-it img { display:block; width:100%; height:auto; filter:drop-shadow(0 calc(4*var(--lu)) calc(5*var(--lu)) rgba(0,0,0,.35)); }
 .stek-lobby-it.is-empty { opacity:.45; }
 .stek-lobby-it .stek-lobby-pot { position:relative; z-index:1; }

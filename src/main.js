@@ -1729,10 +1729,10 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('stek-lobby-pot-tx').textContent = pend > 0 ? 'Gold ' + pend + ' siap klaim' : need ? need + ' pot butuh Stek' : grow ? grow + ' pot tumbuh' : 'Kosong';
     $('stek-lobby-pot').classList.toggle('is-claim', pend > 0);
     // isi rak sesuai kondisi: ranting di kiri, pot (+ tanaman, + gold siap klaim) di kanan
-    const X = [[19.5, 30, 40.5], [59.5, 70, 80.5]], Y = [52.2, 62.8], box = $('stek-lobby-items'); let html = '';
+    const X = [[17.5, 29.5, 41.5], [58.5, 70.5, 82.5]], Y = [52.2, 62.8], box = $('stek-lobby-items'); let html = '';
     // ukuran tanah mengikuti mulut tiap pot: [pusat x %, tepi bawah tanah % dari tinggi pot, lebar tanah % dari lebar pot, rasio tinggi/lebar gambar pot]
     const SOIL = [[50, 25, 70, 1.017], [50, 24, 66, .937], [50, 22, 62, .943], [49, 25, 64, .943], [50, 24, 68, 1.033], [50, 25, 68, .993]];
-    const WU = 92, SOIL_AR = 2.3;
+    const WU = 112, SOIL_AR = 2.3;
     const soilFor = (i, withPlant) => {
       const [cx, by, w, r] = SOIL[i], sw = WU * w / 100, sh = sw / SOIL_AR, ph = WU * r, top = ph * by / 100 - sh, left = WU * cx / 100 - sw / 2;
       const soil = `<img class="stek-lobby-soil" src="src/assets/images/garden/greenhouse/soil.webp" alt="" style="left:calc(${left.toFixed(1)}*var(--lu));top:calc(${top.toFixed(1)}*var(--lu));width:calc(${sw.toFixed(1)}*var(--lu));height:calc(${sh.toFixed(1)}*var(--lu))">`;
