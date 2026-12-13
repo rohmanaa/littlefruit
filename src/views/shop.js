@@ -60,3 +60,15 @@ export function initShop() {
   $('spPrev').addEventListener('click', () => { if (shopPage > 0) { shopPage--; renderShop(); } });
   $('spNext').addEventListener('click', () => { shopPage++; renderShop(); });
 }
+
+// Klik kartu di Shop (beli, jual, pakai ramuan). Logika transaksi tetap di views/buy.js.
+export function bindShopGrid({ buy, toast, usePot, lists }) {
+  [$('shopGrid'), $('shopFeat')].forEach(el => el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sell) return buy.askSell(b.dataset.sell, b.dataset.f === '1');   // Jual: pilih jumlah dulu
+    if (b.dataset.use) { toast('Pakai ' + usePot(b.dataset.use)); renderShop(); return; }
+    if (b.dataset.buy) {
+      for (const [list, kind] of lists) { const it = list.find(x => x.id === b.dataset.buy); if (it) return buy.ask(it, kind); }
+    }
+  }));
+}

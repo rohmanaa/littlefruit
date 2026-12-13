@@ -1,6 +1,6 @@
 import { addFruit, fridgeN, fruitStat, moveFruit, rotCheck, sellFruit, sellQuote } from './services/fruits.js';
 import { canPay, pay } from './services/shop.js';
-import { initShop, openShop, closeShop, renderShop } from './views/shop.js';
+import { initShop, openShop, closeShop, renderShop, bindShopGrid } from './views/shop.js';
 import { initMap } from './views/map.js';
 import { qadd } from './services/progress.js';
 import { ALLW, wState } from './stores/state.js';
@@ -402,20 +402,11 @@ import { PL, QS, S, mk } from './stores/state.js';
     rwShow: (...a) => rwShow(...a),
     updateDeco: (...a) => updateDeco(...a),
   });
-  [$('shopGrid'), $('shopFeat')].forEach(el => el.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sell) return buy.askSell(b.dataset.sell, b.dataset.f === '1');   // Jual: pilih jumlah dulu
-    if (b.dataset.use) { S.potUse = b.dataset.use; applyPot(); toast('Pakai ' + POT.name); renderShop(); return; }
-    if (b.dataset.buy) {
-      const f = FERTS.find(x => x.id === b.dataset.buy); if (f) return buy.ask(f, 'fert');
-      const p = POTS.find(x => x.id === b.dataset.buy); if (p) return buy.ask(p, 'pot');
-      const q = POTIONS.find(x => x.id === b.dataset.buy); if (q) return buy.ask(q, 'potion');
-      const ig = INGR.find(x => x.id === b.dataset.buy); if (ig) return buy.ask(ig, 'ingr');
-      const sd = SEEDS.find(x => x.id === b.dataset.buy); if (sd) return buy.ask(sd, 'seed');
-      const t = TOOLS.find(x => x.id === b.dataset.buy); if (t) return buy.ask(t, 'tool');
-      const pk = PACKS.find(x => x.id === b.dataset.buy); if (pk) return buy.ask(pk, 'pack');
-    }
-  }));
+  bindShopGrid({
+    buy, toast,
+    usePot: id => { S.potUse = id; applyPot(); return POT.name; },
+    lists: [[FERTS, 'fert'], [POTS, 'pot'], [POTIONS, 'potion'], [INGR, 'ingr'], [SEEDS, 'seed'], [TOOLS, 'tool'], [PACKS, 'pack']],
+  });
 
 
   // ================= KOLEKSI =================
