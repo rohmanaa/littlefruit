@@ -72,3 +72,19 @@ test('alur tanam: langkah yang boleh dan isi petak', () => {
   assert.deepEqual(plantFields(1000), { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, wStage: 0, fert2: false, nextFert: 91000 });
   assert.deepEqual(harvestResetFields(), { grow: 0, pruned: 0, planted: false, prep: 0, fertEnd: 0, fertYield: 0 });
 });
+
+import { plotHarvest, xpValue } from '../src/services/harvest.js';
+test('plotHarvest dan xpValue sama dengan rumus lama (acak 3000 kasus)', () => {
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  for (let k = 0; k < 3000; k++) {
+    const o = { yieldBase: rnd(8, 20) | 0, cropYield: rnd(0, 6) | 0, pruned: rnd(0, 5) | 0, pruneBonus: 3 + (rnd(0, 2) | 0),
+      fertYield: rnd(0, 2) | 0, sell: [35, 50, 80][k % 3], earnMult: 1 + rnd(0, 1), xpMult: 1 + rnd(0, 1) };
+    const old = {
+      n: o.yieldBase - 8 + o.cropYield + o.pruned * o.pruneBonus + (o.fertYield || 0),
+    };
+    old.earn = Math.round(old.n * (o.sell || 35) * o.earnMult);
+    old.xp = Math.round(old.n * 5 * o.xpMult);
+    assert.deepEqual(plotHarvest(o), old);
+    assert.equal(xpValue(old.n, o.xpMult), old.xp);
+  }
+});

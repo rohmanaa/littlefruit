@@ -7,7 +7,7 @@ import { ALLW, wState } from './stores/state.js';
 import { SAVE_VERSION, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
 import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garden.js';
-import { homeYield, plotYield, earnValue } from './services/harvest.js';
+import { earnValue, homeYield, plotHarvest, xpValue } from './services/harvest.js';
 import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
@@ -73,7 +73,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   const potFx = k => (POT.fx && POT.fx[k]) || 0;   // efek pot yang dipakai (lihat POTS)
   const tapMax = () => TAP_MAX + potFx('tap');
   const earnOf = (n, per) => earnValue(n, per, 1 + toolFx('earn') + potFx('earn'));
-  const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
+  const xpOf = n => xpValue(n, 1 + toolFx('xp') + potFx('xp'));
   const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
   const tapOpts = () => ({ max: tapMax(), regen: tapRegen(), now: now() });
   const canTap = st => st.tapE > 0;
@@ -894,8 +894,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (p === S) harvest(x, y);
     else {
       const ck = cropOf(p), cd = DEX.find(f => f.id === ck);
-      const n = plotYield(yieldOf(), CROPS[ck].yield, p.pruned, pruneBonus(), p.fertYield), earn = earnOf(n, cd.sell);
-      S.gold += earn; S.exp += xpOf(n); S.dex[ck] = 1; addFruit(ck, n); qadd('harvest', n); if (ck === 'apple') S.collected = Math.min(S.goal, S.collected + n);
+      const { n, earn, xp } = plotHarvest({ yieldBase: yieldOf(), cropYield: CROPS[ck].yield, pruned: p.pruned, pruneBonus: pruneBonus(), fertYield: p.fertYield, sell: cd.sell, earnMult: 1 + toolFx('earn') + potFx('earn'), xpMult: 1 + toolFx('xp') + potFx('xp') });
+      S.gold += earn; S.exp += xp; S.dex[ck] = 1; addFruit(ck, n); qadd('harvest', n); if (ck === 'apple') S.collected = Math.min(S.goal, S.collected + n);
       floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); Object.assign(p, harvestResetFields()); Snd.sfx('harvest', 200);
       bump($('curGold'));
     }
