@@ -1729,8 +1729,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('stek-lobby-pot-tx').textContent = pend > 0 ? 'Gold ' + pend + ' siap klaim' : need ? need + ' pot butuh Stek' : grow ? grow + ' pot tumbuh' : 'Kosong';
     $('stek-lobby-pot').classList.toggle('is-claim', pend > 0);
     // isi rak sesuai kondisi: ranting di kiri, pot (+ tanaman, + gold siap klaim) di kanan
-    const X = [[15.3, 27.7, 40.3], [59.7, 72.1, 84.7]], Y = [52.2, 62.8], box = $('stek-lobby-items'); let html = '';
-    const potEl = (x, y, i, plant, tag, empty) => `<div class="stek-lobby-it${empty ? ' is-empty' : ''}" style="left:${x}%;top:${y}%"><img src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">${plant}${tag}</div>`;
+    const X = [[19.5, 30, 40.5], [59.5, 70, 80.5]], Y = [52.2, 62.8], box = $('stek-lobby-items'); let html = '';
+    const potEl = (x, y, i, plant, tag, empty) => `<div class="stek-lobby-it${empty ? ' is-empty' : ''}" style="left:${x}%;top:${y}%">${plant}<img class="stek-lobby-pot" src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">${tag}</div>`;
     for (let i = 0; i < 6; i++) {
       const sx = X[0][i % 3], sy = Y[i < 3 ? 0 : 1], px = X[1][i % 3];
       const c = (S.stkSlots || [])[i];
