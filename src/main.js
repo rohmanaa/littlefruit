@@ -4,6 +4,7 @@ import { initShop, openShop, closeShop, renderShop } from './views/shop.js';
 import { initMap } from './views/map.js';
 import { qadd } from './services/progress.js';
 import { ALLW, wState } from './stores/state.js';
+import { SAVE_VERSION, migrateState } from './stores/save.js';
 import { $ } from './utils/dom.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -1216,7 +1217,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   function saveGame() {
     try {
-      const o = { v: 1, S: {}, PL: PL.map(p => p === S ? null : p), OWN, wState, QS, D };
+      const o = { v: SAVE_VERSION, S: {}, PL: PL.map(p => p === S ? null : p), OWN, wState, QS, D };
       Object.keys(S).forEach(k => { if (!SKIP.includes(k) && typeof S[k] !== 'function') o.S[k] = S[k]; });
       localStorage.setItem(SKEY, JSON.stringify(o));
     } catch (e) {}
@@ -1229,17 +1230,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     (o.OWN || []).forEach((v, i) => { OWN[i] = v; });
     Object.keys(o.wState || {}).forEach(k => { if (wState[k]) wState[k] = o.wState[k]; });
     if (o.D) D = o.D;
-    { const FOLD = { coal: 'chicken', gold: 'cow', crystal: 'fish', fast: 'leaf', time: 'water', magic: 'boost' };
-      Object.keys(FOLD).forEach(k => { if (S.ferts[k]) S.ferts[FOLD[k]] = (S.ferts[FOLD[k]] || 0) + S.ferts[k]; delete S.ferts[k]; }); }
-    { const fix = (o, keys) => { keys.forEach(k => { o[k] = Math.max(0, Math.floor(num(o[k]))); }); Object.keys(o).forEach(k => { if (!Number.isFinite(o[k])) o[k] = 0; }); };   // lengkapi kunci stok yang belum ada & buang NaN dari save lama
-      S.ferts = S.ferts || {}; S.seeds = S.seeds || {}; S.potions = S.potions || {};
-      fix(S.ferts, FERTS.map(f => f.type)); fix(S.seeds, ['apel', 'stroberi', 'semangka', 'wortel', 'tomat', 'jagung']); fix(S.potions, POTIONS.map(x => x.key)); }
-    if (!S.cut) S.cut = { biasa: 0, bagus: 0, emas: 0 };
-    if (!S.stkSlots) S.stkSlots = [null, null, null, null, null, null];
-    if (S.unlHouse === undefined) { S.unlHouse = S.lv >= 10; S.houseKey = S.houseIn = S.unlHouse; }
-    { const MIG = { basket: 'sickle', gloves: 'pickaxe', hat: 'fork', boots: 'hoe' };   // alat lama -> alat baru (efek setara)
-      Object.keys(MIG).forEach(o => { if (S.toolsOwned && S.toolsOwned[o]) { S.toolsOwned[MIG[o]] = true; if (S.toolsOn && S.toolsOn[o]) S.toolsOn[MIG[o]] = true; } if (S.toolsOwned) delete S.toolsOwned[o]; if (S.toolsOn) delete S.toolsOn[o]; }); }
-    if (S.giftFirst === undefined) S.giftFirst = S.lv > 1; if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv; if (S.invSeen === undefined) S.invSeen = S.unlInv;
+    migrateState(S, { FERTS, POTIONS, num });   // lihat src/stores/save.js
     return true;
   }
   
