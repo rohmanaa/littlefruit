@@ -2074,17 +2074,18 @@
 /* ===== Rumah Kaca lobi ===== */
 #stek-lobby { position:absolute; inset:0; z-index:30; overflow:hidden; background:#9fd3ea; }
 #stek-lobby[hidden] { display:none; }
-.stek-lobby-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
-.stek-lobby-hot { position:absolute; top:38%; height:34%; width:46%; background:none; border:0; padding:0; cursor:pointer; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
-.stek-lobby-hot-l { left:2%; }
-.stek-lobby-hot-r { left:52%; }
-.stek-lobby-badge { margin-bottom:calc(14*var(--u)); font-size:calc(32*var(--u)); font-weight:800; color:#fff8e6; background:rgba(90,42,12,.9); padding:calc(8*var(--u)) calc(18*var(--u)); border:calc(3*var(--u)) solid #c9925a; border-radius:999px; white-space:nowrap; }
+.stek-lobby-stage { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
+.stek-lobby-bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.stek-lobby-hot { position:absolute; top:38%; height:34%; width:49%; background:none; border:0; padding:0; cursor:pointer; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
+.stek-lobby-hot-l { left:0; }
+.stek-lobby-hot-r { left:51%; }
+.stek-lobby-badge { margin-bottom:calc(14*var(--lu)); font-size:calc(32*var(--lu)); font-weight:800; color:#fff8e6; background:rgba(90,42,12,.9); padding:calc(8*var(--lu)) calc(18*var(--lu)); border:calc(3*var(--lu)) solid #c9925a; border-radius:999px; white-space:nowrap; }
 .stek-lobby-hot.is-claim .stek-lobby-badge { background:#c0781f; animation:stkGlow 1.4s ease-in-out infinite; }
 .stek-lobby-items { position:absolute; inset:0; pointer-events:none; }
-.stek-lobby-it { position:absolute; width:calc(104*var(--u)); transform:translate(-50%,-100%); }
-.stek-lobby-it img { display:block; width:100%; height:auto; filter:drop-shadow(0 calc(4*var(--u)) calc(5*var(--u)) rgba(0,0,0,.35)); }
+.stek-lobby-it { position:absolute; width:calc(104*var(--lu)); transform:translate(-50%,-100%); }
+.stek-lobby-it img { display:block; width:100%; height:auto; filter:drop-shadow(0 calc(4*var(--lu)) calc(5*var(--lu)) rgba(0,0,0,.35)); }
 .stek-lobby-it.is-empty { opacity:.45; }
 .stek-lobby-it .stek-lobby-pl { position:absolute; left:50%; bottom:66%; width:78%; transform:translateX(-50%); filter:none; }
 .stek-lobby-it .stek-lobby-pl.is-cut { width:56%; bottom:62%; }
-.stek-lobby-coin { position:absolute; right:calc(-14*var(--u)); top:calc(-34*var(--u)); font-size:calc(24*var(--u)); font-weight:800; color:#5a2e0e; background:linear-gradient(#fff2a8,#ffc83a); border:calc(2*var(--u)) solid #c0781f; border-radius:999px; padding:calc(2*var(--u)) calc(10*var(--u)); animation:stkGlow 1.4s ease-in-out infinite; }
+.stek-lobby-coin { position:absolute; right:calc(-14*var(--lu)); top:calc(-34*var(--lu)); font-size:calc(24*var(--lu)); font-weight:800; color:#5a2e0e; background:linear-gradient(#fff2a8,#ffc83a); border:calc(2*var(--lu)) solid #c0781f; border-radius:999px; padding:calc(2*var(--lu)) calc(10*var(--lu)); animation:stkGlow 1.4s ease-in-out infinite; }
 .stek-lobby-coin.is-need { background:#e9d8b8; border-color:#a07a4a; animation:none; }
