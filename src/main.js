@@ -6,6 +6,7 @@ import { qadd } from './services/progress.js';
 import { ALLW, wState } from './stores/state.js';
 import { SAVE_VERSION, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
+import { growMultOf, growRateOf } from './services/garden.js';
 import { $ } from './utils/dom.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -82,7 +83,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   const fertOn = () => now() < S.fertEnd;
   const waterLv = () => tier(S.moist), soilLv = () => tier(S.soil);
   const careMult = () => WATER_M[waterLv()] * SOIL_M[soilLv()];            // pengaruh tap
-  const growMult = () => careMult() * (1 + toolFx('grow') + potFx('grow')) * (fertOn() ? (S.fertMult || FERT_MULT) : 1);          // pengaruh tumbuh sendiri
+  const growMult = () => growMultOf({ care: careMult(), bonus: 1 + toolFx('grow') + potFx('grow'), fertActive: fertOn(), fertMult: S.fertMult, defaultFert: FERT_MULT });          // pengaruh tumbuh sendiri
 
   
   // Gelembung perawatan: air muncul setiap ganti tahap (atau saat tanah layu), pupuk cukup sekali lagi saat pohon sudah besar
@@ -804,7 +805,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   
   const pCare = p => WATER_M[tier(p.moist)] * (p === S ? SOIL_M[soilLv()] : 1);
-  const pRate = p => AUTO * (S.lv < 3 ? 6 : 1) * CROPS[cropOf(p)].spd * Wx.grow() * pCare(p) * (1 + toolFx('grow') + potFx('grow')) * (now() < p.fertEnd ? (p.fertMult || FERT_MULT) : 1);          // % tumbuh per detik
+  const pRate = p => growRateOf({ auto: AUTO, lv: S.lv, spd: CROPS[cropOf(p)].spd, weather: Wx.grow(), care: pCare(p), bonus: 1 + toolFx('grow') + potFx('grow'), fertActive: now() < p.fertEnd, fertMult: p.fertMult, defaultFert: FERT_MULT });          // % tumbuh per detik
   
   
 
