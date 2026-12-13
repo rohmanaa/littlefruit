@@ -1,13 +1,14 @@
 # Rencana pemecahan main.js per layar
 
-Status: **Kulkas, Rak Alat, Peta, Shop, dan Inventori selesai**. Sisanya belum.
+Status: **Kulkas, Rak Alat, Peta, Shop, Inventori, dan dialog beli/jual selesai**. Sisanya: Rawat.
 
 ## Urutan (dari yang paling kecil dan paling terisolasi)
 1. ✅ Kulkas (`views/fridge.js`) dan Rak Alat (`views/rack.js`), beserta `services/fruits.js`, `services/tools.js`, `components/common/toast.js`, `utils/dom.js`.
 2. ✅ Layar Peta (`views/map.js`): seluruh bagian dibungkus `initMap({ render, showTab })`. Progres `ALLW`/`wState` dipindah ke `stores/state.js`. `qadd` dipindah ke `services/progress.js`.
 3. ✅ Layar Shop (`views/shop.js`): state tab/halaman, render kartu, buka/tutup, wiring tab dan halaman dipindah ke `initShop()`. Ekonomi `canPay`/`pay` ke `services/shop.js`. Perdagangan buah (`addFruit`, `sellValue`, `sellFruit`, `sellQuote`) ke `services/fruits.js`. **Belum dipindah**: handler klik pembelian (paket, pot, pupuk, dialog beli/jual `ask`/`askSell`), karena bercampur dengan logika Inventori dan Rawat. Masuk langkah berikutnya bersama dialog.
-4. ✅ Layar Inventori (`views/inventory.js`): state tab/halaman/pilihan, render grid, detail item, dan konfirmasi pakai/jual. `initInv(ctx)` menerima callback lazy (`render`, `rwShow`, `applyPot`, `openStek`, `showTab`, `doFert`, `usePotion`). API: `openInv`, `closeInv`, `renderInv`, `setInvView`, `giveItems`, dan getter `view`. `invEntries` ke `services/inventory.js`. `CUT` (data statis ranting) pindah ke `constants/data.js`. **Belum dipindah**: dialog beli (`ask`, `askSell`) dan handler `mX`, masih di `main.js`.
-5. Layar Rawat (`views/garden.js`) — paling besar dan paling banyak dependensi (petak, tanam, hujan). Kerjakan terakhir.
+4. ✅ Layar Inventori (`views/inventory.js`): state tab/halaman/pilihan, render grid, detail item, dan konfirmasi pakai/jual. `initInv(ctx)` menerima callback lazy (`render`, `rwShow`, `applyPot`, `openStek`, `showTab`, `doFert`, `usePotion`). API: `openInv`, `closeInv`, `renderInv`, `setInvView`, `giveItems`, dan getter `view`. `invEntries` ke `services/inventory.js`. `CUT` (data statis ranting) pindah ke `constants/data.js`. 
+5. Dialog beli/jual (`views/buy.js`) ✅: `ask`, `askSell`, `refreshQty`, tombol dialog. `initBuy(ctx)` dengan callback lazy; `inv` diteruskan sebagai objek.
+6. Layar Rawat (`views/garden.js`) — paling besar dan paling banyak dependensi (petak, tanam, hujan). Kerjakan terakhir.
 6. Quest, achievement, daily, profil — tiap popup jadi view sendiri.
 7. Penyimpanan (`saveGame`/`loadGame`) pindah ke `stores/save.js`.
 
@@ -41,3 +42,9 @@ Status: **Kulkas, Rak Alat, Peta, Shop, dan Inventori selesai**. Sisanya belum.
 - Dua impor duplikat dihasilkan oleh generator dan tertangkap oleh pemeriksaan; diperbaiki.
 - Panggilan `renderInv()` di dalam `setInterval` terlewat oleh pemeriksaan sintaks (ia hanya tertangkap pemeriksaan identifier). Pemeriksaan identifier wajib dijalankan sebelum commit.
 - Hasil: tes fungsional identik dengan HEAD; piksel Home, Shop, Inventori, Peta identik; Rawat beda 1017 piksel (noise cuaca).
+
+## Temuan dari langkah 5 (dialog beli/jual)
+- **Bug nyata yang sudah ada sejak tahap 0b**: `utils/helpers.js` memakai `Snd` tanpa mengimpornya. Dulu `Snd` global dari script klasik, jadi tidak terlihat. Setelah audio dijadikan modul, panggilan itu melempar `Snd is not defined`, dan karena error itu handler berhenti sebelum `render()`. Efeknya: saldo di layar tidak ikut berubah setelah beli atau jual, walau nilai di state sudah benar. Diperbaiki dengan impor `Snd` di `helpers.js`.
+- Tes fungsional sekarang memverifikasi angka saldo, bukan hanya keberadaan elemen. Tes lama tidak menangkap bug ini.
+- Pelajaran: setiap kali sebuah global dijadikan modul, cari semua pemakaiannya (`grep "Nama\."`) dan pastikan ada impornya. Pemeriksa identifier sudah menangkapnya, tetapi hanya kalau dijalankan pada setiap file yang berisi pemakaian.
+- Hasil: tidak ada 404, tidak ada error, piksel Shop dan Peta nol, Inventori 1796 px (animasi).

@@ -1,3 +1,4 @@
+import { Snd } from '../components/audio/audio.js';
 import { Wx } from '../components/weather/weather.js';
 import { ASSET, ASSET_PREFIX } from '../constants/assets.js';
 // Helper murni tanpa state (format angka/waktu, dll).
