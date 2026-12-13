@@ -13,6 +13,7 @@ import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/plot-view.js';
 import { dailyBase, dailyClaimed, dailyFocus, dailyPage, dailyRewardFor, dailyStreak } from './services/daily.js';
+import { bonusReady, claimableCount, questCount, questState, questVal } from './services/quest.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
@@ -499,11 +500,11 @@ import { PL, QS, S, mk } from './stores/state.js';
   S.qDone = {}; S.qBonus = {}; S.eventEnd = now() + (5 * 24 + 12) * 3600e3;
   let qTab = 'harian';
 
-  const qVal = q => Math.min(q.goal, q.fn ? q.fn() : QS[q.st]);
-  const qState = q => S.qDone[q.id] ? 'done' : qVal(q) >= q.goal ? 'claim' : 'go';
-  const qCount = k => QUESTS[k].filter(q => S.qDone[q.id]).length;
-  const qBonusReady = k => k !== 'utama' && qCount(k) === QUESTS[k].length && !S.qBonus[k];
-  const qClaimable = k => QUESTS[k].filter(q => qState(q) === 'claim').length + (qBonusReady(k) ? 1 : 0);
+  const qVal = q => questVal(q.goal, q.fn ? q.fn() : QS[q.st]);
+  const qState = q => questState(!!S.qDone[q.id], qVal(q), q.goal);
+  const qCount = k => questCount(QUESTS[k].map(q => q.id), S.qDone);
+  const qBonusReady = k => bonusReady(k, QUESTS[k].map(q => q.id), S.qDone, S.qBonus);
+  const qClaimable = k => claimableCount(QUESTS[k].map(qState), qBonusReady(k));
   
   function giveRw(rw) {
     if (rw.gold) S.gold += rw.gold;
