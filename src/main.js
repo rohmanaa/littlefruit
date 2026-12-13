@@ -1722,6 +1722,19 @@ import { PL, QS, S, mk } from './stores/state.js';
     (S.potSlots || []).forEach(s => { if (!s) return; potTick(s); if (s.need) need++; else { pend += s.pend; if (s.at + POT_MATURE > now()) grow++; } });
     $('stek-lobby-pot-tx').textContent = pend > 0 ? 'Gold ' + pend + ' siap klaim' : need ? need + ' pot butuh Stek' : grow ? grow + ' pot tumbuh' : 'Kosong';
     $('stek-lobby-pot').classList.toggle('is-claim', pend > 0);
+    // isi rak sesuai kondisi: ranting di kiri, pot (+ tanaman, + gold siap klaim) di kanan
+    const X = [[11, 25, 39], [61, 75, 89]], Y = [50, 61], box = $('stek-lobby-items'); let html = '';
+    for (let i = 0; i < 6; i++) {
+      const sx = X[0][i % 3], sy = Y[i < 3 ? 0 : 1], px = X[1][i % 3];
+      const c = (S.stkSlots || [])[i];
+      if (c) html += `<div class="stek-lobby-it" style="left:${sx}%;top:${sy}%"><img src="${CUT[c.t].img}" alt=""></div>`;
+      const q = (S.potSlots || [])[i];
+      html += `<div class="stek-lobby-it${q ? '' : ' is-empty'}" style="left:${px}%;top:${sy}%"><img src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">`
+        + (q && !q.need ? `<img class="stek-lobby-pl" src="src/assets/images/crops/${potStageImg(q)}.webp" alt="">` : '')
+        + (q && !q.need && q.pend > 0 ? `<b class="stek-lobby-coin">+${q.pend}</b>` : '')
+        + (q && q.need ? '<b class="stek-lobby-coin is-need">Stek</b>' : '') + '</div>';
+    }
+    box.innerHTML = html;
   }
   function openLobby() { closeInv(); $('stek').hidden = true; $('stek-pot').hidden = true; $('stek-lobby').hidden = false; renderLobby(); }
   $('stkgo').addEventListener('click', openLobby);
@@ -1738,7 +1751,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const vis = id => { const e = $(id); return e && !e.hidden && e.style.display !== 'none'; };
     function target() {
       if (vis('lvpop') || vis('unl')) return null;
-      if (document.querySelector('#kitchen:not([hidden])')) return null;
+      if (document.querySelector('#kitchen:not([hidden]), #stek-lobby:not([hidden]), #stek:not([hidden]), #stek-pot:not([hidden])')) return null;   // halaman penuh: tidak ada sorotan tutorial
       const rawat = screenEl.classList.contains('rawat');
       if (!S.cleaned) {
         if (!rawat) return [document.querySelector('.tab[data-tab="Rawat"]'), 14];
