@@ -1023,7 +1023,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const el = document.createElement('div');
     el.className = 'plot r' + (Math.floor(i / 3) + 1); el.dataset.i = i; el.style.left = 'calc(' + (CX[i] - 118) + ' * var(--u))';
     el.innerHTML = '<div class="glow"></div><img class="ppot b" alt=""><img class="pimg" alt=""><img class="ppot f" alt=""><div class="bub"><img class="bb" alt=""><img class="bi" alt=""></div><div class="pdirt"></div><img class="pseed" src="' + ASSET_DIR.seeds + 'apple.webp" alt=""><div class="ptime"></div>' +
-      '<div class="pbar"><img class="tr" src="' + V2 + 'garden/rw_track.webp" alt=""><div class="pfc"><img src="' + V2 + 'garden/rw_fill.webp" alt=""></div></div>' +
+      '<div class="pbar"><div class="tr"></div><div class="pfc"></div></div>' +
       '<img class="pplus" src="' + V2 + 'garden/rw_plus.webp" alt="Tanam"><div class="plk"><img src="' + ASSET.ui_btn_lock + '" alt=""><b></b></div>';
     plotsEl.appendChild(el); plotEls.push(el);
     el.addEventListener('click', e => onPlot(i, e));
@@ -1072,7 +1072,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'garden/rw_i_shovel' ? ASSET.soil_shovel : V2 + BUB[b][1] + '.webp'); }
       { const ps = el.querySelector('.pseed'); const sd = ASSET_DIR.seeds + cropOf(p) + '.webp'; if (ps && ps.getAttribute('src') !== sd) ps.src = sd; }
       el.querySelector('.ptime').textContent = p.dead ? 'Layu' : p.grow >= 100 ? 'Siap!' : hms((100 - p.grow) / pRate(p));
-      el.querySelector('.pfc').style.width = Math.max(6, Math.min(100, p.grow)) + '%';
+      el.querySelector('.pfc').style.width = 'calc((100% - 6 * var(--u)) * ' + Math.max(6, Math.min(100, p.grow)) / 100 + ')';
     });
     const p = PL[sel] || { planted: false, prep: 0, grow: 0, moist: 0, pruned: 0, dead: false, fertEnd: 0 };
     const showInfo = sel >= 0 && (p.planted || prepping(p));
