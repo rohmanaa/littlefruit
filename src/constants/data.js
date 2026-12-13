@@ -359,3 +359,5 @@ export const KEYSVG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmln
 
 export const FIRST_GIFT = { gold: 300, gem: 20, seed: 3 };
 
+
+export const CUT = { biasa: { name: 'Ranting Biasa', img: 'src/assets/images/garden/greenhouse/g_1.webp' }, bagus: { name: 'Ranting Berkualitas', img: 'src/assets/images/garden/greenhouse/g_2.webp' }, emas: { name: 'Bibit Emas', img: 'src/assets/images/garden/greenhouse/e_3.webp' } };
