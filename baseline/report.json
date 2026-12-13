@@ -1,6 +1,6 @@
 {
-  "note": "errors berisi ERR_FAILED dari font Google yang sengaja diblokir",
-  "generated": "2026-12-13T09:37:27.979Z",
+  "note": "errors berisi ERR_FAILED dari font yang sengaja diblokir (Google dan berkas woff2 lokal)",
+  "generated": "2026-12-13T09:42:32.779Z",
   "sizes": {
     "393x742": {
       "shots": [

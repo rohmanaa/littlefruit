@@ -15,7 +15,7 @@ const TABS = ['Home', 'Rawat', 'Peta', 'Inventori', 'Shop'];
 fs.mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
-const report = { note: 'errors berisi ERR_FAILED dari font Google yang sengaja diblokir', generated: new Date().toISOString(), sizes: {} };
+const report = { note: 'errors berisi ERR_FAILED dari font yang sengaja diblokir (Google dan berkas woff2 lokal)', generated: new Date().toISOString(), sizes: {} };
 
 for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
@@ -26,7 +26,7 @@ for (const [w, h] of SIZES) {
   page.on('response', r => { if (r.status() >= 400) reqs.failed.push(r.status() + ' ' + r.url()); });
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); // font luar diblok agar hasil stabil
+  await page.route(/fonts\.(googleapis|gstatic)|\.woff2?(\?|$)/, r => r.abort()); // font diblok agar hasil stabil dan setara antar-versi
   await page.goto(BASE);
   await page.waitForTimeout(2500);
   const shots = [];
@@ -44,7 +44,7 @@ for (const [w, h] of SIZES) {
 // Sample save untuk uji kompatibilitas (dibuat dari game baru yang sudah dimainkan sedikit)
 const ctx = await browser.newContext({ viewport: { width: 393, height: 742 } });
 const page = await ctx.newPage();
-await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+await page.route(/fonts\.(googleapis|gstatic)|\.woff2?(\?|$)/, r => r.abort());
 await page.goto(BASE);
 await page.waitForTimeout(5000); // game menyimpan tiap 4 detik
 const save = await page.evaluate(() => { try { return localStorage.getItem('lf_save'); } catch (e) { return null; } });
