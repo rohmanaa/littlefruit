@@ -1622,7 +1622,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     levelCheck(); render();
   }
   // halaman rumah kaca: 6 slot tempat menanam ranting (pusat slot dalam satuan u, di atas dasar batu)
-  const STK_POS = [[213, 746], [470, 746], [727, 746], [213, 1096], [470, 1096], [727, 1096]];
+  const STK_POS = [[213, 800], [470, 800], [727, 800], [213, 1210], [470, 1210], [727, 1210]];
   function renderStek() {
     if (!S.cut) S.cut = { biasa: 0, bagus: 0, emas: 0 }; if (!S.stkSlots) S.stkSlots = [null, null, null, null, null, null];
     const box = $('stkSlots'); box.innerHTML = '';
