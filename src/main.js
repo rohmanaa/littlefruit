@@ -5,6 +5,7 @@ import { initMap } from './views/map.js';
 import { qadd } from './services/progress.js';
 import { ALLW, wState } from './stores/state.js';
 import { SAVE_VERSION, migrateState } from './stores/save.js';
+import { potFor, setPotImages } from './services/pot.js';
 import { $ } from './utils/dom.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -252,9 +253,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   S.potsOwned = { clay: true }; S.potUse = 'clay'; 
   const potImg = potEls;
   function applyPot() {
-    const p = POTS.find(x => x.id === S.potUse), c = CARE_ON ? p.care : { water: 1, soil: 1, fert: 1 };
-    POT = Object.assign({}, p, c);
-    potImg.forEach(i => { i.src = ASSET_PREFIX.pot + POT.id + '.webp'; i.dataset.pot = POT.id; });
+    POT = potFor(S.potUse, POTS, CARE_ON);
+    setPotImages(potImg, POT);
     if (S.tapE > tapMax()) S.tapE = tapMax();                                   // pot lebih kecil: potong tap berlebih
     if (S.tapE < tapMax() && !S.tapNext) S.tapNext = now() + tapRegen();        // pot lebih besar: mulai isi ulang
   }
