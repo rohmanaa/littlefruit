@@ -1043,6 +1043,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   const stepMsg = p => toast(PREP[p.prep].t + ': ' + PREP[p.prep].h);
   $('bSekop').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel], i = sel;
+    if (!p) { toast('Pilih petak dulu'); return; }
     if (p.planted) { toast('Sekop dipakai saat menanam bibit baru'); return; }
     if (!p.prep) { toast('Tap + untuk mulai menanam'); return; }
     if (!canDig(p.prep)) { stepMsg(p); return; }
@@ -1059,6 +1060,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   });
   $('bSiram').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel], i = sel;
+    if (!p) { toast('Pilih petak dulu'); return; }
     if (!p.planted) {
       if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return; }
       if (!canWaterPlant(p.prep)) { stepMsg(p); return; }
@@ -1077,6 +1079,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   // ---- pupuk: pilih jenis bila punya lebih dari satu ----
   function checkFert(soft) {
     const p = PL[sel];
+    if (!p) { toast('Pilih petak dulu'); return null; }
     if (!p.planted) {
       if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return null; }
       if (!canFert(p.prep)) { stepMsg(p); return null; }
