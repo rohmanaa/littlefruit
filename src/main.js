@@ -179,12 +179,14 @@ import { PL, QS, S, mk } from './stores/state.js';
 
   // ================= EFEK ALAT (siram / pupuk / skop) =================
   const FX = { water: ASSET.tool_can, fert: ASSET.fert_soil, dig: ASSET.tools_trowel };
-  function playTool(kind, onHit) {
+  function playTool(kind, onHit, hit = 700) {   // hit: ms sampai efek kena; selesai 800 ms setelahnya
     S.busy = true; Snd.sfx({ water: 'water', dig: 'dig', fert: 'grow' }[kind] || 'click', 300);
     const fx = $('pour'); fx.dataset.kind = kind; $('pourimg').src = FX[kind];
-    fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go');
-    setTimeout(onHit, 700);
-    setTimeout(() => { S.busy = false; fx.classList.remove('go'); render(); }, 1500);
+    const go = () => { fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go'); };
+    go();
+    const rep = hit > 1500 ? setInterval(go, 1400) : null;   // gali lambat: animasi diulang sampai kena
+    setTimeout(() => { if (rep) clearInterval(rep); onHit(); }, hit);
+    setTimeout(() => { S.busy = false; fx.classList.remove('go'); render(); }, hit + 800);
   }
 
   // ================= PANEN =================
@@ -1248,7 +1250,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (!p.prep) { toast('Tap + untuk mulai menanam'); return; }
     if (![1, 3, 4].includes(p.prep)) { stepMsg(p); return; }
     pourAt(i, 'dig');
-    playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); });
+    const hit = toolActive('trowel') ? 1400 : 2900;   // sekop: gali cepat; tangan: lambat
+    playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); }, hit);
   });
   $('bBibit').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel];
