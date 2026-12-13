@@ -10,6 +10,7 @@ import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garde
 import { homeYield, plotYield, earnValue } from './services/harvest.js';
 import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
+import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { FX, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -74,6 +75,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   const earnOf = (n, per) => earnValue(n, per, 1 + toolFx('earn') + potFx('earn'));
   const xpOf = n => Math.round(n * 5 * (1 + toolFx('xp') + potFx('xp')));
   const tapRegen = () => Math.round(TAP_REGEN * (1 - potFx('regen'))) - toolFx('tap');
+  const tapOpts = () => ({ max: tapMax(), regen: tapRegen(), now: now() });
+  const canTap = st => st.tapE > 0;
   const drainMult = () => Math.max(.2, 1 - toolFx('drain')) * Wx.drain();
   
      // tambah stok; kunci yang belum ada di save lama tidak jadi NaN (stok beli tidak hilang)
@@ -202,11 +205,10 @@ import { PL, QS, S, mk } from './stores/state.js';
   $('hit').addEventListener('click', e => {
     if (!S.planted) { toast('Petak Home kosong. Tanam bibit di tab Rawat'); return; }
     if (S.grow >= 100) { harvest(e.clientX, e.clientY); levelCheck(); render(); return; }
-    if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
-    if (S.tapE === tapMax()) S.tapNext = now() + tapRegen();
-    S.tapE--; qadd('tap');
-    const m = careMult(), gain = TAP * m;
-    S.grow = Math.min(100, S.grow + gain); S.exp += 2;
+    if (!canTap(S)) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
+    spendTap(S, tapOpts()); qadd('tap');
+    const gain = tapGainOf(careMult(), TAP);
+    S.grow = growAfterTap(S.grow, gain); S.exp += 2;
     floatText('+' + gain.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + '%', 'xp', e.clientX - 18, e.clientY - 40);
     pop(); checkStage(true); levelCheck(); render();
   });
@@ -220,8 +222,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       if (wl === 'wilt') toast('Tanaman layu! Pertumbuhan melambat');
       lastWater = wl;
     }
-    while (S.tapE < tapMax() && t >= S.tapNext) { S.tapE++; S.tapNext += tapRegen(); }
-    if (S.tapE >= tapMax()) S.tapNext = 0;
+    regenTap(S, { ...tapOpts(), now: t });
     if (S.planted && S.grow < 100) { S.grow = Math.min(100, S.grow + AUTO * growMult()); checkStage(true); }
     render();
   }, 1000);
@@ -902,11 +903,10 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   function tapPlot(i, e) {
     const p = PL[i];
-    if (S.tapE <= 0) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
-    if (S.tapE === tapMax()) S.tapNext = now() + tapRegen();
-    S.tapE--; qadd('tap');
-    const m = pCare(p), gain = TAP * m;
-    p.grow = Math.min(100, p.grow + gain); S.exp += 2;
+    if (!canTap(S)) { toast('Tap habis! +1 dalam ' + Math.ceil(Math.max(0, S.tapNext - now()) / 1000) + ' detik'); bump($('tapchip')); return; }
+    spendTap(S, tapOpts()); qadd('tap');
+    const gain = tapGainOf(pCare(p), TAP);
+    p.grow = growAfterTap(p.grow, gain); S.exp += 2;
     floatText('+' + gain.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + '%', 'xp', e.clientX - 18, e.clientY - 40);
     if (p === S) checkStage(true);
     popPlot(i); levelCheck(); render();
