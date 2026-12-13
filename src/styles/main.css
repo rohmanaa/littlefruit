@@ -2070,3 +2070,13 @@
 .stek-potgo { top:calc(370*var(--u)); }
 .stek-pot-info { top:calc(1330*var(--u)); }
 .stek-pot-slot b { white-space:nowrap; }
+
+/* ===== Rumah Kaca lobi ===== */
+#stek-lobby { position:absolute; inset:0; z-index:30; overflow:hidden; background:#9fd3ea; }
+#stek-lobby[hidden] { display:none; }
+.stek-lobby-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.stek-lobby-hot { position:absolute; top:38%; height:34%; width:46%; background:none; border:0; padding:0; cursor:pointer; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
+.stek-lobby-hot-l { left:2%; }
+.stek-lobby-hot-r { left:52%; }
+.stek-lobby-badge { margin-bottom:calc(14*var(--u)); font-size:calc(32*var(--u)); font-weight:800; color:#fff8e6; background:rgba(90,42,12,.9); padding:calc(8*var(--u)) calc(18*var(--u)); border:calc(3*var(--u)) solid #c9925a; border-radius:999px; white-space:nowrap; }
+.stek-lobby-hot.is-claim .stek-lobby-badge { background:#c0781f; animation:stkGlow 1.4s ease-in-out infinite; }

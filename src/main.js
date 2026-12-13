@@ -979,7 +979,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   function showTab(name, fromRoute) {
     Prof.close(true);
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
-    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; $('stek').hidden = true; $('stkgo').hidden = name !== 'Rawat'; $('stek-pot').hidden = true; $('stek-pot-go').hidden = name !== 'Rawat'; closeInv(); closeDaily();
+    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; $('stek').hidden = true; $('stkgo').hidden = name !== 'Rawat'; $('stek-lobby').hidden = true; $('stek-pot').hidden = true; closeInv(); closeDaily();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); screenEl.classList.toggle('home', name === 'Home'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');
@@ -1646,7 +1646,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (S.stkSlots[i]) { toast(CUT[S.stkSlots[i].t].name + ' sedang ditanam'); return; }
     stekPick(i);
   });
-  function openStek() { closeInv(); $('stek').hidden = false; renderStek(); }
+  function openStek() { closeInv(); $('stek-lobby').hidden = true; $('stek').hidden = false; renderStek(); }
 
   // ===== Pot Bibit (rumah kaca): tanam Golden Seed, hasil Gold pasif, 5 klaim lalu butuh Stek; pot tidak pernah mati =====
   const POT_MATURE = 120000, POT_CYCLE = 60000, POT_CLAIMS = 5, GSEED_PRICE = 300, POT_UPG_COST = 200;
@@ -1709,13 +1709,26 @@ import { PL, QS, S, mk } from './stores/state.js';
         stkHide('stek-pot-pop'); renderPot(); render(); if (msg) toast(msg);
       });
   }
-  function openPot() { closeInv(); $('stek-pot').hidden = false; renderPot(); }
-  $('stek-pot-go').addEventListener('click', openPot);
-  $('stek-pot-back').addEventListener('click', () => { $('stek-pot').hidden = true; });
+  function openPot() { closeInv(); $('stek-lobby').hidden = true; $('stek-pot').hidden = false; renderPot(); }
+  $('stek-pot-back').addEventListener('click', () => { $('stek-pot').hidden = true; openLobby(); });
   $('stek-pot-slots').addEventListener('click', e => { const b = e.target.closest('.stk-slot'); if (b) potPop(+b.dataset.i); });
   setInterval(() => { if (!$('stek-pot').hidden) renderPot(); }, 1000);
-  $('stekBack').addEventListener('click', () => { $('stek').hidden = true; });
-  $('stkgo').addEventListener('click', openStek);
+  $('stekBack').addEventListener('click', () => { $('stek').hidden = true; openLobby(); });
+  // ===== Rumah Kaca (lobi): ringkasan kondisi rak; tanam tetap di halaman masing-masing =====
+  function renderLobby() {
+    const stekN = (S.stkSlots || []).filter(Boolean).length;
+    $('stek-lobby-stek-tx').textContent = stekN ? stekN + '/6 ditanam' : 'Kosong';
+    let pend = 0, need = 0, grow = 0;
+    (S.potSlots || []).forEach(s => { if (!s) return; potTick(s); if (s.need) need++; else { pend += s.pend; if (s.at + POT_MATURE > now()) grow++; } });
+    $('stek-lobby-pot-tx').textContent = pend > 0 ? 'Gold ' + pend + ' siap klaim' : need ? need + ' pot butuh Stek' : grow ? grow + ' pot tumbuh' : 'Kosong';
+    $('stek-lobby-pot').classList.toggle('is-claim', pend > 0);
+  }
+  function openLobby() { closeInv(); $('stek').hidden = true; $('stek-pot').hidden = true; $('stek-lobby').hidden = false; renderLobby(); }
+  $('stkgo').addEventListener('click', openLobby);
+  $('stek-lobby-stek').addEventListener('click', openStek);
+  $('stek-lobby-pot').addEventListener('click', openPot);
+  $('stek-lobby-back').addEventListener('click', () => { $('stek-lobby').hidden = true; });
+  setInterval(() => { if (!$('stek-lobby').hidden) renderLobby(); }, 1000);
 
   // ================= TUTORIAL: sorotan gelap + kursor tangan =================
   (() => {

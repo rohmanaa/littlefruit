@@ -67,8 +67,7 @@ html:not(.ready) body{overflow:hidden}
     
   </div>
   <div class="ly ly-top">
-    <button class="a stkgo" id="stkgo" hidden aria-label="Halaman Stek"><img src="src/assets/images/garden/greenhouse/g_1.webp" alt=""><b>Stek</b></button>
-    <button class="a stkgo stek-potgo" id="stek-pot-go" hidden aria-label="Halaman Pot Bibit"><img src="src/assets/images/pots/pot_clay.webp" alt=""><b>Pot</b></button>
+    <button class="a stkgo" id="stkgo" hidden aria-label="Rumah Kaca"><img src="src/assets/images/tools/pruners.webp" alt=""><b>Rumah Kaca</b></button>
     <div class="a tapchip rw" id="tapchip">
       <svg viewBox="0 0 24 24" fill="none" stroke="#7a3d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.6 1.6 0 0 1 3.2 0V11m0-1.2a1.6 1.6 0 0 1 3.2 0v1.4m0-.4a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4 15.6a1.6 1.6 0 0 1 2.6-1.8L9 16.2" fill="#fff1cf"/></svg>
       <span>Tap</span><div class="tb"><i id="tapfill"></i></div><b id="taptxt">20/20</b><em id="tapnext">Penuh</em>
@@ -147,6 +146,12 @@ html:not(.ready) body{overflow:hidden}
     <button class="inav" id="invPrev" aria-label="Sebelumnya" hidden><img class="on" src="src/assets/images/inventory/arr_l.webp" alt=""><img class="off" src="src/assets/images/inventory/arr_l_off.webp" alt=""></button>
     <button class="inav" id="invNext" aria-label="Berikutnya" hidden><img class="on" src="src/assets/images/inventory/arr_r.webp" alt=""><img class="off" src="src/assets/images/inventory/arr_r_off.webp" alt=""></button>
     <div id="invDots"></div>
+  </section>
+  <section class="a" id="stek-lobby" hidden aria-label="Rumah Kaca">
+    <img class="stek-lobby-bg" src="src/assets/images/garden/greenhouse/rumah_kaca_bg.webp" alt="">
+    <button class="stek-lobby-hot stek-lobby-hot-l" id="stek-lobby-stek" aria-label="Buka rak Stek"><span class="stek-lobby-badge" id="stek-lobby-stek-tx">Kosong</span></button>
+    <button class="stek-lobby-hot stek-lobby-hot-r" id="stek-lobby-pot" aria-label="Buka rak Pot"><span class="stek-lobby-badge" id="stek-lobby-pot-tx">Kosong</span></button>
+    <button class="bkbtn" id="stek-lobby-back" aria-label="Kembali"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button>
   </section>
   <section class="a" id="stek" hidden aria-label="Stek">
     <img class="stk-bg" src="src/assets/images/garden/greenhouse/stek_bg.webp" alt="">
