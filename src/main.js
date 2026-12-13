@@ -12,6 +12,7 @@ import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantField
 import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble } from './services/plot-view.js';
+import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { FX, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -958,12 +959,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   let pickIdx = -1;
   function renderPick() {   // hanya bibit yang sudah dibeli/dimiliki (stok > 0)
-    const own = SEEDS2.filter(it => it.id && (+S.seeds[it.key] || 0) > 0);
-    $('spGrid').innerHTML = own.length ? own.map(it => {
-      const nm = it.name.replace('Bibit ', ''), n = S.seeds[it.key];
-      if (PL[pickIdx] === S && it.crop !== 'apple') return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt="">${seedBdg(n)}</div><b>${nm}</b><span class="sdp">Petak Rumah</span></div>`;
-      return `<div class="sd" data-pick="${it.id}"><div class="sdi"><img src="${it.img}" alt="">${seedBdg(n)}</div><b>${nm}</b><span class="sdp own">Pakai</span></div>`;
-    }).join('') : '<div class="sd-empty"><b>Bibit habis</b><span>Kamu belum punya bibit.</span>' + (S.unlShop ? '<button class="sdgo" data-shop="1">Beli di Shop</button>' : '<small>Shop terbuka setelah semua bibitmu habis ditanam.</small>') + '</div>';
+    $('spGrid').innerHTML = seedPickHtml({ own: ownSeeds(SEEDS2, S.seeds), seeds: S.seeds, isHome: PL[pickIdx] === S, unlShop: S.unlShop, badge: seedBdg });
   }
   function openPick(i) { pickIdx = i; renderPick(); $('seedpick').hidden = false; }
   $('spClose').addEventListener('click', () => { $('seedpick').hidden = true; sel = -1; renderPlots(); });
@@ -1075,9 +1071,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     return p;
   }
   function renderFertPick() {
-    const list = FERTS.filter((f, k, arr) => S.ferts[f.type] > 0 && arr.findIndex(x => x.type === f.type) === k);
-    $('fpGrid').innerHTML = list.length ? list.map(f => `<div class="sd" data-fert="${f.type}"><div class="sdi"><img src="${f.img}" alt="">${seedBdg(S.ferts[f.type])}</div><b>${f.name.replace('Pupuk ', '')}</b><small>${f.perk}</small><span class="sdp">Pakai</span></div>`).join('')
-      : '<div class="sd-empty"><b>Pupuk habis</b><span>Kamu belum punya pupuk.</span>' + (S.unlShop ? '<button class="sdgo" data-shop="1">Beli di Shop</button>' : '<small>Shop terbuka setelah semua bibitmu habis ditanam. Pupuk juga didapat dari hadiah level.</small>') + '</div>';
+    $('fpGrid').innerHTML = fertPickHtml({ list: ownFerts(FERTS, S.ferts), ferts: S.ferts, unlShop: S.unlShop, badge: seedBdg });
   }
   function doFert(type) {
     const p = checkFert(); if (!p) return;
@@ -1115,14 +1109,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   $('bPangkas').addEventListener('click', () => stekOpen());
   // ---- ramuan: dipakai ke petak terpilih ----
   function renderPots() {
-    let h = `<div class="scard"><div class="im"><img src="${V2}garden/rw_i_potion.webp" alt=""></div><h4>Percepat</h4><p>Tumbuh +25% di petak terpilih</p>
-      <button class="sbuy ${S.gem >= 5 ? '' : 'poor'}" data-fast="1"><i class="gemi"></i>5</button></div>`;
-    POTIONS.forEach(it => {
-      const n = S.potions[it.key];
-      h += `<div class="scard ${n ? '' : 'locked'}"><div class="im"><img class="pt" src="${V2}${it.img}.webp" alt="">${seedBdg(n)}</div><h4>${it.name}</h4><p>${it.perk}</p>
-        <button class="sbuy ${n ? 'own' : 'poor'}" data-use-pt="${it.key}" ${n ? '' : 'disabled'}>${n ? 'Pakai' : 'Habis'}</button></div>`;
-    });
-    $('ptGrid').innerHTML = h;
+    $('ptGrid').innerHTML = potGridHtml({ gem: S.gem, potions: S.potions, potionList: POTIONS, potionIconDir: V2, badge: seedBdg, fastImg: V2 + 'garden/rw_i_potion.webp' });
     $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
   }
   $('bPercepat').addEventListener('click', () => { inv.closeInv(); $('stek').hidden = false; renderStek(); });
