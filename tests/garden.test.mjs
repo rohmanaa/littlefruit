@@ -61,3 +61,14 @@ test('hasil panen dan nilai jual sama dengan rumus lama (acak 3000 kasus)', () =
     assert.equal(earnValue(n, per, mult), Math.round(n * (per || 35) * mult));
   }
 });
+
+import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from '../src/services/planting.js';
+test('alur tanam: langkah yang boleh dan isi petak', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(canDig), [false, true, false, true, true, false, false]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(canSeed), [false, false, true, false, false, false, false]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(canFert), [false, false, false, false, false, true, false]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(canWaterPlant), [false, false, false, false, false, false, true]);
+  assert.deepEqual(startPrepFields(), { prep: 1, grow: 0, pruned: 0, dead: false, dry: 0 });
+  assert.deepEqual(plantFields(1000), { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, wStage: 0, fert2: false, nextFert: 91000 });
+  assert.deepEqual(harvestResetFields(), { grow: 0, pruned: 0, planted: false, prep: 0, fertEnd: 0, fertYield: 0 });
+});

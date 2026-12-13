@@ -8,6 +8,7 @@ import { SAVE_VERSION, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
 import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garden.js';
 import { homeYield, plotYield, earnValue } from './services/harvest.js';
+import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -903,7 +904,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       const ck = cropOf(p), cd = DEX.find(f => f.id === ck);
       const n = plotYield(yieldOf(), CROPS[ck].yield, p.pruned, pruneBonus(), p.fertYield), earn = earnOf(n, cd.sell);
       S.gold += earn; S.exp += xpOf(n); S.dex[ck] = 1; addFruit(ck, n); qadd('harvest', n); if (ck === 'apple') S.collected = Math.min(S.goal, S.collected + n);
-      floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); p.grow = 0; p.pruned = 0; p.planted = false; p.prep = 0; p.fertEnd = 0; p.fertYield = 0; Snd.sfx('harvest', 200);
+      floatText('+' + earn + ' Gold', 'gold', x - 30, y - 40); Object.assign(p, harvestResetFields()); Snd.sfx('harvest', 200);
       bump($('curGold'));
     }
     levelCheck(); render();
@@ -951,7 +952,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('fertpick').hidden = true;
     if (!p.planted) {
       sel = i;
-      if (p.prep === 0) { Object.assign(p, { prep: 1, grow: 0, pruned: 0, dead: false, dry: 0 }); renderPlots(); return; }
+      if (p.prep === 0) { Object.assign(p, startPrepFields()); renderPlots(); return; }
       if (p.prep === 2) { openPick(i); renderPlots(); return; }
       renderPlots(); return;
     }
@@ -1044,7 +1045,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (S.busy) return; const p = PL[sel], i = sel;
     if (p.planted) { toast('Sekop dipakai saat menanam bibit baru'); return; }
     if (!p.prep) { toast('Tap + untuk mulai menanam'); return; }
-    if (![1, 3, 4].includes(p.prep)) { stepMsg(p); return; }
+    if (!canDig(p.prep)) { stepMsg(p); return; }
     pourAt(i, 'dig');
     const hit = toolActive('trowel') ? 1400 : 2900;   // sekop: gali cepat; tangan: lambat
     playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); }, hit);
@@ -1053,16 +1054,16 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (S.busy) return; const p = PL[sel];
     if (!p || p.planted) { toast('Bibit dipakai saat menanam di petak kosong'); return; }
     if (!p.prep) { toast('Tap + untuk mulai menanam'); return; }
-    if (p.prep !== 2) { stepMsg(p); return; }
+    if (!canSeed(p.prep)) { stepMsg(p); return; }
     openPick(sel); renderPlots();
   });
   $('bSiram').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel], i = sel;
     if (!p.planted) {
       if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return; }
-      if (p.prep !== 6) { stepMsg(p); return; }
+      if (!canWaterPlant(p.prep)) { stepMsg(p); return; }
       pourAt(i, 'water');
-      playTool('water', () => { wetFx(i); qadd('plant'); Snd.sfx('grow', 300); Object.assign(p, { planted: true, grow: 0, moist: 80, prep: 0, pruned: 0, wStage: 0, fert2: false, nextFert: now() + 90000 }); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
+      playTool('water', () => { wetFx(i); qadd('plant'); Snd.sfx('grow', 300); Object.assign(p, plantFields(now())); if (p === S) { stage = stageOf(S.grow); setSprite(); } S.exp += 5;
         floatText('Bibit tumbuh!', 'water', ...pc(i)); levelCheck(); render(); seedCheck(); });
       return;
     }
@@ -1078,7 +1079,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const p = PL[sel];
     if (!p.planted) {
       if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return null; }
-      if (p.prep !== 5) { stepMsg(p); return null; }
+      if (!canFert(p.prep)) { stepMsg(p); return null; }
     } else {
       if (p.dead) { toast('Pohon sudah layu'); return null; }
       if (p.fert2) { toast('Tanaman ini sudah dipupuk'); return null; }
