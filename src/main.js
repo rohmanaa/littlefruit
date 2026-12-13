@@ -14,6 +14,7 @@ import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/plot-view.js';
 import { dailyBase, dailyClaimed, dailyFocus, dailyPage, dailyRewardFor, dailyStreak } from './services/daily.js';
 import { bonusReady, claimableCount, questCount, questState, questVal } from './services/quest.js';
+import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
@@ -620,11 +621,11 @@ import { PL, QS, S, mk } from './stores/state.js';
   const aSt = c => S.aSt[c.id] || 0;
   const aDoneIn = (cat, skip) => ACH[cat].reduce((s, c) => s + (c.id === skip ? 0 : aSt(c)), 0);
   const aChain = id => Object.values(ACH).flat().find(c => c.id === id);
-  const aGoal = c => c.g[Math.min(aSt(c), 4)];
+  const aGoal = c => achGoal(c.g, aSt(c));
   const aVal = c => Math.min(aGoal(c), c.fn ? c.fn() : QS[c.st]);
-  const aState = c => aSt(c) >= 5 ? 'done' : aVal(c) >= aGoal(c) ? 'claim' : 'go';
+  const aState = c => achState(aSt(c), aVal(c), aGoal(c));
   const aClaimable = k => ACH[k].filter(c => aState(c) === 'claim').length;
-  const aCatTot = k => ACH[k].length * 5, aCatDone = k => ACH[k].reduce((s, c) => s + aSt(c), 0);
+  const aCatTot = k => achCatTotal(ACH[k].length), aCatDone = k => achCatDone(ACH[k].map(c => aSt(c)));
   
   function renderAch() {
     const keys = Object.keys(ACH), tot = keys.reduce((s, k) => s + aCatTot(k), 0), n = keys.reduce((s, k) => s + aCatDone(k), 0), pct = Math.round(n / tot * 100);

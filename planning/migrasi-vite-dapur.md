@@ -406,7 +406,7 @@ Masih terbuka:
 |---|---|---|
 | 0 Keputusan & baseline | sebagian | keputusan tertulis; baseline layar dan `check-names` sudah dicatat (commit `0a71453`) |
 | 1 Fondasi Vite | selesai (kode) | `3a9bcbe`. `npm run build` belum bisa dijalankan dari sandbox, perlu dicek di mesin pemilik |
-| 2 Pecah `main.js` | berjalan | `main.js` 1.580 baris (dari ± 1.829). Shop, Inventori, pembelian, pot, dan sebagian Rawat sudah keluar |
+| 2 Pecah `main.js` | berjalan | `main.js` 1.581 baris (dari ± 1.829). Shop, Inventori, pembelian, pot, dan sebagian Rawat sudah keluar |
 | 3 Cangkang React | belum | belum ada React di repo |
 | 4 Dapur | belum | |
 | 5–8 | belum | |
@@ -416,16 +416,17 @@ Masih terbuka:
 - `services/planting.js`: aturan pupuk (`fertBlock`, `fertPatch`), pilih bibit (`hasSeed`, `seedPickPatch`).
 - `services/daily.js`: streak, hari fokus, halaman, hadiah harian.
 - `services/quest.js`: nilai, status, jumlah selesai, kotak besar, dan titik klaim quest.
+- `services/achievement.js`: target per stage, status stage, total dan jumlah per kategori.
 - `stores/save.js`: nilai awal pemain baru (`freshPlayerFields`), di samping `SAVE_VERSION` dan migrasi.
 
 ### Sisa Tahap 2
 - Rawat: efek dan aksi panel, ramuan, progres (naik level dan kunci fitur).
 - Quest: data dan tampilan (`renderQuest`, `giveRw`). Aturan kemajuan sudah keluar.
-- Achievement dan profil.
+- Profil. Achievement: aturan sudah keluar, data dan tampilan masih di `main.js`.
 - Home.
 
 ### Tes
-- `npm test` menjalankan `tests/*.test.mjs`: 53 tes, semua lulus.
+- `npm test` menjalankan `tests/*.test.mjs`: 56 tes, semua lulus.
 - `node scripts/check-names.mjs`: tidak ada pelanggaran baru.
 
 ### Perlu dicek di HP (belum diuji di browser)
