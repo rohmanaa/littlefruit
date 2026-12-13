@@ -11,6 +11,7 @@ import { earnValue, homeYield, plotHarvest, xpValue } from './services/harvest.j
 import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
+import { actionOffs, plotBubble } from './services/plot-view.js';
 import { FX, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -855,9 +856,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       el.classList.toggle('sel', i === sel); el.classList.toggle('empty', !p.planted); el.classList.toggle('prepping', prepping(p)); el.dataset.prep = prepping(p) ? p.prep : 0;
       el.classList.remove('inpot');   // bibit & tunas langsung di tanah, tanpa pot
       if (s) { const sf = spFor(p, s); setSrc(img, spSrc(sf[0])); img.style.width = 'calc(' + sf[1] + ' * var(--u))'; img.classList.toggle('dry', tier(p.moist) !== 'ok'); }
-      let b = null;
-      if (prepping(p)) b = PREP[p.prep].b;
-      else if (p.planted && !p.dead) b = p.grow >= 100 ? 'cherry' : needWater(p) ? 'water' : needFert(p) ? 'bag' : null;
+      const b = plotBubble(p, { pr: prepping(p), prepBubble: prepping(p) ? PREP[p.prep].b : null, needWater: needWater(p), needFert: needFert(p) });
       if (raining() && p.planted) p.wStage = stageOf(p.grow);
       bub.hidden = !b;
       if (b) { setSrc(bub.querySelector('.bb'), V2 + BUB[b][0] + '.webp'); const bi = bub.querySelector('.bi'); bi.hidden = !BUB[b][1]; if (BUB[b][1]) setSrc(bi, BUB[b][1] === 'garden/rw_i_shovel' ? ASSET.soil_shovel : V2 + BUB[b][1] + '.webp'); }
@@ -877,11 +876,12 @@ import { PL, QS, S, mk } from './stores/state.js';
     spd.hidden = !canSp; if (canSp) { spd.dataset.c = Math.max(1, Math.ceil((100 - p.grow) / pRate(p) / 300)); $('ispeedN').textContent = spd.dataset.c; }
     $('ifclip').style.width = 'calc(' + (pr ? p.prep / 6 * 100 : p.planted ? Math.max(4, Math.min(100, p.grow)) : 0) + ' * 694 * var(--u) / 100)';
     const hb = pr ? st.btn : null;
-    $('bSekop').classList.toggle('off', !(pr && [1, 3, 4].includes(p.prep)));
-    $('bBibit').classList.toggle('off', !(pr && p.prep === 2));
-    $('bSiram').classList.toggle('off', pr ? p.prep !== 6 : (!on || !needWater(p)));
-    $('bPupuk').classList.toggle('off', pr ? p.prep !== 5 : (!on || p.fert2 || S.fertStock <= 0 || now() < p.fertEnd));
-    $('bPangkas').classList.toggle('off', !on || p.grow < 30 || !!p.pruned);
+    const offs = actionOffs(p, { pr, on, needWater: needWater(p), fertStock: S.fertStock, now: now() });
+    $('bSekop').classList.toggle('off', offs.sekop);
+    $('bBibit').classList.toggle('off', offs.bibit);
+    $('bSiram').classList.toggle('off', offs.siram);
+    $('bPupuk').classList.toggle('off', offs.pupuk);
+    $('bPangkas').classList.toggle('off', offs.pangkas);
     $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
     ['bSekop', 'bBibit', 'bPupuk', 'bSiram'].forEach(id => $(id).classList.toggle('hint', id === hb));
     $('bdgP').textContent = S.fertStock; $('bdgP').hidden = S.fertStock <= 0;
