@@ -8,7 +8,7 @@ import { SAVE_VERSION, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
 import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garden.js';
 import { earnValue, homeYield, plotHarvest, xpValue } from './services/harvest.js';
-import { canDig, canSeed, canWaterPlant, fertBlock, fertPatch, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
+import { canDig, canSeed, canWaterPlant, fertBlock, fertPatch, harvestResetFields, hasSeed, plantFields, seedPickPatch, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/plot-view.js';
@@ -990,9 +990,9 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (e.target.closest('[data-shop]')) { if (!S.unlShop) return; $('seedpick').hidden = true; showTab('Shop'); return; }
     const b = e.target.closest('[data-pick]'); if (!b) return;
     const it = SEEDS2.find(x => x.id === b.dataset.pick) || SEEDS2[0];
-    if (!(S.seeds[it.key] > 0)) { toast('Bibit habis. Beli di Shop'); renderPick(); return; }
+    if (!hasSeed(S.seeds, it.key)) { toast('Bibit habis. Beli di Shop'); renderPick(); return; }
     S.seeds[it.key]--; seedCheck();
-    Object.assign(PL[pickIdx], { crop: it.crop, prep: 3, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
+    Object.assign(PL[pickIdx], seedPickPatch(it.crop));
     $('seedpick').hidden = true; sel = pickIdx; Snd.sfx('grow', 300); floatText('Bibit masuk', 'xp', ...pc(pickIdx)); render();
   });
 

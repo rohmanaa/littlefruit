@@ -36,3 +36,9 @@ export function fertPatch(p, f, { now, potMult }) {
   const fertEnd = now + f.ms * potMult;
   return { fertEnd, fertMult: f.mult, fertYield: f.yield || 0, fert2: true, nextFert: fertEnd + 120000 };
 }
+
+// Stok bibit cukup untuk ditanam (dipakai saat kartu bibit diklik).
+export const hasSeed = (seeds, key) => seeds[key] > 0;
+
+// Keadaan petak setelah bibit dipilih: masuk tahap 3 (tanam) dengan tanaman baru.
+export const seedPickPatch = crop => ({ crop, prep: 3, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
