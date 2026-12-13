@@ -11,7 +11,7 @@ import { earnValue, homeYield, plotHarvest, xpValue } from './services/harvest.j
 import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
-import { actionOffs, plotBubble } from './services/plot-view.js';
+import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/plot-view.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
@@ -827,16 +827,15 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   
   
-  const statusOf = p => prepping(p) ? PREP[p.prep].h : !p.planted ? 'Tap + untuk menanam' : p.dead ? 'Pohon Layu' : p.grow >= 100 ? 'Siap Dipanen!'
-    : raining() ? 'Disiram Hujan' : needWater(p) ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : needFert(p) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
+  const statusOf = p => statusTextOf(p, { prepHint: prepping(p) ? PREP[p.prep].h : null, now: now(), raining: raining(), needWater: needWater(p), needFert: needFert(p) });
      // tengah tiap baris petak (u)
   const sheetOpen = () => !$('seedpick').hidden || !$('fertpick').hidden;
   function updatePop(showInfo) {   // popover alat melayang tepat di bawah petak terpilih
     const pop = $('tpop');
     if (!showInfo || sheetOpen()) { pop.hidden = true; return; }
-    const w = 674, cx = CX[sel], left = Math.max(12, Math.min(941 - w - 12, cx - w / 2));
-    pop.style.left = 'calc(' + left + ' * var(--u))'; pop.style.top = 'calc(' + (ROWY[Math.floor(sel / 3)] + 84) + ' * var(--u))';
-    pop.style.setProperty('--ax', 'calc(' + (cx - left - 16) + ' * var(--u))'); pop.hidden = false;
+    const pl = popPlacement(CX[sel], ROWY[Math.floor(sel / 3)]);
+    pop.style.left = 'calc(' + pl.left + ' * var(--u))'; pop.style.top = 'calc(' + pl.top + ' * var(--u))';
+    pop.style.setProperty('--ax', 'calc(' + pl.ax + ' * var(--u))'); pop.hidden = false;
   }
   function renderDetail(p) {
     if (!$('ipanel').classList.contains('exp')) return;
