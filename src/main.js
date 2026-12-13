@@ -10,6 +10,7 @@ import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garde
 import { homeYield, plotYield, earnValue } from './services/harvest.js';
 import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
+import { FX, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
 import { initFridge, openFridge, renderFridge } from './views/fridge.js';
@@ -27,6 +28,7 @@ import { PL, QS, S, mk } from './stores/state.js';
 
   
   const screenEl = $('screen');
+  initGardenFx({ S, screenEl, plotEls, render });
 
   // ================= DATA (angka contoh, belum final) =================
   
@@ -186,17 +188,6 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (s !== stage) { stage = s; pop(); }
   }
 
-  // ================= EFEK ALAT (siram / pupuk / skop) =================
-  const FX = { water: ASSET.tool_can, fert: ASSET.fert_soil, dig: ASSET.tools_trowel };
-  function playTool(kind, onHit, hit = 700) {   // hit: ms sampai efek kena; selesai 800 ms setelahnya
-    S.busy = true; Snd.sfx({ water: 'water', dig: 'dig', fert: 'grow' }[kind] || 'click', 300);
-    const fx = $('pour'); fx.dataset.kind = kind; $('pourimg').src = FX[kind];
-    const go = () => { fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go'); };
-    go();
-    const rep = hit > 1500 ? setInterval(go, 1400) : null;   // gali lambat: animasi diulang sampai kena
-    setTimeout(() => { if (rep) clearInterval(rep); onHit(); }, hit);
-    setTimeout(() => { S.busy = false; fx.classList.remove('go'); render(); }, hit + 800);
-  }
 
   // ================= PANEN =================
   function harvest(x, y) {
@@ -1032,14 +1023,6 @@ import { PL, QS, S, mk } from './stores/state.js';
   const dirtFx = i => fxAdd(i, '<i class="dp" style="--dx:calc(-30 * var(--u))"></i><i class="dp" style="--dx:0px"></i><i class="dp" style="--dx:calc(34 * var(--u))"></i>', 900);
 
   // ---- aksi di panel ----
-  function pourAt(i, kind) {
-    const fx = $('pour'), s = screenEl.getBoundingClientRect(), k = s.width / 941, r = plotEls[i].getBoundingClientRect();
-    const cx = r.left + r.width / 2 - s.left, soilY = r.top - s.top + 215 * k;
-    const im = plotEls[i].querySelector('.pimg'), has = !im.hidden && !plotEls[i].classList.contains('empty');
-    const top = has ? im.getBoundingClientRect().top - s.top : soilY - 50 * k;
-    if (kind === 'dig') { fx.style.width = 150 * k + 'px'; fx.style.left = (cx - 40 * k) + 'px'; fx.style.top = (soilY - 190 * k) + 'px'; return; }
-    const w = 207 * k; fx.style.width = w + 'px'; fx.style.left = (cx - 0.12 * w) + 'px'; fx.style.top = (top - 0.9 * w) + 'px';
-  }
   const stepMsg = p => toast(PREP[p.prep].t + ': ' + PREP[p.prep].h);
   $('bSekop').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel], i = sel;
