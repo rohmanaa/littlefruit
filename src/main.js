@@ -12,6 +12,7 @@ import { canDig, canSeed, canWaterPlant, fertBlock, fertPatch, harvestResetField
 import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/plot-view.js';
+import { dailyBase, dailyClaimed, dailyFocus, dailyPage, dailyRewardFor, dailyStreak } from './services/daily.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
@@ -703,11 +704,10 @@ import { PL, QS, S, mk } from './stores/state.js';
      // tanggal lokal HP
   let D = { last: 0, streak: 0 };
   try { const v = JSON.parse(localStorage.getItem(DKEY)); if (v && Number.isInteger(v.last) && Number.isInteger(v.streak) && v.streak >= 0) D = v; } catch (e) {}
-  const dClaimed = () => D.last >= dayNo();
-  const dStreak = () => D.last >= dayNo() - 1 ? D.streak : 0;      // bolong sehari = mulai lagi dari Hari 1
-  const dFocus = () => dClaimed() ? dStreak() : dStreak() + 1;
-  // Penyiram adalah alat permanen: kalau sudah punya, diganti Gold
-  const dReward = day => { const r = DAYS[(day - 1) % DAYS.length]; return r.can && S.toolsOwned.can && day > dStreak() ? { gold: 300 } : r; };
+  const dClaimed = () => dailyClaimed(D, dayNo());
+  const dStreak = () => dailyStreak(D, dayNo());      // bolong sehari = mulai lagi dari Hari 1
+  const dFocus = () => dailyFocus(D, dayNo());
+  const dReward = day => dailyRewardFor(day, { days: DAYS, canOwned: !!S.toolsOwned.can, streak: dStreak() });   // penyiram sudah punya -> Gold
   
   
   function dGive(r) {
@@ -721,7 +721,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   let dShown = '';
   function renderDaily() {
     const st = dStreak(), done = dClaimed(), focus = dFocus();
-    const base = Math.floor((focus - 1) / 28) * 28, page = Math.floor((focus - 1) / 10) * 10;
+    const base = dailyBase(focus), page = dailyPage(focus);
     $('drStreak').textContent = st + ' Hari';
     $('drFill').style.width = Math.max(0, Math.min(100, (st - base - 7) / 21 * 100)) + '%';
     $('drLead').style.width = Math.min(100, (st - base) / 7 * 100) + '%';
