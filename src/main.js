@@ -1734,7 +1734,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     for (let i = 0; i < 6; i++) {
       const sx = X[0][i % 3], sy = Y[i < 3 ? 0 : 1], px = X[1][i % 3];
       const c = (S.stkSlots || [])[i];
-      html += potEl(sx, sy, i, c ? `<img class="stek-lobby-pl is-cut" src="${CUT[c.t].img}" alt="">` : '', '', !c);
+      html += potEl(sx, sy, i, c ? `<i class="stek-lobby-soil"></i><img class="stek-lobby-pl is-cut" src="${CUT[c.t].img}" alt="">` : '', '', !c);
       const q = (S.potSlots || [])[i];
       html += potEl(px, sy, i, q && !q.need ? `<img class="stek-lobby-pl" src="src/assets/images/crops/${potStageImg(q)}.webp" alt="">` : '',
         q && !q.need && q.pend > 0 ? `<b class="stek-lobby-coin">+${q.pend}</b>` : q && q.need ? '<b class="stek-lobby-coin is-need">Stek</b>' : '', !q);
