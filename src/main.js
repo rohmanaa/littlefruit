@@ -1673,7 +1673,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       else {
         const left = Math.max(0, Math.ceil((s.at + POT_MATURE - now()) / 1000));
         const tag = left > 0 ? left + ' dtk' : (s.pend > 0 ? 'Gold ' + s.pend : 'Tumbuh');
-        inner = pot + `<img class="smound" src="src/assets/images/garden/soil/mound.webp" alt=""><img class="sp" src="src/assets/images/crops/${potStageImg(s)}.webp" alt=""><b>${tag}</b>`;
+        inner = pot + `<img class="sp" src="src/assets/images/crops/${potStageImg(s)}.webp" alt=""><b>${tag}</b>`;
       }
       b.innerHTML = inner; box.appendChild(b);
     });
