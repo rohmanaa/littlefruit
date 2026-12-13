@@ -979,7 +979,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   function showTab(name, fromRoute) {
     Prof.close(true);
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
-    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; $('stek').hidden = true; $('stkgo').hidden = name !== 'Rawat'; closeInv(); closeDaily();
+    $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; $('stek').hidden = true; $('stkgo').hidden = name !== 'Rawat'; $('stek-pot').hidden = true; $('stek-pot-go').hidden = name !== 'Rawat'; closeInv(); closeDaily();
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); screenEl.classList.toggle('home', name === 'Home'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');
@@ -1647,6 +1647,73 @@ import { PL, QS, S, mk } from './stores/state.js';
     stekPick(i);
   });
   function openStek() { closeInv(); $('stek').hidden = false; renderStek(); }
+
+  // ===== Pot Bibit (rumah kaca): tanam Golden Seed, hasil Gold pasif, 5 klaim lalu butuh Stek; pot tidak pernah mati =====
+  const POT_MATURE = 120000, POT_CYCLE = 60000, POT_CLAIMS = 5, GSEED_PRICE = 300, POT_UPG_COST = 200;
+  const POT_RATE = [10, 12, 15];   // gold per siklus untuk upgrade 0,1,2
+  const POT_KIND = ['clay', 'wood', 'basket', 'stone', 'cream', 'blue'];
+  const potTick = s => {   // hasilkan gold yang terkumpul sejak terakhir dicek
+    if (!s || s.need || !s.at) return;
+    while (s.last + POT_CYCLE <= now()) { s.pend += POT_RATE[s.upg]; s.last += POT_CYCLE; }
+  };
+  const potStageImg = s => { const e = now() - s.at; return e < 40000 ? 'stage_1' : e < POT_MATURE ? 'stage_2' : 'stage_3'; };
+  function renderPot() {
+    if (!S.potSlots) S.potSlots = Array(6).fill(null);
+    if (!S.goldenSeed) S.goldenSeed = 0;
+    $('stek-pot-seeds').textContent = S.goldenSeed;
+    const box = $('stek-pot-slots'); box.innerHTML = '';
+    S.potSlots.forEach((s, i) => {
+      potTick(s);
+      const b = document.createElement('button'); b.className = 'stk-slot stek-pot-slot' + (s ? ' full' : ''); b.dataset.i = i;
+      b.style.left = 'calc(' + STK_POS[i][0] + ' * var(--u))'; b.style.top = 'calc(' + STK_POS[i][1] + ' * var(--u))';
+      const pot = `<img class="spot" src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">`;
+      let inner;
+      if (!s) inner = pot + '<img class="plus" src="src/assets/images/garden/greenhouse/slot_plus.webp" alt="">';
+      else if (s.need) inner = pot + '<b>Butuh Stek</b>';
+      else {
+        const left = Math.max(0, Math.ceil((s.at + POT_MATURE - now()) / 1000));
+        const tag = left > 0 ? left + ' dtk' : (s.pend > 0 ? 'Gold ' + s.pend : 'Tumbuh');
+        inner = pot + `<img class="sp" src="src/assets/images/crops/${potStageImg(s)}.webp" alt=""><b>${tag}</b>`;
+      }
+      b.innerHTML = inner; box.appendChild(b);
+    });
+  }
+  function potPop(i) {
+    if (!S.potSlots) S.potSlots = Array(6).fill(null);
+    const s = S.potSlots[i]; potTick(s);
+    const btn = (act, label, ok = true) => `<button class="stk-go" data-stk="${act}" ${ok ? '' : 'disabled'}><span>${label}</span></button>`;
+    let body = '', title = 'Pot ' + (i + 1);
+    if (!s) {
+      title = 'Pot kosong';
+      body = btn('plant', 'Tanam Golden Seed', S.goldenSeed > 0) + btn('buy', 'Beli Golden Seed (' + GSEED_PRICE + ' gold)', S.gold >= GSEED_PRICE);
+    } else if (s.need) {
+      title = 'Butuh Stek';
+      const have = Object.keys(S.cut || {}).some(k => (S.cut[k] || 0) > 0);
+      body = btn('stek', 'Pakai 1 Stek', have);
+    } else {
+      const ready = s.at + POT_MATURE <= now();
+      body = (s.pend > 0 ? btn('claim', 'Klaim ' + s.pend + ' Gold') : btn('claim', 'Klaim', false));
+      if (s.upg < 2) body += btn('upg', 'Upgrade (' + POT_UPG_COST * (s.upg + 1) + ' gold)', S.gold >= POT_UPG_COST * (s.upg + 1));
+      body += `<p class="stk-note">${ready ? 'Tanaman sudah menghasilkan. Klaim ' + (POT_CLAIMS - s.claims) + ' kali lagi sebelum butuh Stek.' : 'Tanaman masih tumbuh.'} Hasil saat ini: ${POT_RATE[s.upg]} gold per siklus.</p>`;
+    }
+    body += '<button class="stk-go" disabled><span>Klaim otomatis (segera hadir)</span></button>';
+    stkOv('stek-pot-pop', '<div class="stk-head"><b>' + title + '</b></div>' + body + '<button class="stk-x" data-stk="close" aria-label="Tutup">×</button>',
+      act => {
+        if (act === 'close') return stkHide('stek-pot-pop');
+        const q = S.potSlots[i]; let msg = '';
+        if (act === 'buy') { if (S.gold < GSEED_PRICE) return; S.gold -= GSEED_PRICE; S.goldenSeed = (S.goldenSeed || 0) + 1; msg = 'Golden Seed dibeli'; }
+        if (act === 'plant') { if (!S.goldenSeed) return; S.goldenSeed--; S.potSlots[i] = { at: now(), last: now() + POT_MATURE, pend: 0, claims: 0, upg: 0, need: false }; msg = 'Golden Seed ditanam'; }
+        if (act === 'claim' && q) { potTick(q); if (q.pend > 0) { S.gold += q.pend; q.pend = 0; q.claims++; msg = 'Gold diklaim'; if (q.claims >= POT_CLAIMS) { q.need = true; msg = 'Gold diklaim. Pot butuh Stek'; } } }
+        if (act === 'upg' && q) { const c = POT_UPG_COST * (q.upg + 1); if (S.gold < c || q.upg >= 2) return; S.gold -= c; q.upg++; msg = 'Pot ditingkatkan'; }
+        if (act === 'stek' && q && q.need) { const k = Object.keys(S.cut || {}).find(x => (S.cut[x] || 0) > 0); if (!k) return; S.cut[k]--; S.potSlots[i] = null; msg = CUT[k].name + ' dipakai'; }
+        stkHide('stek-pot-pop'); renderPot(); render(); if (msg) toast(msg);
+      });
+  }
+  function openPot() { closeInv(); $('stek-pot').hidden = false; renderPot(); }
+  $('stek-pot-go').addEventListener('click', openPot);
+  $('stek-pot-back').addEventListener('click', () => { $('stek-pot').hidden = true; });
+  $('stek-pot-slots').addEventListener('click', e => { const b = e.target.closest('.stk-slot'); if (b) potPop(+b.dataset.i); });
+  setInterval(() => { if (!$('stek-pot').hidden) renderPot(); }, 1000);
   $('stekBack').addEventListener('click', () => { $('stek').hidden = true; });
   $('stkgo').addEventListener('click', openStek);
 

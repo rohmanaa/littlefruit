@@ -2063,3 +2063,10 @@
 @keyframes rwfBlink { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.55; transform:scale(.97); } }
 #stkgo { display:none !important; }  /* tombol Rumah Kaca sekarang ada di bPercepat */
 #bPercepat { border-radius:calc(22*var(--u)); } #bPercepat > img { width:calc(90*var(--u)); }
+
+/* ===== Pot Bibit (rumah kaca) ===== */
+#stek-pot { position:absolute; inset:0; z-index:30; overflow:hidden; background:#9fd3ea; }
+#stek-pot[hidden] { display:none; }
+.stek-potgo { top:calc(370*var(--u)); }
+.stek-pot-info { top:calc(1330*var(--u)); }
+.stek-pot-slot b { white-space:nowrap; }
