@@ -4,7 +4,7 @@ Dokumen ini melengkapi `planning/refactor-views.md` dan `planning/assets-migrati
 Tujuannya satu: **satu game, satu cara kerja**, dengan Dapur (kompor, blender, meja olah, oven) masuk sebagai bagian game, bukan proyek terpisah.
 
 Status dokumen (13 Des 2026), keputusan yang sudah diambil:
-- Kerangka UI: **React + Vite**.
+- Kerangka UI: **React + Vite** (dikonfirmasi pemilik: pakai React umum, bukan kerangka lain).
 - Target akhir: **APK Android** (portrait), dibungkus dengan Capacitor.
 - Hasil masak dijual lewat **Shop** dulu. Pasar sungguhan menjadi ide lanjutan (bagian 11).
 - Bahan sayur dan buah nanti dari **hasil panen** kebun. Gambar sayurnya belum ada, jadi dipakai placeholder.
