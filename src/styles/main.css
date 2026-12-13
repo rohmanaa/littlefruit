@@ -707,11 +707,11 @@
 .kprog .kc { display:flex; flex-direction:column; gap:calc(2*var(--u)); flex:none; line-height:1; }
 .kprog .kc span { font-size:calc(26*var(--u)); font-weight:800; color:#8a4a1c; }
 .kprog .kc b { font-size:calc(44*var(--u)); font-weight:800; color:#5a2e0e; white-space:nowrap; }
-.ktrack { position:relative; flex:1; min-width:0; height:calc(52*var(--u)); }
-.ktrack .kt { position:absolute; inset:0; border-radius:calc(26*var(--u)); background:#1d4b82; border:calc(3*var(--u)) solid #c9925a; box-sizing:border-box; box-shadow:inset 0 calc(3*var(--u)) calc(5*var(--u)) rgba(0,0,0,.35); }
-.kfill { position:absolute; left:calc(6*var(--u)); right:calc(6*var(--u)); top:calc(6*var(--u)); bottom:calc(6*var(--u)); --r:70%; }
-.kfill .koleksi-fill { width:100%; height:100%; border-radius:calc(18*var(--u)); background:linear-gradient(#b8f75a,#5fc91a 55%,#3f9e0c); box-shadow:inset 0 calc(-3*var(--u)) 0 rgba(0,0,0,.2); clip-path:inset(0 var(--r) 0 0 round calc(18*var(--u))); transition:clip-path .4s; }
-.ktrack b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(30*var(--u)); font-weight:800; color:#fff; -webkit-text-stroke:calc(6*var(--u)) #123a7a; paint-order:stroke fill; padding-bottom:calc(2*var(--u)); }
+.ktrack { position:relative; flex:0 0 calc(230*var(--u)); min-width:0; height:calc(40*var(--u)); }
+.ktrack .kt { position:absolute; inset:0; border-radius:calc(20*var(--u)); background:#1d4b82; border:calc(3*var(--u)) solid #c9925a; box-sizing:border-box; box-shadow:inset 0 calc(3*var(--u)) calc(5*var(--u)) rgba(0,0,0,.35); }
+.kfill { position:absolute; left:calc(5*var(--u)); right:calc(5*var(--u)); top:calc(5*var(--u)); bottom:calc(5*var(--u)); --r:70%; }
+.kfill .koleksi-fill { width:100%; height:100%; border-radius:calc(14*var(--u)); background:linear-gradient(#b8f75a,#5fc91a 55%,#3f9e0c); box-shadow:inset 0 calc(-3*var(--u)) 0 rgba(0,0,0,.2); clip-path:inset(0 var(--r) 0 0 round calc(14*var(--u))); transition:clip-path .4s; }
+.ktrack b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(22*var(--u)); font-weight:800; color:#fff; -webkit-text-stroke:calc(6*var(--u)) #123a7a; paint-order:stroke fill; padding-bottom:calc(2*var(--u)); }
 .kgift { flex:none; width:calc(86*var(--u)); transition:transform .12s, filter .2s; margin:calc(-10*var(--u)) 0; }
 .kgift:active { transform:scale(.92); }
 .kgift img { width:100%; }
