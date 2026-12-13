@@ -4,7 +4,7 @@ import { initShop, openShop, closeShop, renderShop, bindShopGrid } from './views
 import { initMap } from './views/map.js';
 import { qadd } from './services/progress.js';
 import { ALLW, wState } from './stores/state.js';
-import { SAVE_VERSION, migrateState } from './stores/save.js';
+import { SAVE_VERSION, freshPlayerFields, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
 import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garden.js';
 import { earnValue, homeYield, plotHarvest, xpValue } from './services/harvest.js';
@@ -1164,15 +1164,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   
   function newGame() {
-    Object.assign(S, { gold: 120, gem: 0, exp: 0, lv: 1, max: maxFor(1), grow: 0, collected: 0, goal: 20, moist: 50, soil: 60,
-      fertEnd: 0, soilCd: 0, tapE: TAP_MAX, tapNext: 0, claimed: false, planted: false, pruned: 0, dead: false, dry: 0, prep: 0,
-      nextFert: now() + 45000, cleaned: false, invSeen: false, potUse: 'clay', unlInv: false, unlShop: false, unlHouse: false, houseKey: false, houseIn: false });
-    S.gem = 10;   // bekal gem untuk mempercepat panen pertama
-    S.ferts = { soil: 1, leaf: 0, chicken: 0, fish: 0, cow: 0, honey: 0, flower: 0, water: 0, fruit: 0, boost: 0 };   // 1 pupuk gratis untuk panen pertama
-    S.seeds = { apel: 1, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };
-    S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 }; S.ingr = { tepung: 0, gula: 0, telur: 0, susu: 0, mentega: 0 };
-    S.toolsOwned = {}; S.toolsOn = {}; S.potsOwned = { clay: true }; S.packBought = {}; S.gifts = {}; S.fruitB = []; S.dex = {};
-    S.qDone = {}; S.qBonus = {}; S.aSt = {}; S.aCatGift = {}; S.eventEnd = now() + (5 * 24 + 12) * 3600e3;
+    Object.assign(S, freshPlayerFields(now(), { max: maxFor(1), tapMax: TAP_MAX }));   // nilai awal: lihat stores/save.js
     Object.keys(QS).forEach(k => { QS[k] = 0; });
     PL.forEach((p, i) => { if (p !== S) Object.assign(p, mk(0, 0, false)); OWN[i] = !PLK[i]; });
     Object.keys(wState).forEach(k => { wState[k] = { open: false, visited: false }; });
