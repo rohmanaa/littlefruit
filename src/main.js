@@ -1723,16 +1723,15 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('stek-lobby-pot-tx').textContent = pend > 0 ? 'Gold ' + pend + ' siap klaim' : need ? need + ' pot butuh Stek' : grow ? grow + ' pot tumbuh' : 'Kosong';
     $('stek-lobby-pot').classList.toggle('is-claim', pend > 0);
     // isi rak sesuai kondisi: ranting di kiri, pot (+ tanaman, + gold siap klaim) di kanan
-    const X = [[11, 25, 39], [61, 75, 89]], Y = [50, 61], box = $('stek-lobby-items'); let html = '';
+    const X = [[11, 25, 39], [61, 75, 89]], Y = [50.6, 61.2], box = $('stek-lobby-items'); let html = '';
+    const potEl = (x, y, i, plant, tag, empty) => `<div class="stek-lobby-it${empty ? ' is-empty' : ''}" style="left:${x}%;top:${y}%"><img src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">${plant}${tag}</div>`;
     for (let i = 0; i < 6; i++) {
       const sx = X[0][i % 3], sy = Y[i < 3 ? 0 : 1], px = X[1][i % 3];
       const c = (S.stkSlots || [])[i];
-      if (c) html += `<div class="stek-lobby-it" style="left:${sx}%;top:${sy}%"><img src="${CUT[c.t].img}" alt=""></div>`;
+      html += potEl(sx, sy, i, c ? `<img class="stek-lobby-pl is-cut" src="${CUT[c.t].img}" alt="">` : '', '', !c);
       const q = (S.potSlots || [])[i];
-      html += `<div class="stek-lobby-it${q ? '' : ' is-empty'}" style="left:${px}%;top:${sy}%"><img src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">`
-        + (q && !q.need ? `<img class="stek-lobby-pl" src="src/assets/images/crops/${potStageImg(q)}.webp" alt="">` : '')
-        + (q && !q.need && q.pend > 0 ? `<b class="stek-lobby-coin">+${q.pend}</b>` : '')
-        + (q && q.need ? '<b class="stek-lobby-coin is-need">Stek</b>' : '') + '</div>';
+      html += potEl(px, sy, i, q && !q.need ? `<img class="stek-lobby-pl" src="src/assets/images/crops/${potStageImg(q)}.webp" alt="">` : '',
+        q && !q.need && q.pend > 0 ? `<b class="stek-lobby-coin">+${q.pend}</b>` : q && q.need ? '<b class="stek-lobby-coin is-need">Stek</b>' : '', !q);
     }
     box.innerHTML = html;
   }
