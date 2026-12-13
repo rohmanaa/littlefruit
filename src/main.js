@@ -14,7 +14,7 @@ import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
 import { actionOffs, plotBubble } from './services/plot-view.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { FX, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
+import { FX, HAND_F, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
 import { initFridge, openFridge, renderFridge } from './views/fridge.js';
@@ -29,7 +29,6 @@ import { ASSET, ASSET_DIR, ASSET_PREFIX } from './constants/assets.js';
 import { ACAT, ACAT_GIFT, ACHEST, ACI, AS, ASTG, AUTO, BTN, BUB, BUY_TABS, CARE_ON, CHECK, CK, CP, CROPS, CUT, CX, DAYS, DECOR_IDS, DECOR_T, DEX, DI, DIT, DKEY, DMILE, DRAIN, DUNIA, EMPTY_TX, FEAT, FERTS, FERT_MS, FERT_MULT, FIRST_GIFT, FR, FRESH_MS, FROW, FRUITS, FR_CAP, FR_X, GATE, GIFTS, HOME_AS, HOME_MAP, HOME_W, INGR, INV_PER, IV, KEYSVG, KIT, PACKS, PK, PLK, POTIONS, POTS, PREP, QBONUS, QHEAD, QI, QIC, QR, QRN, QV, RAK, RAK_PER, RAK_X, RAK_Y, RAR, ROM, ROT_MS, ROUTE, ROWY, SEEDS, SEEDS2, SEED_LV, SELL_TABS, SH, SHIC, SH_PAGE, SI, SKEY, SKIP, SOIL_ADD, SOIL_CD, SOIL_DRAIN, SOIL_M, SP, SPECIAL_F, STAGES, TAB_OF, TAP, TAP_MAX, TAP_REGEN, TOOLS, TOOL_SLOTS, V2, WATER, WATER_M, WILT_PRICE, WORLDS, aktifChip, hadSave, mk2 } from './constants/data.js';
 import { plotEls, ALAT_ID, IVIEW_F, aRewardHtml, addTo, bAge, bump, byId, cropOf, dItemsOf, dMile, dText, dayNo, fmt, fmtLeft, giveText, hms, invHint, invPlot, invSrc, invStack, maxFor, mmss, needWater, now, num, ownCount, pc, plkLabel, popPlot, prepping, priceHtml, raining, rakStyle, routeTab, rpFmt, rwHtml, seedBdg, seedLv, setSrc, shopList, spFor, spSrc, spr, stageOf, tier, timeLabel, wetGain } from './utils/helpers.js';
 import { PL, QS, S, mk } from './stores/state.js';
-const HAND_F = Array.from({ length: 10 }, (_, i) => 'src/assets/images/tools/hand/hand_' + (i + 1) + '.webp');
 
   
   const screenEl = $('screen');
@@ -1023,12 +1022,6 @@ const HAND_F = Array.from({ length: 10 }, (_, i) => 'src/assets/images/tools/han
 
   // ---- aksi di panel ----
   const stepMsg = p => toast(PREP[p.prep].t + ': ' + PREP[p.prep].h);
-  // tangan menggali: frame 1..10 diputar selama gali
-  function handDig(ms) {
-    const si = $('bSekop').querySelector('img'); let k = 0;
-    const t = setInterval(() => { si.src = HAND_F[k++ % HAND_F.length]; }, 140);
-    setTimeout(() => clearInterval(t), ms);
-  }
   $('bSekop').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel], i = sel;
     if (!p) { toast('Pilih petak dulu'); return; }
@@ -1037,8 +1030,7 @@ const HAND_F = Array.from({ length: 10 }, (_, i) => 'src/assets/images/tools/han
     if (!canDig(p.prep)) { stepMsg(p); return; }
     pourAt(i, 'dig');
     const hit = toolActive('trowel') ? 1400 : 2900;   // sekop: gali cepat; tangan: lambat
-    if (!toolActive('trowel')) handDig(hit);
-    playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); }, hit);
+    playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); }, hit, toolActive('trowel') ? null : HAND_F);
   });
   $('bBibit').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel];
