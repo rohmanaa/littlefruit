@@ -1997,7 +1997,7 @@
 @keyframes stkBob { 0%,100% { transform:translateY(0) rotate(-1.5deg); } 50% { transform:translateY(calc(-6*var(--u))) rotate(1.5deg); } }
 .stk-slot b { position:absolute; bottom:calc(14*var(--u)); font-size:calc(21*var(--u)); font-weight:900; color:#fff8e6; background:rgba(90,42,12,.88); border:calc(2*var(--u)) solid rgba(255,222,150,.6); padding:calc(3*var(--u)) calc(12*var(--u)); border-radius:999px; }
 .stk-slot.full img { margin-bottom:calc(22*var(--u)); }
-.stk-info { top:calc(1325*var(--u)); height:calc(140*var(--u)); background:linear-gradient(#fff6de,#f2d8a2); box-shadow:0 calc(8*var(--u)) 0 rgba(90,42,12,.35), inset 0 calc(3*var(--u)) 0 rgba(255,255,255,.7); }
+.stk-info { top:calc(1498*var(--u)); height:calc(130*var(--u)); background:linear-gradient(#fff6de,#f2d8a2); box-shadow:0 calc(8*var(--u)) 0 rgba(90,42,12,.35), inset 0 calc(3*var(--u)) 0 rgba(255,255,255,.7); }
 .stk-info img { width:calc(104*var(--u)); height:calc(104*var(--u)); filter:drop-shadow(0 calc(3*var(--u)) calc(3*var(--u)) rgba(0,0,0,.25)); }
 .stk-info b { font-size:calc(36*var(--u)); color:#7a3a10; }
 .stk-info p { color:#6a4a28; font-weight:600; }
@@ -2068,7 +2068,7 @@
 /* ===== Pot Bibit (rumah kaca) ===== */
 #stek-pot { position:absolute; inset:0; z-index:30; overflow:hidden; background:#9fd3ea; }
 #stek-pot[hidden] { display:none; }
-.stek-pot-info { top:calc(1330*var(--u)); }
+.stek-pot-info { top:calc(1500*var(--u)); }
 .stek-pot-slot b { white-space:nowrap; }
 
 /* ===== Rumah Kaca lobi ===== */
