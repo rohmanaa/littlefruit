@@ -918,17 +918,11 @@ import { PL, QS, S, mk } from './stores/state.js';
   let plkI = -1;
   function openPlk(i) {
     plkI = i; const c = PLK[i], ok = plkOk(i), nm = 'Petak ' + (i + 1);
-    let h = '<div class="plk-ic"><img src="' + ASSET.ui_btn_lock + '" alt=""></div><div class="kname"><b>' + nm + '</b></div>';
-    if (c.k === 'buy') {
-      h += '<div class="kdesc">Tambah lahan baru untuk menanam lebih banyak pohon.</div><div class="kreq"><h5>Harga:</h5><div class="kr2"><img src="' + ASSET.v2_hd_coin + '" alt=""><span>' + fmt(c.price) + ' Gold</span><em class="' + (S.gold >= c.price ? 'ok' : 'no') + '">(' + fmt(S.gold) + ')</em></div></div>' +
-        '<button class="ubtn ' + (S.gold >= c.price ? 'o' : 'off') + '" data-act="plk-go">Beli</button>';
-    } else {
-      h += '<div class="kdesc">Lahan ini masih terkunci.</div><div class="kreq"><h5>Syarat Membuka:</h5>' +
-        (c.k === 'lv' ? '<div class="kr2"><img src="' + KIT + 'star.webp" alt=""><span>Level ' + c.lv + '</span><em class="' + (ok ? 'ok' : 'no') + '">(' + S.lv + ' / ' + c.lv + ')</em></div>'
-                      : '<div class="kr2"><img src="' + KIT + 'island.webp" alt=""><span>Buka Area<br>' + c.area + '</span><em class="' + (ok ? 'ok' : 'no') + '">(' + (ok ? 1 : 0) + ' / 1)</em></div>') +
-        '</div><button class="ubtn ' + (ok ? 'o' : 'off') + '" data-act="plk-go">Buka</button>';
-    }
-    $('plkBody').innerHTML = h; $('plkModal').hidden = false;
+    // isi modal dirender React (app/PlkModal.jsx) dari store plkView
+    patchUi({ plkView: c.k === 'buy'
+      ? { nm, buy: true, priceTx: fmt(c.price), goldTx: fmt(S.gold), canBuy: S.gold >= c.price }
+      : { nm, buy: false, lvReq: c.k === 'lv', lv: c.lv, lvNow: S.lv, area: c.area, ok } });
+    $('plkModal').hidden = false;
   }
   $('plkModal').addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (!a) return;
