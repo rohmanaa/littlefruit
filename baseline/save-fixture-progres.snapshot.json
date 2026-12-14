@@ -1,0 +1,48 @@
+{
+  "snap": {
+    "gold": 5230,
+    "gem": 44,
+    "lv": 12,
+    "exp": 340,
+    "seeds": {
+      "apel": 4,
+      "stroberi": 2,
+      "semangka": 0,
+      "wortel": 3,
+      "tomat": 1,
+      "jagung": 0
+    },
+    "ferts": {
+      "soil": 5,
+      "chicken": 2,
+      "cow": 1,
+      "leaf": 0,
+      "fish": 0,
+      "honey": 0,
+      "flower": 0,
+      "water": 3,
+      "fruit": 0,
+      "boost": 1
+    },
+    "potions": {
+      "grow": 1,
+      "water": 1,
+      "flower": 1,
+      "apple": 1,
+      "grape": 1
+    },
+    "cut": {
+      "biasa": 2,
+      "bagus": 1,
+      "emas": 0
+    },
+    "unlInv": true,
+    "unlShop": true,
+    "unlHouse": true,
+    "giftFirst": true,
+    "harvN": 9,
+    "cleaned": true,
+    "collected": 0
+  },
+  "errors": []
+}

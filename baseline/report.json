@@ -1,0 +1,53 @@
+{
+  "note": "errors berisi ERR_FAILED dari font yang sengaja diblokir (Google dan berkas woff2 lokal)",
+  "generated": "2026-12-13T09:42:32.779Z",
+  "sizes": {
+    "393x742": {
+      "shots": [
+        "393x742-home.png",
+        "393x742-rawat.png",
+        "393x742-peta.png",
+        "393x742-inventori.png",
+        "393x742-shop.png"
+      ],
+      "requests": {
+        "total": 704,
+        "byType": {
+          "document": 1,
+          "stylesheet": 4,
+          "image": 675,
+          "script": 23,
+          "fetch": 1
+        },
+        "failed": []
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    "360x800": {
+      "shots": [
+        "360x800-home.png",
+        "360x800-rawat.png",
+        "360x800-peta.png",
+        "360x800-inventori.png",
+        "360x800-shop.png"
+      ],
+      "requests": {
+        "total": 704,
+        "byType": {
+          "document": 1,
+          "stylesheet": 4,
+          "image": 675,
+          "script": 23,
+          "fetch": 1
+        },
+        "failed": []
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    }
+  },
+  "saveSample": "save-sample-v0.json"
+}

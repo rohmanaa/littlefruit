@@ -29,8 +29,14 @@ Nilai yang berubah saat bermain dan ikut disimpan ke `localStorage`.
 - `views/rack.js` — layar Rak Alat: render slot, buka/tutup, pasang/lepas alat. `initRack({ onBack, onChange })` menerima callback dari main agar tidak ada siklus impor.
 - `views/map.js` — layar Peta: `initMap({ render, showTab })` memuat pindah dunia, node area, dan detail area.
 - `services/progress.js` — `qadd`: pencatat progres quest/statistik ke profil.
-- `services/fruits.js` — penyimpanan buah: `fridgeN`, `fruitStat`, `moveFruit`, `rotCheck` (pembusukan).
+- `services/fruits.js` — penyimpanan dan perdagangan buah: `fridgeN`, `fruitStat`, `moveFruit`, `rotCheck` (pembusukan), `addFruit`, `sellValue`, `sellFruit`, `sellQuote`.
+- `views/inventory.js` — layar Inventori: `initInv(ctx)` memasang tab, grid, detail, dan konfirmasi; API `openInv`, `closeInv`, `renderInv`, `setInvView`, `giveItems`, getter `view`.
+- `services/inventory.js` — `invEntries`: daftar isi tab Inventori dari data.
+- `views/buy.js` — dialog beli/jual: `initBuy(ctx)` mengembalikan `{ ask, askSell }`. Handler `mYes` memproses semua jenis pembelian dan penjualan.
+- `views/shop.js` — layar Shop: `initShop()` memasang tab dan halaman; `renderShop`, `openShop`, `closeShop`.
+- `services/shop.js` — ekonomi toko: `canPay`, `pay`.
 - `services/tools.js` — alat dan rak: `toolActive`, `toolsOnCount`, `equipTool`, `unequipTool`, `rackTools`.
+- `utils/helpers.js` — helper data murni; mengimpor `Wx` dan `Snd` (dua pengecualian lapisan yang diketahui).
 - `components/common/toast.js` — notifikasi toast beserta aturan tampilnya.
 - `utils/dom.js` — helper `$`.
 

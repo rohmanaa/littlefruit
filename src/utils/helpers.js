@@ -1,3 +1,4 @@
+import { Snd } from '../components/audio/audio.js';
 import { Wx } from '../components/weather/weather.js';
 import { ASSET, ASSET_PREFIX } from '../constants/assets.js';
 // Helper murni tanpa state (format angka/waktu, dll).
@@ -25,7 +26,7 @@ export const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return 
 
 export const timeLabel = m => m <= 0 ? 'Siap panen!' : '± ' + (m >= 60 ? Math.floor(m / 60) + 'j ' : '') + (m % 60) + 'm';
 
-export const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); if (el.id === 'curGold' || el.id === 'curGem') Snd.sfx('coin', 250); };
+export const bump = el => { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); if (el.id === 'curGold' || el.id === 'curGem') Snd.sfx('coin', 250); };
 
 export const seedLv = k => SEED_LV[k] || 1;
 

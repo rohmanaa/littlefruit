@@ -1,0 +1,4 @@
+/* Font lokal (dulu dari Google Fonts). Dipasang lewat npm agar jalan offline dan di APK. */
+@import "@fontsource/baloo-2/700.css";
+@import "@fontsource/baloo-2/800.css";
+@import "@fontsource/lilita-one/400.css";

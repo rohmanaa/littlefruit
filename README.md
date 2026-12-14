@@ -1,12 +1,13 @@
 # Little Fruit
 
-Game kebun buah (HTML/CSS/JS) dengan struktur folder bergaya Vue, disiapkan untuk dimigrasi ke Vue 3 + Vite + Pinia.
+Game kebun buah (HTML/CSS/JS). Sudah dijalankan oleh **Vite** (Tahap 1 rencana migrasi).
+Kerangka UI yang dipilih: **React** (lihat `planning/migrasi-vite-dapur.md`).
 
 ## Struktur
 
 ```
 littlefruit/
-├── index.html              # halaman utama (sementara masih berisi markup game)
+├── index.html              # entry Vite (markup game)
 ├── public/                 # file statis yang dilayani apa adanya (favicon, dll.)
 └── src/
     ├── main.js             # logika game saat ini (nanti jadi entry Vue)
@@ -31,14 +32,18 @@ littlefruit/
     └── utils/              # fungsi bantu (format angka, waktu)
 ```
 
-## Menjalankan sekarang
-
-Tanpa build, cukup layani folder ini sebagai situs statis:
+## Menjalankan
 
 ```bash
-python3 -m http.server 8000
-# buka http://localhost:8000
+npm install
+npm run dev        # pengembangan, http://localhost:5173
+npm run build      # keluaran ke dist/
+npm run preview    # uji hasil build
 ```
+
+Cek penamaan class/id: `npm run check-names`.
+Baseline layar dan hitungan request ada di `baseline/` (lihat `baseline/README.md`).
+
 
 Di Vercel, deploy langsung dari root repo (tanpa build command).
 
@@ -61,11 +66,14 @@ Siram / Pupuk / Pangkas / Percepat. Background-nya berganti ke `bg_rawat.jpg` le
 pada `.screen`; elemen Rawat memakai class `rw` dan hanya tampil saat tab Rawat aktif.
 Calon komponen Vue: `components/care/PlotGrid`, `PlotInfoPanel`, `ActionButtons`.
 
-## Rencana migrasi ke Vue
+## Rencana migrasi ke React
 
-1. `npm create vite@latest` (Vue) dan pasang Pinia + Vue Router.
-2. Pecah `index.html` jadi komponen di `src/components/*`.
-3. Pindahkan state & konstanta di `src/main.js` ke `stores/` dan `constants/`.
+Rincian tahap ada di `planning/migrasi-vite-dapur.md`. Ringkasnya:
+
+1. Tahap 1 (selesai): Vite menjalankan game yang sama.
+2. Tahap 2: pecah `src/main.js` jadi `views/` dan `stores/`.
+3. Tahap 3 sampai 5: React Router, state Zustand, layar pindah satu per satu.
+4. Tahap 4 dan 6: Dapur masuk ke game.
 
 ## Loading & routing
 

@@ -1,6 +1,7 @@
 import '../common/modal.js';   // modal.js harus jalan dulu (mengubah [data-modal] jadi elemen)
 import { ASSET_DIR } from '../../constants/assets.js';
 import { Snd } from '../audio/audio.js';
+import { getUi, patchUi } from '../../app/ui.js';
 // Profil Pemain: 5 tab (Profil, Statistik, Gelar, Aktivitas, Pengaturan).
 // Angka asli diambil dari window.Game (main.js); sisanya angka contoh (BASE) yang ditambah aktivitas nyata.
   const KEY = 'lf_prof', IMG = ASSET_DIR.profile;
@@ -140,7 +141,7 @@ import { Snd } from '../audio/audio.js';
     '<div class="pf-tabs" id="pfTabs"></div><div class="pf-body" id="pfBody"></div></div>';
   const body = $('pfBody');
 
-  const nameNow = () => { const e = $('nm'); return (P.name || (e && e.textContent) || 'PetaniBuah'); };
+  const nameNow = () => (P.name || getUi().name || 'PetaniBuah');
   const bar = (pct, txt, c) => '<div class="ui-bar"><i class="' + (c || '') + '" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i>' + (txt ? '<b>' + txt + '</b>' : '') + '</div>';
   const plaque = t => '<div class="pf-plq">' + im('bar_' + t.bar) + im(t.ic, 'ic') + '<b>' + esc(t.n) + '</b></div>';
 
@@ -304,7 +305,7 @@ import { Snd } from '../audio/audio.js';
     else if (a === 'name') {
       if (!edName) { edName = true; render(); return; }
       const i = $('pfNm'), nv = (i && i.value.trim()) || ''; edName = false;
-      if (nv) { P.name = nv; $('nm').textContent = nv; save(); say('Nama berhasil diubah'); }
+      if (nv) { P.name = nv; patchUi({ name: nv }); save(); say('Nama berhasil diubah'); }
       render();
     }
     else if (a === 'edbadge') { edBadge = !edBadge; if (edBadge) say('Sentuh badge untuk menggantinya'); render(); }
@@ -338,6 +339,6 @@ import { Snd } from '../audio/audio.js';
     open_ = false; root.hidden = true; $('profscrim').hidden = true; save();
     if (!fromRoute) { if (history.state && history.state.prof) history.back(); else if (G()) history.replaceState({ tab: 'Home' }, '', G().homeRoute()); }
   }
-  if (P.name) { const e = $('nm'); if (e) e.textContent = P.name; }
+  if (P.name) patchUi({ name: P.name });
   applyAudio();
   export const Prof = { open: openP, close, log };
