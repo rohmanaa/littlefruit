@@ -1434,7 +1434,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       b.style.left = 'calc(' + STK_POS[i][0] + ' * var(--u))'; b.style.top = 'calc(' + STK_POS[i][1] + ' * var(--u))';
       const pot = `<img class="spot" src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">`;
       let inner;
-      if (!s) inner = pot + '<img class="plus" src="src/assets/images/garden/greenhouse/slot_plus.webp" alt="">';
+      if (!s) inner = '<img class="plus" src="src/assets/images/garden/greenhouse/slot_plus.webp" alt="">';
       else if (s.need) inner = pot + '<b>Butuh Stek</b>';
       else {
         const left = Math.max(0, Math.ceil((s.at + POT_MATURE - now()) / 1000));
@@ -1505,7 +1505,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       const soil = `<img class="stek-lobby-soil" src="src/assets/images/garden/greenhouse/soil_fit.webp" alt="" style="left:calc(${left.toFixed(1)}*var(--lu));top:calc(${top.toFixed(1)}*var(--lu));width:calc(${sw.toFixed(1)}*var(--lu));height:calc(${sh.toFixed(1)}*var(--lu))">`;
       return { soil, plantStyle: `left:calc(${cx.toFixed(1)}*var(--lu));bottom:calc(${(ph - base).toFixed(1)}*var(--lu))` + (pw ? `;width:${(pw * 100).toFixed(1)}%` : '') };
     };
-    const potEl = (x, y, i, plant, tag, empty) => `<div class="stek-lobby-it${empty ? ' is-empty' : ''}" style="left:${x}%;top:${y}%">${plant}<img class="stek-lobby-pot" src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">${tag}</div>`;
+    const potEl = (x, y, i, plant, tag, empty) => empty ? '' : `<div class="stek-lobby-it${empty ? ' is-empty' : ''}" style="left:${x}%;top:${y}%">${plant}<img class="stek-lobby-pot" src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">${tag}</div>`;
     for (let i = 0; i < 6; i++) {
       const sx = X[0][i % 3], sy = Y[i < 3 ? 0 : 1], px = X[1][i % 3];
       const c = (S.stkSlots || [])[i];
