@@ -1,4 +1,4 @@
-import { closeScreen } from '../app/ui.js';
+import { closeScreen, getUi, patchUi } from '../app/ui.js';
 import { invEntries } from '../services/inventory.js';
 import { S } from '../stores/state.js';
 import { DECOR_T, DIT, EMPTY_TX, FERTS, FR_CAP, INV_PER, IV, PK, POTIONS, RAK_PER, TOOL_SLOTS, V2, aktifChip } from '../constants/data.js';
@@ -46,23 +46,26 @@ function invGo(d) { invPage = Math.max(0, invPage + d); renderInv(); }
 
 function invFind(key) { return invEntries(invTab).find(e => e.key === key); }
 
+// isi detail item dirender React (app/InvDetail.jsx) dari store invDet
+function detView(e) {
+    return {
+      img: invSrc(e), name: e.it.name,
+      desc: (e.k === 'fruit' ? 'Segar ' + e.st.fresh + (e.st.wilt ? ', Layu ' + e.st.wilt : '') + '. Busuk dalam ' + fmtLeft(e.st.left) : e.it.perk) + (e.k === 'gift' ? ': ' + giveText(e.it.give, 1) : ''),
+      own: e.k === 'tool' || e.k === 'pot' ? 'Dimiliki' : 'Dimiliki: x' + e.n,
+      bub: invHint(e), showQty: !!invStack(e) && e.n >= 2,
+      num: invQty, minusDim: invQty <= 1, plusDim: invQty >= e.n,
+      useTx: invBtn(e), useOff: invDisabled(e), showSell: e.k === 'fruit',
+    };
+}
 function openInvDetail(key) {
     const e = invFind(key); if (!e) return;
     invSel = e; invQty = 1;
-    $('idImg').src = invSrc(e); $('idName').textContent = e.it.name;
-    $('idDesc').textContent = (e.k === 'fruit' ? 'Segar ' + e.st.fresh + (e.st.wilt ? ', Layu ' + e.st.wilt : '') + '. Busuk dalam ' + fmtLeft(e.st.left) : e.it.perk) + (e.k === 'gift' ? ': ' + giveText(e.it.give, 1) : '');
-    $('idOwn').textContent = e.k === 'tool' || e.k === 'pot' ? 'Dimiliki' : 'Dimiliki: x' + e.n;
-    $('idBubTx').textContent = invHint(e);
-    $('idQty').hidden = !invStack(e) || e.n < 2;
-    $('idUseTx').textContent = invBtn(e); $('idUse').disabled = invDisabled(e); $('idUse').classList.toggle('used', invDisabled(e));
-    $('idUse2').hidden = e.k !== 'fruit';
-    refreshInvQty(); $('invDetail').hidden = false;
+    patchUi({ invDet: detView(e) }); $('invDetail').hidden = false;
   }
 
 function refreshInvQty() {
     if (!invSel) return;
-    $('iqNum').textContent = invQty;
-    $('iqMinus').classList.toggle('dim', invQty <= 1); $('iqPlus').classList.toggle('dim', invQty >= invSel.n); $('iqMax').classList.toggle('dim', invQty >= invSel.n);
+    patchUi({ invDet: { ...getUi().invDet, num: invQty, minusDim: invQty <= 1, plusDim: invQty >= invSel.n } });
   }
 
 export function giveItems(g, q) {
@@ -133,13 +136,12 @@ export function initInv(c) {
         else { invToast(e.it.name + ' dipasang!'); }
         $('invDetail').hidden = true; invSel = null; ctx.render(); renderInv(); return;
       }
-      $('icText').textContent = (e.k === 'fruit' ? 'Jual ' : e.k === 'gift' ? 'Buka ' : e.k === 'pot' ? 'Pakai ' : 'Gunakan ') + e.it.name + (q > 1 ? ' x' + q : '') + '?';
-      $('icYes').firstElementChild.textContent = e.k === 'fruit' ? 'Jual' : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? 'Pakai' : 'Gunakan';
+      patchUi({ invCfm: { text: (e.k === 'fruit' ? 'Jual ' : e.k === 'gift' ? 'Buka ' : e.k === 'pot' ? 'Pakai ' : 'Gunakan ') + e.it.name + (q > 1 ? ' x' + q : '') + '?', yes: e.k === 'fruit' ? 'Jual' : e.k === 'gift' ? 'Buka' : e.k === 'pot' ? 'Pakai' : 'Gunakan' } });
       $('invConfirm').hidden = false;
     });
   $('idUse2').addEventListener('click', () => {   // jual buah
       const e = invSel; if (!e || e.k !== 'fruit') return; const q = invQty;
-      $('icText').textContent = 'Jual ' + e.it.name + (q > 1 ? ' x' + q : '') + '?'; $('icYes').firstElementChild.textContent = 'Jual'; $('invConfirm').hidden = false;
+      patchUi({ invCfm: { text: 'Jual ' + e.it.name + (q > 1 ? ' x' + q : '') + '?', yes: 'Jual' } }); $('invConfirm').hidden = false;
     });
   $('hotMain').addEventListener('click', () => setInvView('main'));
   $('icNo').addEventListener('click', () => { $('invConfirm').hidden = true; });
