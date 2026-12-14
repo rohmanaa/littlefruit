@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fertPickHtml, ownFerts, ownSeeds, seedPickHtml } from '../src/views/rawat-picks.js';
+import { fertPickView, ownFerts, ownSeeds, seedPickView } from '../src/views/rawat-picks.js';
 
-const badge = n => n > 0 ? `<b class="bdg">${n}</b>` : '';
 const SEEDS = [
   { id: 'apel', key: 'apple', crop: 'apple', name: 'Bibit Apel', img: 'a.webp' },
   { id: 'anggur', key: 'grape', crop: 'grape', name: 'Bibit Anggur', img: 'g.webp' },
@@ -15,28 +14,28 @@ test('ownSeeds hanya bibit dengan stok > 0', () => {
   assert.deepEqual(ownSeeds([{ key: 'x', id: '' }], { x: 5 }), []);
 });
 
-test('seedPickHtml: petak Rumah mengunci bibit selain apel', () => {
-  const h = seedPickHtml({ own: ownSeeds(SEEDS, seeds), seeds, isHome: true, unlShop: false, badge });
-  assert.match(h, /data-pick="apel"/);
-  assert.doesNotMatch(h, /data-pick="kosong"/);
-  assert.match(h, /class="sd locked"/);
-  assert.match(h, /Petak Rumah/);
+test('seedPickView: petak Rumah mengunci bibit selain apel', () => {
+  const v = seedPickView({ own: ownSeeds(SEEDS, seeds), seeds, isHome: true, unlShop: false });
+  assert.equal(v.empty, null);
+  const byId = Object.fromEntries(v.items.map(i => [i.id, i]));
+  assert.equal(byId.apel.locked, false);
+  assert.equal(byId.kosong.locked, true);
+  assert.equal(byId.apel.n, 3);
+  assert.equal(byId.apel.nm, 'Apel');
 });
 
-test('seedPickHtml: petak biasa semua bisa dipakai', () => {
-  const h = seedPickHtml({ own: ownSeeds(SEEDS, seeds), seeds, isHome: false, unlShop: false, badge });
-  assert.match(h, /data-pick="kosong"/);
-  assert.doesNotMatch(h, /locked/);
+test('seedPickView: petak biasa semua bisa dipakai', () => {
+  const v = seedPickView({ own: ownSeeds(SEEDS, seeds), seeds, isHome: false, unlShop: false });
+  assert.ok(v.items.every(i => i.locked === false));
 });
 
-test('seedPickHtml: kosong menampilkan tombol Shop hanya jika Shop terbuka', () => {
-  const none = { apple: 0 };
-  const off = seedPickHtml({ own: [], seeds: none, isHome: false, unlShop: false, badge });
-  const on = seedPickHtml({ own: [], seeds: none, isHome: false, unlShop: true, badge });
-  assert.match(off, /Bibit habis/);
-  assert.match(off, /Shop terbuka setelah/);
-  assert.doesNotMatch(off, /Beli di Shop/);
-  assert.match(on, /data-shop="1"/);
+test('seedPickView: kosong menandai tombol Shop hanya jika Shop terbuka', () => {
+  const off = seedPickView({ own: [], seeds: { apple: 0 }, isHome: false, unlShop: false });
+  const on = seedPickView({ own: [], seeds: { apple: 0 }, isHome: false, unlShop: true });
+  assert.equal(off.empty.title, 'Bibit habis');
+  assert.match(off.empty.hint, /Shop terbuka setelah/);
+  assert.equal(off.empty.shop, false);
+  assert.equal(on.empty.shop, true);
 });
 
 const FERTS = [
@@ -50,15 +49,17 @@ test('ownFerts satu kartu per jenis dan hanya yang ada stok', () => {
   assert.equal(ownFerts(FERTS, { basic: 0, rich: 0 }).length, 0);
 });
 
-test('fertPickHtml: kartu dan nama tanpa awalan "Pupuk "', () => {
-  const h = fertPickHtml({ list: ownFerts(FERTS, { basic: 2 }), ferts: { basic: 2 }, unlShop: true, badge });
-  assert.match(h, /data-fert="basic"/);
-  assert.match(h, /<b>Dasar<\/b>/);
-  assert.match(h, /<b class="bdg">2<\/b>/);
+test('fertPickView: kartu dan nama tanpa awalan "Pupuk "', () => {
+  const v = fertPickView({ list: ownFerts(FERTS, { basic: 2 }), ferts: { basic: 2 }, unlShop: true });
+  assert.equal(v.items.length, 1);
+  assert.equal(v.items[0].type, 'basic');
+  assert.equal(v.items[0].nm, 'Dasar');
+  assert.equal(v.items[0].n, 2);
 });
 
-test('fertPickHtml kosong: pesan dan tombol Shop', () => {
-  const h = fertPickHtml({ list: [], ferts: {}, unlShop: false, badge });
-  assert.match(h, /Pupuk habis/);
-  assert.match(h, /hadiah level/);
+test('fertPickView kosong: pesan dan tombol Shop', () => {
+  const v = fertPickView({ list: [], ferts: {}, unlShop: false });
+  assert.equal(v.empty.title, 'Pupuk habis');
+  assert.match(v.empty.hint, /hadiah level/);
+  assert.equal(v.empty.shop, false);
 });

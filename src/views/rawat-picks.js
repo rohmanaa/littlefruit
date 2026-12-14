@@ -1,4 +1,5 @@
-// Pembuat HTML panel pilih bibit, pupuk, dan ramuan di Rawat. Murni: data dan lencana (badge) diberikan pemanggil.
+// Data panel pilih bibit & pupuk di Rawat (Tahap 3): fungsi murni yang menghasilkan data untuk komponen React
+// (app/PickSeed.jsx, app/PickFert.jsx). Lencana jumlah dan markup dibuat di komponen.
 
 // Bibit yang punya stok (> 0).
 export function ownSeeds(seedList, seeds) {
@@ -10,19 +11,25 @@ export function ownFerts(fertList, ferts) {
   return fertList.filter((f, k, arr) => ferts[f.type] > 0 && arr.findIndex(x => x.type === f.type) === k);
 }
 
-const emptyBox = (title, text, unlShop, shopHint) => '<div class="sd-empty"><b>' + title + '</b><span>' + text + '</span>' +
-  (unlShop ? '<button class="sdgo" data-shop="1">Beli di Shop</button>' : '<small>' + shopHint + '</small>') + '</div>';
+const EMPTY = {
+  seed: { title: 'Bibit habis', text: 'Kamu belum punya bibit.', hint: 'Shop terbuka setelah semua bibitmu habis ditanam.' },
+  fert: { title: 'Pupuk habis', text: 'Kamu belum punya pupuk.', hint: 'Shop terbuka setelah semua bibitmu habis ditanam. Pupuk juga didapat dari hadiah level.' },
+};
 
-export function seedPickHtml({ own, seeds, isHome, unlShop, badge }) {
-  if (!own.length) return emptyBox('Bibit habis', 'Kamu belum punya bibit.', unlShop, 'Shop terbuka setelah semua bibitmu habis ditanam.');
-  return own.map(it => {
-    const nm = it.name.replace('Bibit ', ''), n = seeds[it.key];
-    if (isHome && it.crop !== 'apple') return `<div class="sd locked"><div class="sdi"><img src="${it.img}" alt="">${badge(n)}</div><b>${nm}</b><span class="sdp">Petak Rumah</span></div>`;
-    return `<div class="sd" data-pick="${it.id}"><div class="sdi"><img src="${it.img}" alt="">${badge(n)}</div><b>${nm}</b><span class="sdp own">Pakai</span></div>`;
-  }).join('');
+// Bibit: kartu siap pakai, atau keadaan kosong (dengan tombol Shop bila Shop sudah terbuka).
+export function seedPickView({ own, seeds, isHome, unlShop }) {
+  if (!own.length) return { empty: { ...EMPTY.seed, shop: !!unlShop }, items: [] };
+  return {
+    empty: null,
+    items: own.map(it => ({ id: it.id, img: it.img, nm: it.name.replace('Bibit ', ''), n: seeds[it.key], locked: isHome && it.crop !== 'apple' })),
+  };
 }
 
-export function fertPickHtml({ list, ferts, unlShop, badge }) {
-  if (!list.length) return emptyBox('Pupuk habis', 'Kamu belum punya pupuk.', unlShop, 'Shop terbuka setelah semua bibitmu habis ditanam. Pupuk juga didapat dari hadiah level.');
-  return list.map(f => `<div class="sd" data-fert="${f.type}"><div class="sdi"><img src="${f.img}" alt="">${badge(ferts[f.type])}</div><b>${f.name.replace('Pupuk ', '')}</b><small>${f.perk}</small><span class="sdp">Pakai</span></div>`).join('');
+// Pupuk: kartu per jenis, atau keadaan kosong.
+export function fertPickView({ list, ferts, unlShop }) {
+  if (!list.length) return { empty: { ...EMPTY.fert, shop: !!unlShop }, items: [] };
+  return {
+    empty: null,
+    items: list.map(f => ({ type: f.type, img: f.img, nm: f.name.replace('Pupuk ', ''), perk: f.perk, n: ferts[f.type] })),
+  };
 }

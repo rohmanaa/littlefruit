@@ -15,10 +15,10 @@ import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/p
 import { dailyBase, dailyClaimed, dailyFocus, dailyPage, dailyRewardFor, dailyStreak } from './services/daily.js';
 import { bonusReady, claimableCount, questCount, questState, questVal } from './services/quest.js';
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
-import { fertPickHtml, ownFerts, ownSeeds, seedPickHtml } from './views/rawat-picks.js';
+import { fertPickView, ownFerts, ownSeeds, seedPickView } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
 import { mountCurrency, mountHudTop, mountNav, mountScreens, mountShell, mountTarget, mountToast, mountTap } from './app/mount.jsx';
-import { setIfChanged } from './app/ui.js';
+import { patchUi, setIfChanged } from './app/ui.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -962,7 +962,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   let pickIdx = -1;
   function renderPick() {   // hanya bibit yang sudah dibeli/dimiliki (stok > 0)
-    $('spGrid').innerHTML = seedPickHtml({ own: ownSeeds(SEEDS2, S.seeds), seeds: S.seeds, isHome: PL[pickIdx] === S, unlShop: S.unlShop, badge: seedBdg });
+    patchUi({ spView: seedPickView({ own: ownSeeds(SEEDS2, S.seeds), seeds: S.seeds, isHome: PL[pickIdx] === S, unlShop: S.unlShop }) });   // PickSeed (React) menampilkan
   }
   function openPick(i) { pickIdx = i; renderPick(); $('seedpick').hidden = false; }
   $('spClose').addEventListener('click', () => { $('seedpick').hidden = true; sel = -1; renderPlots(); });
@@ -1067,7 +1067,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     return p;
   }
   function renderFertPick() {
-    $('fpGrid').innerHTML = fertPickHtml({ list: ownFerts(FERTS, S.ferts).filter(f => fertOpen(f.type)), ferts: S.ferts, unlShop: S.unlShop, badge: seedBdg });
+    patchUi({ fpView: fertPickView({ list: ownFerts(FERTS, S.ferts).filter(f => fertOpen(f.type)), ferts: S.ferts, unlShop: S.unlShop }) });   // PickFert (React)
   }
   function doFert(type) {
     const p = checkFert(); if (!p) return;
