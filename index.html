@@ -161,18 +161,7 @@ html:not(.ready) body{overflow:hidden}
     <div class="stk-info stek-pot-info"><img src="/src/assets/images/garden/greenhouse/g_1.webp" alt=""><div><b>Golden Seed: <span id="stek-pot-seeds">0</span></b><p id="stek-pot-note">Tanam Golden Seed di pot. Tanaman menghasilkan Gold dan tidak pernah mati.</p></div></div>
     <button class="bkbtn" id="stek-pot-back" aria-label="Kembali"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button>
   </section>
-  <section class="a" id="fridge" hidden aria-label="Kulkas">
-    <div class="fimg" id="fImg">
-      <img class="fbg" src="/src/assets/images/inventory/fridge/bg.webp" alt="">
-      <div class="fshelves" id="fShelves"></div>
-    </div>
-    <div class="ftop">
-      <button class="fman" id="fManage"><b>Kelola</b></button>
-      <div class="fcap"><img src="/src/assets/images/fruits/apple.webp" alt=""><div><small>Kapasitas</small><div class="fbar"><i id="fFill"></i><b id="fCapTx">0 / 30</b></div></div></div>
-    </div>
-    <div class="fpanel" id="fPanel" hidden></div>
-    <button class="bkbtn" id="fBack" aria-label="Kembali ke Inventori"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button>
-  </section>
+  <div id="ui-fridge" style="display:contents"></div>
   <section class="a" id="kitchen" hidden aria-label="Dapur"><svg class="kbg" viewBox="0 0 941 1672" preserveAspectRatio="xMidYMid slice" aria-hidden="false"><image href="/src/assets/images/kitchen/bg.webp" width="941" height="1672"/><rect class="khot" id="hotStove" x="312" y="680" width="200" height="285" rx="24" aria-label="Kompor"/></svg><button class="bkbtn" id="kBack" aria-label="Kembali ke Home"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button></section>
   <section class="a" id="stove" hidden aria-label="Kompor"><img class="kbg" src="/src/assets/images/kitchen/stove.webp" alt=""><button class="bkbtn" id="sBack" aria-label="Kembali ke Dapur"><svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#0a2a7a" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Kembali</b></button></section>
   <section class="a" id="rack" hidden aria-label="Rak Alat">

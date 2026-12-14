@@ -1,3 +1,4 @@
+import { closeScreen } from '../app/ui.js';
 import { toast } from '../components/common/toast.js';
 import { equipTool, unequipTool } from '../services/tools.js';
 import { RAK_X, RAK_Y, TOOLS, TOOL_SLOTS } from '../constants/data.js';
@@ -24,7 +25,7 @@ export function renderRack() {
     }
   }
 
-export function openRack(from) { rackFrom = from; rackPick = null; $('inv').hidden = true; $('fridge').hidden = true; $('rack').hidden = false; renderRack(); }
+export function openRack(from) { rackFrom = from; rackPick = null; $('inv').hidden = true; closeScreen('fridge'); $('rack').hidden = false; renderRack(); }
 
 export function closeRack() { $('rack').hidden = true; rackPick = null; if (rackFrom === 'inv') onBack(); }
 

@@ -1,3 +1,4 @@
+import { closeScreen } from '../app/ui.js';
 import { invEntries } from '../services/inventory.js';
 import { S } from '../stores/state.js';
 import { DECOR_T, DIT, EMPTY_TX, FERTS, FR_CAP, INV_PER, IV, PK, POTIONS, RAK_PER, TOOL_SLOTS, V2, aktifChip } from '../constants/data.js';
@@ -104,7 +105,7 @@ function invRun() {
 
 export function openInv() { $('inv').hidden = false; setInvView('main'); }
 
-export function closeInv() { $('fridge').hidden = true; $('inv').hidden = true; $('invDetail').hidden = true; $('invConfirm').hidden = true; invSel = null; }
+export function closeInv() { closeScreen('fridge'); $('inv').hidden = true; $('invDetail').hidden = true; $('invConfirm').hidden = true; invSel = null; }
 
 let invPage = 0;
 

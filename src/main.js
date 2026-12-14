@@ -17,11 +17,11 @@ import { bonusReady, claimableCount, questCount, questState, questVal } from './
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { mountShell } from './app/mount.jsx';
+import { mountScreens, mountShell } from './app/mount.jsx';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
-import { initFridge, openFridge, renderFridge } from './views/fridge.js';
+import { openScreen } from './app/ui.js';
 import { initRack, openRack } from './views/rack.js';
 import { initInv } from './views/inventory.js';
 import { initBuy } from './views/buy.js';
@@ -312,7 +312,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     render: (...a) => render(...a), rwShow: (...a) => rwShow(...a), applyPot: (...a) => applyPot(...a),
     openStek: (...a) => openStek(...a), showTab: (...a) => showTab(...a), doFert: (...a) => doFert(...a), usePotion: (...a) => usePotion(...a),
   });
-  setInterval(() => { rotCheck(); if (!$('fridge').hidden) renderFridge(); if (!$('inv').hidden && inv.view === 'fridge' && $('invDetail').hidden && $('invConfirm').hidden) inv.renderInv(); }, 5000);
+  setInterval(() => { rotCheck(); if (!$('inv').hidden && inv.view === 'fridge' && $('invDetail').hidden && $('invConfirm').hidden) inv.renderInv(); }, 5000);
   
   
   
@@ -368,8 +368,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   $('sBack').addEventListener('click', () => { $('stove').hidden = true; });
   $('hotHouse').addEventListener('click', openKitchen);
   $('kBack').addEventListener('click', closeKitchen);
-  $('hotFridge').addEventListener('click', openFridge);
-  initFridge();
+  $('hotFridge').addEventListener('click', () => openScreen('fridge'));
   // ================= RAK ALAT: layar sendiri, 6 slot equipment (terhubung ke Rawat). Tap slot -> pilih alat yang dipakai =================
      // kiri/lebar dan atas/tinggi tiap lubang rak (% gambar)
      // rackPick: null = tertutup, nomor slot, atau -1 = Gudang Alat (laci)
@@ -1581,7 +1580,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   render();
   if (!S.giftFirst) { S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render(); setTimeout(showFirstGift, 700); }
 
-  mountShell();   // cangkang React (Tahap 3); belum merender apa pun
+  mountShell(); mountScreens();   // cangkang React (Tahap 3)
 
   // rute awal & tombol Back/Forward browser
   history.replaceState({ tab: routeTab() }, '', '#/' + ROUTE[routeTab()]);
