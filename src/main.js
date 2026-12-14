@@ -1415,7 +1415,14 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (!s || s.need || !s.at) return;
     while (s.last + POT_CYCLE <= now()) { s.pend += POT_RATE[s.upg]; s.last += POT_CYCLE; }
   };
-  const potStageImg = s => { const e = now() - s.at; return e < 40000 ? 'stage_1' : e < POT_MATURE ? 'stage_2' : 'stage_3'; };
+  const potStageImg = s => { const e = now() - s.at; return e < 40000 ? 'pot_stage_1' : e < POT_MATURE ? 'pot_stage_2' : 'pot_stage_3'; };
+  const POT_PL_W = { pot_stage_1: .26, pot_stage_2: .47, pot_stage_3: .54 };   // lebar tanaman (tanpa tanah) relatif lebar pot
+  const SOIL = [[50, 25, 70, 1.017], [50, 24, 66, .937], [50, 22, 62, .943], [49, 25, 64, .943], [50, 24, 68, 1.033], [50, 25, 68, .993]];   // [pusat x %, tepi bawah tanah % tinggi pot, lebar % pot, tinggi/lebar pot]
+  const SOIL_AR = 2.3;
+  const soilGeo = (i, WU) => {
+    const [cx, by, w, r] = SOIL[i], sw = WU * w / 100, sh = sw / SOIL_AR, ph = WU * r, top = ph * by / 100 - sh;
+    return { cx: WU * cx / 100, sw, sh, ph, top, left: WU * cx / 100 - sw / 2, base: top + sh * .62 };
+  };
   function renderPot() {
     if (!S.potSlots) S.potSlots = Array(6).fill(null);
     if (!S.goldenSeed) S.goldenSeed = 0;
@@ -1432,7 +1439,9 @@ import { PL, QS, S, mk } from './stores/state.js';
       else {
         const left = Math.max(0, Math.ceil((s.at + POT_MATURE - now()) / 1000));
         const tag = left > 0 ? left + ' dtk' : (s.pend > 0 ? 'Gold ' + s.pend : 'Tumbuh');
-        inner = pot + `<img class="sp" src="src/assets/images/crops/${potStageImg(s)}.webp" alt=""><b>${tag}</b>`;
+        const st = potStageImg(s), g = soilGeo(i, 150), pw = 150 * POT_PL_W[st], px = v => `calc(${v.toFixed(1)}*var(--u))`;
+        const soilImg = `<img class="smound" src="src/assets/images/garden/greenhouse/soil_fit.webp" alt="" style="left:${px(20 + g.left)};margin-left:0;width:${px(g.sw)};height:${px(g.sh)};bottom:${px(34 + g.ph - g.top - g.sh)}">`;
+        inner = pot + soilImg + `<img class="sp" src="src/assets/images/crops/${st}.webp" alt="" style="left:${px(20 + g.cx - pw / 2)};margin-left:0;width:${px(pw)};bottom:${px(34 + g.ph - g.base)}"><b>${tag}</b>`;
       }
       b.innerHTML = inner; box.appendChild(b);
     });
@@ -1490,13 +1499,11 @@ import { PL, QS, S, mk } from './stores/state.js';
     // isi rak sesuai kondisi: ranting di kiri, pot (+ tanaman, + gold siap klaim) di kanan
     const X = [[17.5, 29.5, 41.5], [58.5, 70.5, 82.5]], Y = [52.2, 62.8], box = $('stek-lobby-items'); let html = '';
     // ukuran tanah mengikuti mulut tiap pot: [pusat x %, tepi bawah tanah % dari tinggi pot, lebar tanah % dari lebar pot, rasio tinggi/lebar gambar pot]
-    const SOIL = [[50, 25, 70, 1.017], [50, 24, 66, .937], [50, 22, 62, .943], [49, 25, 64, .943], [50, 24, 68, 1.033], [50, 25, 68, .993]];
-    const WU = 112, SOIL_AR = 2.3;
-    const soilFor = (i, withPlant) => {
-      const [cx, by, w, r] = SOIL[i], sw = WU * w / 100, sh = sw / SOIL_AR, ph = WU * r, top = ph * by / 100 - sh, left = WU * cx / 100 - sw / 2;
+    const WU = 112;
+    const soilFor = (i, pw) => {
+      const { cx, sw, sh, ph, top, left, base } = soilGeo(i, WU);
       const soil = `<img class="stek-lobby-soil" src="src/assets/images/garden/greenhouse/soil_fit.webp" alt="" style="left:calc(${left.toFixed(1)}*var(--lu));top:calc(${top.toFixed(1)}*var(--lu));width:calc(${sw.toFixed(1)}*var(--lu));height:calc(${sh.toFixed(1)}*var(--lu))">`;
-      const base = top + sh * .62;   // pangkal tanaman menancap di tanah
-      return { soil, plantStyle: `left:calc(${(WU * cx / 100).toFixed(1)}*var(--lu));bottom:calc(${(ph - base).toFixed(1)}*var(--lu))` };
+      return { soil, plantStyle: `left:calc(${cx.toFixed(1)}*var(--lu));bottom:calc(${(ph - base).toFixed(1)}*var(--lu))` + (pw ? `;width:${(pw * 100).toFixed(1)}%` : '') };
     };
     const potEl = (x, y, i, plant, tag, empty) => `<div class="stek-lobby-it${empty ? ' is-empty' : ''}" style="left:${x}%;top:${y}%">${plant}<img class="stek-lobby-pot" src="src/assets/images/pots/pot_${POT_KIND[i]}.webp" alt="">${tag}</div>`;
     for (let i = 0; i < 6; i++) {
@@ -1504,7 +1511,7 @@ import { PL, QS, S, mk } from './stores/state.js';
       const c = (S.stkSlots || [])[i];
       { const f = soilFor(i); html += potEl(sx, sy, i, c ? f.soil + `<img class="stek-lobby-pl is-cut" src="${CUT[c.t].img}" alt="" style="${f.plantStyle}">` : '', '', !c); }
       const q = (S.potSlots || [])[i];
-      html += potEl(px, sy, i, q && !q.need ? soilFor(i).soil + `<img class="stek-lobby-pl" src="src/assets/images/crops/${potStageImg(q)}.webp" alt="" style="${soilFor(i).plantStyle}">` : '',
+      html += potEl(px, sy, i, q && !q.need ? (() => { const st = potStageImg(q), f = soilFor(i, POT_PL_W[st]); return f.soil + `<img class="stek-lobby-pl" src="src/assets/images/crops/${st}.webp" alt="" style="${f.plantStyle}">`; })() : '',
         q && !q.need && q.pend > 0 ? `<b class="stek-lobby-coin">+${q.pend}</b>` : q && q.need ? '<b class="stek-lobby-coin is-need">Stek</b>' : '', !q);
     }
     box.innerHTML = html;
