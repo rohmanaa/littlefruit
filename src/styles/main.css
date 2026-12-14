@@ -2094,4 +2094,4 @@ img.stek-lobby-soil { position:absolute; z-index:2; filter:none; object-fit:fill
 
 /* label di tepi depan papan rak (bukan menimpa pot) */
 .stk-slot:nth-child(-n+3) b { bottom:calc(-30*var(--u)); }
-.stek-pot-slot:nth-child(n+4) b { bottom:calc(2*var(--u)); }
+.stk-slot:nth-child(n+4) b { bottom:calc(-22*var(--u)); }
