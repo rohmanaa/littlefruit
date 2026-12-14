@@ -17,7 +17,7 @@ import { bonusReady, claimableCount, questCount, questState, questVal } from './
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { mountCurrency, mountHudTop, mountNav, mountScreens, mountShell } from './app/mount.jsx';
+import { mountCurrency, mountHudTop, mountNav, mountScreens, mountShell, mountTarget } from './app/mount.jsx';
 import { setIfChanged } from './app/ui.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
@@ -157,9 +157,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     // pohon & papan
     treeEls.forEach(e => { e.classList.toggle('dry', wl === 'dry'); e.classList.toggle('wilt', wl === 'wilt'); e.classList.toggle('fert', fertOn()); e.classList.toggle('ripe', !!S.planted && S.grow >= 100); });
     const mins = Math.ceil((100 - S.grow) / (AUTO * growMult() * 60));
-    $('timetxt').textContent = S.grow >= 100 ? 'Panen!' : (mins >= 60 ? Math.floor(mins / 60) + 'j ' : '') + (mins % 60) + 'm';
-    $('tgnum').textContent = $('cnum').textContent = $('rwtgnum').textContent = S.collected + '/' + S.goal; $('rwtg').classList.toggle('full', S.collected >= S.goal);
-    $('tgclip').style.width = 'calc(' + Math.max(3, Math.min(100, S.collected / S.goal * 100)) + ' * (270 * var(--u)) / 100)';
+    setIfChanged('tgTime', S.grow >= 100 ? 'Panen!' : (mins >= 60 ? Math.floor(mins / 60) + 'j ' : '') + (mins % 60) + 'm');
+    setIfChanged('collected', S.collected); setIfChanged('goal', S.goal); $('cnum').textContent = S.collected + '/' + S.goal;
     $('klaim').classList.toggle('off', S.collected < S.goal);
     $('ckclip').style.width = 'calc(' + Math.max(3, Math.min(100, S.collected / S.goal * 100)) + ' * (202 * var(--u)) / 100)';
     renderPlots();
@@ -784,7 +783,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     closeShop();
     if (name === 'Inventori') { if (S.unlInv && !S.invSeen) { S.invSeen = true; saveGame(); } inv.openInv(); return; }
   }
-  mountNav(name => showTab(name));
+  // pasang komponen React sebelum kode lama memasang event pada elemennya (initMap, dst.)
+  mountNav(name => showTab(name)); mountShell(); mountScreens(); mountCurrency(); mountHudTop(); mountTarget();
 
   initMap({ render, showTab, onBiomeOpen });
   // ================= RAWAT: 6 petak =================
@@ -1313,7 +1313,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   const GD = { tab: false, plot: -1, inv: false };
   function updateGuide() {
-    const tg = $('rwtg'); if (tg) tg.style.display = S.unlInv ? '' : 'none';
+    setIfChanged('tgShow', !!S.unlInv);
     const unlOpen = $('unl') && !$('unl').hidden, invOpen = !!document.querySelector('#inv:not([hidden])');
     const needInv = S.unlInv && !S.invSeen && !unlOpen;
     const need = !S.cleaned || (S.unlInv && S.invSeen && !S.unlShop && seedsTotal() > 0 && !S.planted);
@@ -1579,7 +1579,6 @@ import { PL, QS, S, mk } from './stores/state.js';
   render();
   if (!S.giftFirst) { S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render(); setTimeout(showFirstGift, 700); }
 
-  mountShell(); mountScreens(); mountCurrency(); mountHudTop();   // cangkang React (Tahap 3)
 
   // rute awal & tombol Back/Forward browser
   history.replaceState({ tab: routeTab() }, '', '#/' + ROUTE[routeTab()]);

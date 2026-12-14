@@ -6,6 +6,7 @@ import Fridge from './screens/Fridge.jsx';
 import Nav from './Nav.jsx';
 import Currency from './Currency.jsx';
 import HudTop from './HudTop.jsx';
+import TargetPanel from './TargetPanel.jsx';
 
 function mountInto(id, node) {
   const el = document.getElementById(id);
@@ -25,3 +26,4 @@ export const mountScreens = () => mountInto('ui-fridge', <Fridge />);   // layar
 export const mountNav = onSelect => mountInto('ui-nav', <Nav onSelect={onSelect} />);
 export const mountCurrency = () => mountInto('ui-currency', <Currency />);
 export const mountHudTop = () => mountInto('ui-hud', <HudTop />);
+export const mountTarget = () => mountInto('ui-target', <TargetPanel />);
