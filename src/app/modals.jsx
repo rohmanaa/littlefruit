@@ -12,6 +12,7 @@ import InvConfirm from './InvConfirm.jsx';
 import PickSeed from './PickSeed.jsx';
 import PickFert from './PickFert.jsx';
 import PlkModal from './PlkModal.jsx';
+import { AchModal, AchDetail, AchGot } from './Achievements.jsx';
 
 export function mountModals() {
   document.querySelectorAll('[data-modal]').forEach(src => {
@@ -33,4 +34,7 @@ export function mountModals() {
   flushSync(() => createRoot(document.getElementById('ui-spick')).render(<PickSeed />));
   flushSync(() => createRoot(document.getElementById('ui-fpick')).render(<PickFert />));
   flushSync(() => createRoot(document.getElementById('ui-plk')).render(<PlkModal />));
+  flushSync(() => createRoot(document.getElementById('ui-ach')).render(<AchModal />));
+  flushSync(() => createRoot(document.getElementById('ui-adet')).render(<AchDetail />));
+  flushSync(() => createRoot(document.getElementById('ui-agot')).render(<AchGot />));
 }

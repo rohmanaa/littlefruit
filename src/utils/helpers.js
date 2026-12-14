@@ -92,8 +92,6 @@ export const rwHtml = (rw, cls = '') => Object.keys(rw).map(k => `<span class="q
 
 export const ownCount = o => Object.keys(o || {}).filter(k => o[k]).length;
 
-export const aRewardHtml = r => { const cur = r.gem ? ['gem', QV + 'hud/hd_gem.webp', r.gem] : ['gold', QV + 'hud/hd_coin.webp', r.gold];
-    return `<span><img src="${cur[1]}" alt=""><b>x${fmt(cur[2])}</b></span><span><img class="ch" src="${ACHEST}" alt=""><b>x${r.chest}</b></span>`; };
 
 export const dayNo = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
 

@@ -32,7 +32,7 @@ import { Wx } from "./components/weather/weather.js";
 import { Prof } from "./components/profile/profile.js";
 import { ASSET, ASSET_DIR, ASSET_PREFIX } from './constants/assets.js';
 import { ACAT, ACAT_GIFT, ACHEST, ACI, AS, ASTG, AUTO, BTN, BUB, BUY_TABS, CARE_ON, CHECK, CK, CP, CROPS, CUT, CX, DAYS, DECOR_IDS, DECOR_T, DEX, DI, DIT, DKEY, DMILE, DRAIN, DUNIA, EMPTY_TX, FEAT, FERTS, FERT_MS, FERT_MULT, FIRST_GIFT, FR, FRESH_MS, FROW, FRUITS, FR_CAP, FR_X, GATE, GIFTS, HOME_AS, HOME_MAP, HOME_W, INGR, INV_PER, IV, KEYSVG, KIT, PACKS, PK, PLK, POTIONS, POTS, PREP, QBONUS, QHEAD, QI, QIC, QR, QRN, QV, RAK, RAK_PER, RAK_X, RAK_Y, RAR, ROM, ROT_MS, ROUTE, ROWY, SEEDS, SEEDS2, SEED_LV, SELL_TABS, SH, SHIC, SH_PAGE, SI, SKEY, SKIP, SOIL_ADD, SOIL_CD, SOIL_DRAIN, SOIL_M, SP, SPECIAL_F, STAGES, TAB_OF, TAP, TAP_MAX, TAP_REGEN, TOOLS, TOOL_SLOTS, V2, WATER, WATER_M, WILT_PRICE, WORLDS, aktifChip, hadSave, mk2 } from './constants/data.js';
-import { plotEls, ALAT_ID, IVIEW_F, aRewardHtml, addTo, bAge, bump, byId, cropOf, dItemsOf, dMile, dText, dayNo, fmt, fmtLeft, giveText, hms, invHint, invPlot, invSrc, invStack, maxFor, mmss, needWater, now, num, ownCount, pc, plkLabel, popPlot, prepping, priceHtml, raining, rakStyle, routeTab, rpFmt, rwHtml, seedBdg, seedLv, setSrc, shopList, spFor, spSrc, spr, stageOf, tier, timeLabel, wetGain } from './utils/helpers.js';
+import { plotEls, ALAT_ID, IVIEW_F, addTo, bAge, bump, byId, cropOf, dItemsOf, dMile, dText, dayNo, fmt, fmtLeft, giveText, hms, invHint, invPlot, invSrc, invStack, maxFor, mmss, needWater, now, num, ownCount, pc, plkLabel, popPlot, prepping, priceHtml, raining, rakStyle, routeTab, rpFmt, rwHtml, seedBdg, seedLv, setSrc, shopList, spFor, spSrc, spr, stageOf, tier, timeLabel, wetGain } from './utils/helpers.js';
 import { PL, QS, S, mk } from './stores/state.js';
 
   
@@ -624,18 +624,24 @@ import { PL, QS, S, mk } from './stores/state.js';
   const aClaimable = k => ACH[k].filter(c => aState(c) === 'claim').length;
   const aCatTot = k => achCatTotal(ACH[k].length), aCatDone = k => achCatDone(ACH[k].map(c => aSt(c)));
   
+  // Pencapaian: data dikirim ke store achView; render React ada di src/app/Achievements.jsx
+  const A_TABS = [['plant', 'Berkebun', QI + 'nav/nv_ic_sprout.webp'], ['harvest', 'Panen', QI + 'fruits/apple.webp'], ['koleksi', 'Koleksi', QI + 'ui/ui_book.webp'], ['ekonomi', 'Ekonomi', QV + 'hud/hd_coin.webp'], ['jelajah', 'Eksplorasi', QI + 'nav/nv_ic_map.webp']];
+  const A_CAT_IC = { plant: 'seed', harvest: 'basket', koleksi: 'book', ekonomi: 'gold', jelajah: 'map' };
+  const aRw = r => ({ curImg: r.gem ? QV + 'hud/hd_gem.webp' : QV + 'hud/hd_coin.webp', curTx: 'x' + fmt(r.gem || r.gold), chestImg: ACHEST, chestTx: 'x' + r.chest });
   function renderAch() {
-    const keys = Object.keys(ACH), tot = keys.reduce((s, k) => s + aCatTot(k), 0), n = keys.reduce((s, k) => s + aCatDone(k), 0), pct = Math.round(n / tot * 100);
-    $('acSum').innerHTML = `<img class="acmed" src="${QI}ui/btn/ic_star.webp" alt=""><div class="acst"><small>Total Pencapaian</small><b>${n} / ${tot}</b></div><div class="qbar acbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>`;
-    document.querySelectorAll('#acTabs button').forEach(b => { b.classList.toggle('on', b.dataset.at === aTab); b.querySelector('.qdot').hidden = !aClaimable(b.dataset.at); });
+    const keys = Object.keys(ACH), tot = keys.reduce((s, k) => s + aCatTot(k), 0), n = keys.reduce((s, k) => s + aCatDone(k), 0);
     const ord = { claim: 0, go: 1, done: 2 };
-    $('acBody').innerHTML = ACH[aTab].map((c, i) => [c, i]).sort((x, y) => ord[aState(x[0])] - ord[aState(y[0])] || x[1] - y[1]).map(([c]) => {
-      const st = aState(c), s = aSt(c), v = aVal(c), g = aGoal(c), r = ASTG[Math.min(s, 4)];
-      const btn = st === 'claim' ? `<button class="qbtn claim" data-aclaim="${c.id}">Klaim</button>` : st === 'done' ? '<button class="qbtn done" disabled>Selesai</button>' : `<button class="qbtn go" data-ago="${c.go}">Lanjut</button>`;
-      return `<div class="qrow main acrow ${st}" data-adet="${c.id}"><img class="qi" src="${ACI[c.ic]}" alt=""><div class="qm"><b>${c.t}<em>${st === 'done' ? 'Tamat' : 'Stage ' + ROM[s]}</em></b><p>${c.d(st === 'done' ? c.g[4] : g)}</p><div class="qbar"><i style="width:${st === 'done' ? 100 : v / g * 100}%"></i><span>${fmt(st === 'done' ? c.g[4] : v)} / ${fmt(st === 'done' ? c.g[4] : g)}</span></div></div><div class="acrw"><small>Hadiah</small><div class="acr">${aRewardHtml(r)}</div></div>${btn}</div>`;
-    }).join('');
-    const k = aTab, d = aCatDone(k), t = aCatTot(k), ready = d >= t && !S.aCatGift[k];
-    $('acCat').innerHTML = `<img class="acci" src="${ACI[{ plant: 'seed', harvest: 'basket', koleksi: 'book', ekonomi: 'gold', jelajah: 'map' }[k]]}" alt=""><div class="acct"><small>Progress Kategori</small><b>${ACAT[k]}</b></div><div class="qbar"><i style="width:${d / t * 100}%"></i><span>${d} / ${t}</span></div><button class="acgift ${ready ? 'ready' : ''}" data-acgift="${k}"><img src="${QV}ui/tg/tg_gift.webp" alt="">${S.aCatGift[k] ? '<i class="ck"></i>' : ''}</button>`;
+    const rows = ACH[aTab].map((c, i) => [c, i]).sort((x, y) => ord[aState(x[0])] - ord[aState(y[0])] || x[1] - y[1]).map(([c]) => {
+      const st = aState(c), s = aSt(c), v = aVal(c), g = aGoal(c), fin = st === 'done';
+      return { id: c.id, ic: ACI[c.ic], t: c.t, st, go: c.go, stage: fin ? 'Tamat' : 'Stage ' + ROM[s], desc: c.d(fin ? c.g[4] : g), pct: fin ? 100 : v / g * 100, val: fmt(fin ? c.g[4] : v), goal: fmt(fin ? c.g[4] : g), rw: aRw(ASTG[Math.min(s, 4)]) };
+    });
+    const k = aTab, d = aCatDone(k), t = aCatTot(k);
+    patchUi({ achView: {
+      sum: { n, tot, pct: Math.round(n / tot * 100), star: QI + 'ui/btn/ic_star.webp' },
+      tabs: A_TABS.map(([at, label, img]) => ({ at, label, img, on: at === aTab, dot: aClaimable(at) > 0 })),
+      rows,
+      cat: { k, ic: ACI[A_CAT_IC[k]], name: ACAT[k], d, t, pct: d / t * 100, ready: d >= t && !S.aCatGift[k], got: !!S.aCatGift[k], giftImg: QV + 'ui/tg/tg_gift.webp' }
+    } });
   }
   function aGive(r) {
     if (r.gold) S.gold += r.gold; if (r.gem) S.gem += r.gem; if (r.soil) addTo(S.ferts, 'soil', r.soil);
@@ -648,15 +654,18 @@ import { PL, QS, S, mk } from './stores/state.js';
     const r = ASTG[aSt(c)], stg = aSt(c); S.aSt[id] = stg + 1; aGive(r); render(); renderAch(); qUpdate();
     $('acDet').hidden = true;
     const list = [r.gold && ['Gold', QV + 'hud/hd_coin.webp', r.gold], r.gem && ['Gem', QV + 'hud/hd_gem.webp', r.gem], r.soil && ['Pupuk Kompos', QI + 'fertilizers/soil.webp', r.soil], r.xp && ['XP', QI + 'ui/btn/ic_star.webp', r.xp], ['Peti Hadiah', ACHEST, r.chest]].filter(Boolean);
-    $('agBody').innerHTML = `<img class="acbig" src="${ACHEST}" alt=""><small>${c.t} • Stage ${ROM[stg]}</small><div class="acgot">${list.map(x => `<span><img src="${x[1]}" alt=""><b>x${fmt(x[2])}</b></span>`).join('')}</div><p>Peti masuk ke Inventori.</p><button class="ubtn" id="agOk">OK</button>`;
-    $('acGot').hidden = false; $('agOk').onclick = () => { $('acGot').hidden = true; };
+    patchUi({ achGot: { chestImg: ACHEST, sub: `${c.t} • Stage ${ROM[stg]}`, items: list.map(x => ({ img: x[1], tx: 'x' + fmt(x[2]) })) } });
+    $('acGot').hidden = false;
   }
   function aDetail(id) {
     const c = aChain(id), s = aSt(c), st = aState(c), v = c.fn ? c.fn() : QS[c.st];
-    const stages = c.g.map((g, i) => `<div class="acs ${i < s ? 'got' : i === s ? 'cur' : ''}"><b>${ROM[i]}</b><span>${fmt(g)}</span>${i < s ? '<i class="ck"></i>' : ''}</div>`).join('');
-    const r = ASTG[Math.min(s, 4)], g = aGoal(c);
-    $('adBody').innerHTML = `<img class="acbig sm" src="${ACI[c.ic]}" alt=""><h4>${c.t}</h4><p>${c.d(st === 'done' ? c.g[4] : g)}</p><div class="acstages">${stages}</div><div class="qbar"><i style="width:${st === 'done' ? 100 : Math.min(v, g) / g * 100}%"></i><span>${fmt(st === 'done' ? c.g[4] : Math.min(v, g))} / ${fmt(st === 'done' ? c.g[4] : g)}</span></div>${st === 'done' ? '' : `<small>Hadiah Stage ${ROM[s]}</small><div class="acr big">${aRewardHtml(r)}</div>`}${st === 'claim' ? `<button class="ubtn" data-aclaim="${c.id}">Klaim</button>` : st === 'done' ? '<button class="ubtn off" disabled>Selesai</button>' : '<button class="ubtn b" id="adOk">OK</button>'}`;
-    $('acDet').hidden = false; const ok = $('adOk'); if (ok) ok.onclick = () => { $('acDet').hidden = true; };
+    const g = aGoal(c), fin = st === 'done';
+    patchUi({ achDet: {
+      id: c.id, ic: ACI[c.ic], t: c.t, desc: c.d(fin ? c.g[4] : g), st, stgRo: ROM[s], rw: aRw(ASTG[Math.min(s, 4)]),
+      stages: c.g.map((x, i) => ({ r: ROM[i], n: fmt(x), st: i < s ? 'got' : i === s ? 'cur' : '' })),
+      pct: fin ? 100 : Math.min(v, g) / g * 100, val: fmt(fin ? c.g[4] : Math.min(v, g)), goal: fmt(fin ? c.g[4] : g)
+    } });
+    $('acDet').hidden = false;
   }
   $('achBtn').addEventListener('click', () => { renderAch(); $('ach').hidden = false; $('acBody').scrollTop = 0; });
   $('acX').addEventListener('click', () => { $('ach').hidden = true; });
