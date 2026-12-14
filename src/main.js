@@ -15,7 +15,7 @@ import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/p
 import { dailyBase, dailyClaimed, dailyFocus, dailyPage, dailyRewardFor, dailyStreak } from './services/daily.js';
 import { bonusReady, claimableCount, questCount, questState, questVal } from './services/quest.js';
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
-import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
+import { fertPickHtml, ownFerts, ownSeeds, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
 import { mountCurrency, mountHudTop, mountNav, mountScreens, mountShell, mountTarget, mountToast, mountTap } from './app/mount.jsx';
 import { setIfChanged } from './app/ui.js';
@@ -774,7 +774,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
     $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; $('stek').hidden = true; $('stkgo').hidden = name !== 'Rawat'; $('stek-lobby').hidden = true; $('stek-pot').hidden = true; inv.closeInv(); closeDaily();
     setIfChanged('tab', name);
-    screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); screenEl.classList.toggle('home', name === 'Home'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
+    screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); screenEl.classList.toggle('home', name === 'Home'); $('seedpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');
     Snd.bgm('garden'); Snd.ambient(name === 'Home' || name === 'Rawat'); Wx.close();
     if (name === 'Shop') { openShop(); return; }
@@ -1105,12 +1105,11 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   $('bPangkas').addEventListener('click', () => stekOpen());
   // ---- ramuan: dipakai ke petak terpilih ----
-  function renderPots() {
-    $('ptGrid').innerHTML = potGridHtml({ gem: S.gem, potions: S.potions, potionList: POTIONS, potionIconDir: V2, badge: seedBdg, fastImg: V2 + 'garden/rw_i_potion.webp' });
+  // badge jumlah ramuan di tombol Rumah Kaca (sheet Ramuan lama sudah dihapus)
+  function renderPotBadge() {
     $('bdgR').textContent = potTotal(); $('bdgR').hidden = potTotal() <= 0;
   }
   $('bPercepat').addEventListener('click', () => { inv.closeInv(); $('stek').hidden = false; renderStek(); });
-  $('ptClose').addEventListener('click', () => { $('potpick').hidden = true; });
   function usePotion(key) {
     if (S.potions[key] <= 0) return;
     if (!PL[sel]) { toast('Pilih petak dulu'); return; }
@@ -1124,18 +1123,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (r.fx === 'fert') fertFx(i);
     if (r.fx === 'grow') popPlot(i);
     floatText(r.text, r.kind, ...pc(i));
-    S.potions[key]--; levelCheck(); render(); renderPots();
+    S.potions[key]--; levelCheck(); render(); renderPotBadge();
   }
-  $('ptGrid').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.usePt) { usePotion(b.dataset.usePt); return; }
-    if (b.dataset.fast) {
-      const p = target(); if (!p) return;
-      if (p.grow >= 100) { toast('Sudah matang. Tap petak untuk panen'); return; }
-      $('potpick').hidden = true;
-      buy.ask({ title: 'Percepat tumbuh +25%?', name: 'Percepat', gem: 5, yes: 'Percepat' }, 'boost', sel);
-    }
-  });
   $('iinfo').addEventListener('click', () => {
     const p = PL[sel]; toast(p.planted ? 'Air ' + Math.round(p.moist) + '% · ' + statusOf(p) + ' · Stek = bibit & hasil +' + pruneBonus() : 'Menanam: pilih bibit, gali, taruh bibit, timbun, ratakan, pupuk, siram');
   });

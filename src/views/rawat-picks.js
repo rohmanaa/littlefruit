@@ -26,14 +26,3 @@ export function fertPickHtml({ list, ferts, unlShop, badge }) {
   if (!list.length) return emptyBox('Pupuk habis', 'Kamu belum punya pupuk.', unlShop, 'Shop terbuka setelah semua bibitmu habis ditanam. Pupuk juga didapat dari hadiah level.');
   return list.map(f => `<div class="sd" data-fert="${f.type}"><div class="sdi"><img src="${f.img}" alt="">${badge(ferts[f.type])}</div><b>${f.name.replace('Pupuk ', '')}</b><small>${f.perk}</small><span class="sdp">Pakai</span></div>`).join('');
 }
-
-export function potGridHtml({ gem, potions, potionList, potionIconDir, badge, fastImg }) {
-  let h = `<div class="scard"><div class="im"><img src="${fastImg}" alt=""></div><h4>Percepat</h4><p>Tumbuh +25% di petak terpilih</p>
-      <button class="sbuy ${gem >= 5 ? '' : 'poor'}" data-fast="1"><i class="gemi"></i>5</button></div>`;
-  potionList.forEach(it => {
-    const n = potions[it.key];
-    h += `<div class="scard ${n ? '' : 'locked'}"><div class="im"><img class="pt" src="${potionIconDir}${it.img}.webp" alt="">${badge(n)}</div><h4>${it.name}</h4><p>${it.perk}</p>
-        <button class="sbuy ${n ? 'own' : 'poor'}" data-use-pt="${it.key}" ${n ? '' : 'disabled'}>${n ? 'Pakai' : 'Habis'}</button></div>`;
-  });
-  return h;
-}

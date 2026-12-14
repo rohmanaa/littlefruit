@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from '../src/views/rawat-picks.js';
+import { fertPickHtml, ownFerts, ownSeeds, seedPickHtml } from '../src/views/rawat-picks.js';
 
 const badge = n => n > 0 ? `<b class="bdg">${n}</b>` : '';
 const SEEDS = [
@@ -61,17 +61,4 @@ test('fertPickHtml kosong: pesan dan tombol Shop', () => {
   const h = fertPickHtml({ list: [], ferts: {}, unlShop: false, badge });
   assert.match(h, /Pupuk habis/);
   assert.match(h, /hadiah level/);
-});
-
-test('potGridHtml: ramuan habis dinonaktifkan, Percepat hijau hanya jika gem cukup', () => {
-  const POTS = [{ key: 'water', name: 'Air', img: 'w', perk: 'Air penuh' }, { key: 'grow', name: 'Tumbuh', img: 'g', perk: '+15%' }];
-  const h = potGridHtml({ gem: 4, potions: { water: 2, grow: 0 }, potionList: POTS, potionIconDir: 'v/', badge, fastImg: 'f.webp' });
-  assert.match(h, /class="sbuy poor" data-fast/);
-  assert.match(h, /data-use-pt="water"/);
-  assert.match(h, /class="sbuy own" data-use-pt="water"/);
-  assert.match(h, /class="sbuy poor" data-use-pt="grow" disabled/);
-  assert.match(h, /class="scard locked"/);
-  const rich = potGridHtml({ gem: 5, potions: {}, potionList: POTS, potionIconDir: 'v/', badge, fastImg: 'f.webp' });
-  assert.match(rich, /class="sbuy " data-fast="1"/);
-  assert.doesNotMatch(rich, /poor" data-fast/);
 });
