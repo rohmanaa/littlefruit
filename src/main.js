@@ -1629,7 +1629,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     S.stkSlots.forEach((c, i) => {
       const b = document.createElement('button'); b.className = 'stk-slot' + (c ? ' full' : ''); b.dataset.i = i;
       b.style.left = 'calc(' + STK_POS[i][0] + ' * var(--u))'; b.style.top = 'calc(' + STK_POS[i][1] + ' * var(--u))';
-      b.innerHTML = c ? `<img class="spot" src="${ASSET_PREFIX.pot + (S.potUse || 'clay') + '.webp'}" alt=""><img class="smound" src="src/assets/images/garden/soil/mound.webp" alt=""><img class="sp" src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/garden/greenhouse/slot_plus.webp" alt="">';   // pakai pot default dari Shop
+      b.innerHTML = c ? `<img class="spot" src="${ASSET_PREFIX.pot + (S.potUse || 'clay') + '.webp'}" alt=""><img class="smound" src="src/assets/images/garden/greenhouse/soil_fit.webp" alt=""><img class="sp" src="${CUT[c.t].img}" alt=""><b>${CUT[c.t].name}</b>` : '<img class="plus" src="src/assets/images/garden/greenhouse/slot_plus.webp" alt="">';   // pakai pot default dari Shop
       box.appendChild(b);
     });
   }
@@ -1735,7 +1735,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const WU = 112, SOIL_AR = 2.3;
     const soilFor = (i, withPlant) => {
       const [cx, by, w, r] = SOIL[i], sw = WU * w / 100, sh = sw / SOIL_AR, ph = WU * r, top = ph * by / 100 - sh, left = WU * cx / 100 - sw / 2;
-      const soil = `<img class="stek-lobby-soil" src="src/assets/images/garden/greenhouse/soil.webp" alt="" style="left:calc(${left.toFixed(1)}*var(--lu));top:calc(${top.toFixed(1)}*var(--lu));width:calc(${sw.toFixed(1)}*var(--lu));height:calc(${sh.toFixed(1)}*var(--lu))">`;
+      const soil = `<img class="stek-lobby-soil" src="src/assets/images/garden/greenhouse/soil_fit.webp" alt="" style="left:calc(${left.toFixed(1)}*var(--lu));top:calc(${top.toFixed(1)}*var(--lu));width:calc(${sw.toFixed(1)}*var(--lu));height:calc(${sh.toFixed(1)}*var(--lu))">`;
       const base = top + sh * .62;   // pangkal tanaman menancap di tanah
       return { soil, plantStyle: `left:calc(${(WU * cx / 100).toFixed(1)}*var(--lu));bottom:calc(${(ph - base).toFixed(1)}*var(--lu))` };
     };
