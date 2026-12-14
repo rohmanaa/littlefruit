@@ -7,6 +7,7 @@ import Nav from './Nav.jsx';
 import Currency from './Currency.jsx';
 import HudTop from './HudTop.jsx';
 import TargetPanel from './TargetPanel.jsx';
+import Toast from './Toast.jsx';
 
 function mountInto(id, node) {
   const el = document.getElementById(id);
@@ -27,3 +28,4 @@ export const mountNav = onSelect => mountInto('ui-nav', <Nav onSelect={onSelect}
 export const mountCurrency = () => mountInto('ui-currency', <Currency />);
 export const mountHudTop = () => mountInto('ui-hud', <HudTop />);
 export const mountTarget = () => mountInto('ui-target', <TargetPanel />);
+export const mountToast = () => mountInto('ui-toast', <Toast />);

@@ -17,7 +17,7 @@ import { bonusReady, claimableCount, questCount, questState, questVal } from './
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { mountCurrency, mountHudTop, mountNav, mountScreens, mountShell, mountTarget } from './app/mount.jsx';
+import { mountCurrency, mountHudTop, mountNav, mountScreens, mountShell, mountTarget, mountToast } from './app/mount.jsx';
 import { setIfChanged } from './app/ui.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
@@ -784,7 +784,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (name === 'Inventori') { if (S.unlInv && !S.invSeen) { S.invSeen = true; saveGame(); } inv.openInv(); return; }
   }
   // pasang komponen React sebelum kode lama memasang event pada elemennya (initMap, dst.)
-  mountNav(name => showTab(name)); mountShell(); mountScreens(); mountCurrency(); mountHudTop(); mountTarget();
+  mountNav(name => showTab(name)); mountShell(); mountScreens(); mountCurrency(); mountHudTop(); mountTarget(); mountToast();
 
   initMap({ render, showTab, onBiomeOpen });
   // ================= RAWAT: 6 petak =================

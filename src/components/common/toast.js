@@ -1,5 +1,5 @@
 import { now } from '../../utils/helpers.js';
-import { $ } from '../../utils/dom.js';
+import { patchUi } from '../../app/ui.js';
 
 export function toastType(m) {
     if (/kurang|gagal|tidak dapat|terkunci|belum terpenuhi|belum cukup|habis|layu|penuh/i.test(m)) return 'err';
@@ -14,8 +14,8 @@ export function toast(msg, type) {
     if (toastSeen[msg] && n - toastSeen[msg] < 4000) return;
     toastSeen[msg] = n;
     if (type === 'info') { if (n - toastInfoAt < 3000) return; toastInfoAt = n; }
-    const t = $('toast'); t.textContent = msg; t.className = 'toast show t-' + type;
-    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800);
+    patchUi({ toastMsg: msg, toastType: type, toastShow: true });
+    clearTimeout(tt); tt = setTimeout(() => patchUi({ toastShow: false }), 1800);
   }
 
 export let tt;
