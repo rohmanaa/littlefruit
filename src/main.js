@@ -672,7 +672,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   });
   const qUpdate0 = qUpdate; qUpdate = () => { qUpdate0(); const dt = $('achDot'); if (dt) dt.hidden = !Object.keys(ACH).reduce((s, k) => s + aClaimable(k), 0); };
 
-  // ================= MODAL HADIAH: modal bawaan (data-modal="rwModal") =================
+  // ================= HADIAH TERBUKA: overlay layar penuh (rwShow), bukan modal =================
   // rwShow({ title, sub, items: [[gambar, jumlah, nama]], ribbon, hero: 'crown'|url, badge, btn }) -- layar penuh tanpa kartu modal
   let rwAt = 0;
   function rwShow(o) {
