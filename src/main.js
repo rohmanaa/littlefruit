@@ -17,7 +17,8 @@ import { bonusReady, claimableCount, questCount, questState, questVal } from './
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { mountScreens, mountShell } from './app/mount.jsx';
+import { mountNav, mountScreens, mountShell } from './app/mount.jsx';
+import { setIfChanged } from './app/ui.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -777,7 +778,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     Prof.close(true);
     if (!fromRoute && location.hash !== '#/' + ROUTE[name]) history.pushState({ tab: name }, '', '#/' + ROUTE[name]);
     $('koleksi').hidden = true; $('quest').hidden = true; $('kitchen').hidden = true; $('stove').hidden = true; $('stek').hidden = true; $('stkgo').hidden = name !== 'Rawat'; $('stek-pot').hidden = true; $('stek-pot-go').hidden = name !== 'Rawat'; inv.closeInv(); closeDaily();
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+    setIfChanged('tab', name);
     screenEl.classList.toggle('rawat', name === 'Rawat'); screenEl.classList.toggle('peta', name === 'Peta'); screenEl.classList.toggle('home', name === 'Home'); $('seedpick').hidden = true; $('potpick').hidden = true; $('fertpick').hidden = true; if (name === 'Rawat') renderPlots();
     if (name === 'Peta') qadd('peta');
     Snd.bgm('garden'); Snd.ambient(name === 'Home' || name === 'Rawat'); Wx.close();
@@ -785,7 +786,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     closeShop();
     if (name === 'Inventori') { if (S.unlInv && !S.invSeen) { S.invSeen = true; saveGame(); } inv.openInv(); return; }
   }
-  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+  mountNav(name => showTab(name));
 
   initMap({ render, showTab, onBiomeOpen });
   // ================= RAWAT: 6 petak =================
@@ -1211,7 +1212,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     S.fertUnl[next] = true; saveGame(); toast(FERTS.find(f => f.type === next).name + ' terbuka!', 'star');
   }
   function applyGates() {
-    document.querySelectorAll('[data-feat]').forEach(el => el.classList.toggle('flk', flk(el.dataset.feat)));
+    document.querySelectorAll('[data-feat]:not(.tab)').forEach(el => el.classList.toggle('flk', flk(el.dataset.feat)));
+    setIfChanged('locked', Object.fromEntries(['peta', 'inv', 'shop'].map(f => [f, flk(f)])));   // tab navigasi dikendalikan React
     Wx.enable(!flk('cuaca'));
     updateHouse();
   }
@@ -1317,8 +1319,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const unlOpen = $('unl') && !$('unl').hidden, invOpen = !!document.querySelector('#inv:not([hidden])');
     const needInv = S.unlInv && !S.invSeen && !unlOpen;
     const need = !S.cleaned || (S.unlInv && S.invSeen && !S.unlShop && seedsTotal() > 0 && !S.planted);
-    const t = document.querySelector('.tab[data-tab="Rawat"]'); if (t) t.classList.toggle('guide', need && !screenEl.classList.contains('rawat'));
-    const ti = document.querySelector('.tab[data-tab="Inventori"]'); if (ti) ti.classList.toggle('guide', needInv && !invOpen);
+    setIfChanged('guide', { Rawat: need && !screenEl.classList.contains('rawat'), Inventori: needInv && !invOpen });
     GD.inv = needInv && !invOpen;
     // sorotan petak (tutorial tanam) hanya untuk penanaman pertama; penanaman berikutnya bebas
     const fi = OWN.findIndex(Boolean), pg = S.cleaned && fi >= 0 && screenEl.classList.contains('rawat') && !PL[fi].planted && !PL[fi].prep && seedsTotal() > 0 && !S.unlInv && $('seedpick').hidden;

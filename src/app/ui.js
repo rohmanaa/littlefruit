@@ -1,8 +1,13 @@
-// Layar yang dibuka dari luar React (kode lama memanggil ini; React membaca lewat useSyncExternalStore).
-let screen = null;
+// Store UI kecil: layar yang dibuka dari luar React, tab aktif, dan penanda navigasi.
+// Kode lama mengubah state lewat patchUi / openScreen / closeScreen; React membaca lewat useSyncExternalStore.
+let state = { screen: null, tab: 'Home', guide: {}, locked: {} };
 const subs = new Set();
-export const getScreen = () => screen;
+const emit = () => subs.forEach(f => f());
+export const getUi = () => state;
 export const subscribe = f => { subs.add(f); return () => subs.delete(f); };
-const set = v => { if (screen === v) return; screen = v; subs.forEach(f => f()); };
-export const openScreen = name => set(name);
-export const closeScreen = name => { if (!name || screen === name) set(null); };
+export const patchUi = p => { state = { ...state, ...p }; emit(); };
+export const getScreen = () => state.screen;
+export const openScreen = name => { if (state.screen !== name) patchUi({ screen: name }); };
+export const closeScreen = name => { if (!name || state.screen === name) patchUi({ screen: null }); };
+// Ubah satu kunci hanya bila nilainya memang berbeda (hindari render ulang berulang).
+export const setIfChanged = (key, val) => { if (JSON.stringify(state[key]) !== JSON.stringify(val)) patchUi({ [key]: val }); };
