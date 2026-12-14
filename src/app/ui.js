@@ -1,6 +1,6 @@
 // Store UI kecil: layar yang dibuka dari luar React, tab aktif, dan penanda navigasi.
 // Kode lama mengubah state lewat patchUi / openScreen / closeScreen; React membaca lewat useSyncExternalStore.
-let state = { screen: null, tab: 'Home', guide: {}, locked: {} };
+let state = { screen: null, tab: 'Home', guide: {}, locked: {}, gold: 0, gem: 0 };
 const subs = new Set();
 const emit = () => subs.forEach(f => f());
 export const getUi = () => state;

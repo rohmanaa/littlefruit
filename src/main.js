@@ -17,7 +17,7 @@ import { bonusReady, claimableCount, questCount, questState, questVal } from './
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { mountNav, mountScreens, mountShell } from './app/mount.jsx';
+import { mountCurrency, mountNav, mountScreens, mountShell } from './app/mount.jsx';
 import { setIfChanged } from './app/ui.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
@@ -145,7 +145,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     $('hit').style.pointerEvents = S.planted ? '' : 'none';   // Home kosong: area tap tidak aktif
     const t = now(), wl = waterLv(), sl = soilLv();
     checkView();
-    $('gold').textContent = fmt(S.gold); $('gem').textContent = fmt(S.gem); $('lv').textContent = S.lv;
+    setIfChanged('gold', S.gold); setIfChanged('gem', S.gem); $('lv').textContent = S.lv;
     $('xpclip').style.width = 'calc(' + Math.max(4, Math.min(100, S.exp / S.max * 100)) + ' * (178 * var(--u)) / 100)';
     $('xptxt').textContent = S.exp + '/' + S.max;
     
@@ -1581,7 +1581,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   render();
   if (!S.giftFirst) { S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render(); setTimeout(showFirstGift, 700); }
 
-  mountShell(); mountScreens();   // cangkang React (Tahap 3)
+  mountShell(); mountScreens(); mountCurrency();   // cangkang React (Tahap 3)
 
   // rute awal & tombol Back/Forward browser
   history.replaceState({ tab: routeTab() }, '', '#/' + ROUTE[routeTab()]);
