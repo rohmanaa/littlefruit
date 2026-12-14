@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import ModalFrame from './ModalFrame.jsx';
 import DelModal from './DelModal.jsx';
+import AccModal from './AccModal.jsx';
 
 export function mountModals() {
   document.querySelectorAll('[data-modal]').forEach(src => {
@@ -15,4 +16,5 @@ export function mountModals() {
   });
   // modal yang isinya dirender React (bukan dari index.html)
   flushSync(() => createRoot(document.getElementById('ui-del')).render(<DelModal />));
+  flushSync(() => createRoot(document.getElementById('ui-acc')).render(<AccModal />));
 }

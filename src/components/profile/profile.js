@@ -261,12 +261,7 @@ import { getUi, patchUi } from '../../app/ui.js';
   // ---------- kelola & hapus akun (modal reusable) ----------
   const accM = $('accModal'), delM = $('delModal');
   function openAcc() {
-    $('accBody').innerHTML =
-      '<div class="acc-row"><span>Status</span><b>Tamu (belum tertaut)</b></div>' +
-      '<div class="acc-row"><span>Nama</span><b>' + esc(nameNow()) + '</b></div>' +
-      '<div class="acc-row"><span>ID Pemain</span><b>' + esc(P.id) + '</b></div>' +
-      '<p class="acc-note">Progres kamu tersimpan di perangkat ini. Login dan tautkan akun (Google / Facebook) agar progres bisa dipindah ke perangkat lain.</p>' +
-      '<div class="ubtns acc-btns"><button class="ubtn b off" data-act="acc-soon">Tautkan Akun</button><button class="ubtn" data-act="acc-copy">Salin ID</button></div>';
+    patchUi({ accInfo: { name: nameNow(), id: P.id || '' } });   // AccModal (React) menampilkan data ini
     accM.hidden = false;
   }
   function openDel() {
