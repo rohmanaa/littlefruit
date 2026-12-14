@@ -21,6 +21,7 @@ export function sellCard(e) {
 
 export function shopCard(it, kind) {
     if (kind === 'seed' && it.active && seedLv(it.key) > S.lv) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Terbuka di Level ${seedLv(it.key)}</p><button class="sbuy poor" disabled>Lv.${seedLv(it.key)}</button></div>`;
+    if (kind === 'fert' && !(S.fertUnl && S.fertUnl[it.type])) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Terbuka saat biome berikutnya dibuka</p><button class="sbuy poor" disabled>Terkunci</button></div>`;
     if (kind === 'seed' && !it.active) return `<div class="scard locked"><div class="im"><img src="${it.img}" alt=""></div><h4>${it.name}</h4><p>Segera hadir</p><button class="sbuy poor" disabled>Terkunci</button></div>`;
     if (kind === 'pack') {
       const done = it.once && S.packBought[it.id];
