@@ -3,6 +3,7 @@ import { ASSET } from '../constants/assets.js';
 import { DUNIA, KIT, CHECK } from '../constants/data.js';
 import { S, ALLW, wState } from '../stores/state.js';
 import { bump } from '../utils/helpers.js';
+import { patchUi } from '../app/ui.js';
 import { toast } from '../components/common/toast.js';
 import { qadd } from '../services/progress.js';
 
@@ -77,24 +78,23 @@ export function initMap({ render, showTab, onBiomeOpen }) {
   
   let curW = null;
   const showK = (id, on) => { $(id).hidden = !on; };
+  // isi modal dirender React (app/MapDetail.jsx, app/MapConfirm.jsx) dari store
+  let confirmKind = null;
   function openDetail(w) {
     curW = w; const open = wState[w.n].open, rq = reqOf(w);
     const known = open || wState[w.n].visited;
-    let h = `<div class="kthumb ${open ? '' : 'lk fogged'}" style="${open ? thumbStyle(w, .66) : ''}">${open ? '' : `<img class="klock" src="${KIT}lock.webp" alt="">`}</div>
-      <div class="kname"><b>${known ? w.n : '???'}</b></div><div class="kdesc">${known ? w.d : 'Area ini masih tertutup kabut tebal. Jelajahi area sebelumnya untuk menyingkapnya.'}</div>`;
-    if (open) h += `<div class="kstat">${CHECK}<b>Terbuka</b></div><button class="ubtn" data-act="enter">Masuk</button>`;
-    else h += `<div class="kreq"><h5>Syarat Membuka:</h5>
-      <div class="kr2"><img src="${KIT}star.webp" alt=""><span>Level ${w.lv}</span><em class="${rq.lvOk ? 'ok' : 'no'}">(${S.lv} / ${w.lv})</em></div>
-      <div class="kr2"><img src="${KIT}island.webp" alt=""><span>Kunjungi<br>Area ${wState[w.prev].visited ? w.prev : '???'}</span><em class="${rq.prevOk ? 'ok' : 'no'}">(${rq.prevOk ? 1 : 0} / 1)</em></div></div>
-      <button class="ubtn ${rq.all ? 'o' : 'off'}" data-act="unlock">Buka</button>`;
-    $('kdBody').innerHTML = h; showK('kovDetail', true);
+    patchUi({ mapDetail: {
+      open, thumb: open ? thumbStyle(w, .66) : '', name: known ? w.n : '???',
+      desc: known ? w.d : 'Area ini masih tertutup kabut tebal. Jelajahi area sebelumnya untuk menyingkapnya.',
+      lvNow: S.lv, lvNeed: w.lv, lvOk: rq.lvOk, prevOk: rq.prevOk, prevName: open ? '' : (wState[w.prev].visited ? w.prev : '???'), all: rq.all,
+    } });
+    showK('kovDetail', true);
   }
   function openConfirm(kind) {
-    const w = curW, enter = kind === 'enter'; $('kcKind').value = kind;
-    $('kcTitle').innerHTML = enter ? 'Konfirmasi<br>Perjalanan' : 'Konfirmasi Buka Area'; $('kcTitle').classList.toggle('two', enter);
-    $('kcBody').innerHTML = `<div class="kcrow"><img src="${KIT}${enter ? 'signpost' : 'lock'}.webp" alt=""><p>${enter ? 'Pergi ke lokasi<br>' + w.n + '?' : 'Buka area<br>' + w.n + '<br>sekarang?'}</p></div>
-      <div class="ubtns"><button class="ubtn b" data-act="cancel">Batal</button>
-      <button class="ubtn ${enter ? '' : 'o'}" data-act="go">${enter ? 'Masuk' : 'Buka'}</button></div>`;
+    const w = curW, enter = kind === 'enter'; confirmKind = kind;
+    patchUi({ mapConfirm: enter
+      ? { two: true, titleLines: ['Konfirmasi', 'Perjalanan'], icon: 'signpost', lines: ['Pergi ke lokasi', w.n + '?'], go: 'Masuk', goOrange: false }
+      : { two: false, titleLines: ['Konfirmasi Buka Area'], icon: 'lock', lines: ['Buka area', w.n, 'sekarang?'], go: 'Buka', goOrange: true } });
     showK('kovConfirm', true);
   }
   $('pnodes').addEventListener('click', e => { const b = e.target.closest('.pnode'); if (b) openDetail(ALLW.find(x => x.n === b.dataset.w)); });
@@ -109,7 +109,7 @@ export function initMap({ render, showTab, onBiomeOpen }) {
     if (act === 'cancel') showK('kovConfirm', false);
     else if (act === 'go') {
       const w = curW; showK('kovConfirm', false); showK('kovDetail', false);
-      if ($('kcKind').value === 'enter') {
+      if (confirmKind === 'enter') {
         wState[w.n].visited = true;
         if (w.n === 'Grassland') { toast('Perjalanan dimulai!', 'star'); showTab('Home'); } else toast(w.n + ' masih dalam pengembangan', 'info');
       } else { wState[w.n].open = true; onBiomeOpen && onBiomeOpen(); renderNodes(); toast('Area berhasil dibuka!', 'ok'); }

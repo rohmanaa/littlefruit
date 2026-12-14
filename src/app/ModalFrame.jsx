@@ -17,7 +17,7 @@ export default function ModalFrame({ o, nodes = [], children }) {
     <Root id={o.modal} className={o.sheet ? 'a rw psheet' : 'kov um'} hidden onClick={onBg}>
       <div className={'wood shop-panel kmodal' + (o.size ? ' ' + o.size : '')} role="dialog" aria-label={o.title}>
         <div className="shop-head">
-          <b className="gt" id={o.titleId}>{o.title}</b>
+          <b className={"gt" + (o.titleClass ? " " + o.titleClass : "")} id={o.titleId}>{o.titleNode ?? o.title}</b>
           <button ref={xRef} type="button" aria-label="Tutup" id={o.closeId} {...closeAttr}>
             <img src={ASSET.ui_btn_close} alt="" />
           </button>

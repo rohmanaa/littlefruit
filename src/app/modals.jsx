@@ -5,6 +5,8 @@ import ModalFrame from './ModalFrame.jsx';
 import DelModal from './DelModal.jsx';
 import AccModal from './AccModal.jsx';
 import WxModal from './WxModal.jsx';
+import MapDetail from './MapDetail.jsx';
+import MapConfirm from './MapConfirm.jsx';
 
 export function mountModals() {
   document.querySelectorAll('[data-modal]').forEach(src => {
@@ -19,4 +21,6 @@ export function mountModals() {
   flushSync(() => createRoot(document.getElementById('ui-del')).render(<DelModal />));
   flushSync(() => createRoot(document.getElementById('ui-acc')).render(<AccModal />));
   flushSync(() => createRoot(document.getElementById('ui-wx')).render(<WxModal />));
+  flushSync(() => createRoot(document.getElementById('ui-mdet')).render(<MapDetail />));
+  flushSync(() => createRoot(document.getElementById('ui-mcfm')).render(<MapConfirm />));
 }
