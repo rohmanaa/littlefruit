@@ -1,6 +1,7 @@
 import '../common/modal.js';   // modal.js harus jalan dulu (mengubah [data-modal] jadi elemen)
 import { ASSET_DIR } from '../../constants/assets.js';
 import { Snd } from '../audio/audio.js';
+import { patchUi } from '../../app/ui.js';
 // Cuaca: berganti berdasarkan jam (sama setelah reload). Efek ringan ke permainan + tampilan hujan/petir + info.
   const $ = id => document.getElementById(id);
   const W = ASSET_DIR.weather;
@@ -72,19 +73,12 @@ import { Snd } from '../audio/audio.js';
 
   // ---- modal info (memakai modal reusable) ----
   const modal = $('wxModal');
-  const body = $('wxBody');
   const fmtT = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  // isi modal dirender React (app/WxModal.jsx) dari store: wx + wxLeft
   function render() {
     const T = TYPES[cur], rest = (slot() + 1) * SLOT - Date.now(), td = todName();
-    let fc = '';
-    for (let i = 1; i <= 3; i++) { const k = kindAt(slot() + i), K = TYPES[k]; fc += `<div class="wxf"><img src="${W}${K.ic}.webp" alt=""><b>${K.n}</b><em>+${i * 4}m</em></div>`; }
-    body.innerHTML = `<div class="wxbig"><img src="${W}${T.big}.webp" alt=""></div>
-      <div class="wxname"><b>${T.n}</b><span><img src="${W}${td[0]}.webp" alt="">${td[1]}</span></div>
-      <div class="kdesc">${T.d}</div>
-      <ul class="wxfx">${T.fx.map(x => `<li>${x}</li>`).join('')}</ul>
-      <div class="wxnext">Berganti dalam <b id="wxLeft">${fmtT(rest)}</b></div>
-      <div class="wxfc">${fc}</div>
-      <div class="ubtns"><button class="ubtn ${Snd.cfg.music ? '' : 'off'}" data-snd="music">Musik: ${Snd.cfg.music ? 'Nyala' : 'Mati'}</button><button class="ubtn ${Snd.cfg.sfx ? '' : 'off'}" data-snd="sfx">Efek: ${Snd.cfg.sfx ? 'Nyala' : 'Mati'}</button></div>`;
+    const fc = [1, 2, 3].map(i => { const K = TYPES[kindAt(slot() + i)]; return { ic: K.ic, n: K.n, m: i * 4 }; });
+    patchUi({ wx: { big: T.big, name: T.n, td, desc: T.d, fx: T.fx, fc, music: !!Snd.cfg.music, sfx: !!Snd.cfg.sfx }, wxLeft: fmtT(rest) });
   }
   const open = on => { if (on) render(); modal.hidden = !on; };
   chip.addEventListener('click', () => open(true));
@@ -102,7 +96,7 @@ import { Snd } from '../audio/audio.js';
     if (plotsEl) plotsEl.style.setProperty('--pud', pud.toFixed(3));
     if (off) return;
     if (slot() !== lastSlot) { lastSlot = slot(); const k = kindAt(lastSlot); if (k !== cur) { cur = k; apply(true); } }
-    const l = $('wxLeft'); if (l && !modal.hidden) l.textContent = fmtT((slot() + 1) * SLOT - Date.now());
+    if (!modal.hidden) patchUi({ wxLeft: fmtT((slot() + 1) * SLOT - Date.now()) });
   }, 1000);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
 
