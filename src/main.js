@@ -17,6 +17,7 @@ import { bonusReady, claimableCount, questCount, questState, questVal } from './
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
+import { mountShell } from './app/mount.jsx';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
@@ -1579,6 +1580,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   applyGates();
   render();
   if (!S.giftFirst) { S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render(); setTimeout(showFirstGift, 700); }
+
+  mountShell();   // cangkang React (Tahap 3); belum merender apa pun
 
   // rute awal & tombol Back/Forward browser
   history.replaceState({ tab: routeTab() }, '', '#/' + ROUTE[routeTab()]);

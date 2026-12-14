@@ -9,6 +9,7 @@
 import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import react from '@vitejs/plugin-react';
 
 const ROOT_COPY = ['src/assets', 'src/preload.js'];
 const MANIFEST = 'src/manifest.json';
@@ -44,6 +45,6 @@ function staticPaths() {
 
 export default defineConfig({
   publicDir: 'public',
-  plugins: [staticPaths()],
+  plugins: [react(), staticPaths()],
   build: { outDir: 'dist', emptyOutDir: true },
 });
