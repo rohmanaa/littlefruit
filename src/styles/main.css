@@ -2091,3 +2091,7 @@
 .stek-lobby-coin { z-index:4; position:absolute; right:calc(-14*var(--lu)); top:calc(-34*var(--lu)); font-size:calc(24*var(--lu)); font-weight:800; color:#5a2e0e; background:linear-gradient(#fff2a8,#ffc83a); border:calc(2*var(--lu)) solid #c0781f; border-radius:999px; padding:calc(2*var(--lu)) calc(10*var(--lu)); animation:stkGlow 1.4s ease-in-out infinite; }
 .stek-lobby-coin.is-need { background:#e9d8b8; border-color:#a07a4a; animation:none; }
 img.stek-lobby-soil { position:absolute; z-index:2; filter:none; object-fit:fill; }
+
+/* label di tepi depan papan rak (bukan menimpa pot) */
+.stk-slot:nth-child(-n+3) b { bottom:calc(-30*var(--u)); }
+.stek-pot-slot:nth-child(n+4) b { bottom:calc(2*var(--u)); }
