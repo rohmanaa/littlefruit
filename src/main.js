@@ -736,7 +736,8 @@ import { PL, QS, S, mk } from './stores/state.js';
       h += `<button class="dday ${got ? 'got' : ''} ${now_ ? 'now' : ''}" data-day="${day}"><span>Hari ${day}</span><img src="${DIT[k].img}" alt="${DIT[k].n}"><b>×${fmt(r[k])}</b>${got ? '<img class="ck" src="' + DI + 'inventory/ic_check.webp" alt="Sudah diklaim">' : ''}</button>`;
     }
     $('drGrid').innerHTML = h;
-    $('drClaim').disabled = done; $('drClaim').textContent = done ? 'Sudah Diklaim' : 'Klaim';
+    $('drClaim').disabled = false; $('drClaim').textContent = done ? 'Sudah Diklaim' : 'Klaim';
+    $('drClose').hidden = done;   // sudah diklaim: X disembunyikan, tombol 'Sudah Diklaim' menutup modal
     dShown = dayNo() + '|' + D.last;
   }
   
@@ -746,7 +747,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   // klaim langsung (tanpa konfirmasi), lalu tampilkan hadiah di modal
   function dClaim() {
-    if (dClaimed()) { renderDaily(); return; }
+    if (dClaimed()) { closeDaily(); return; }
     const day = dFocus(), r = dReward(day), m = dMile(day);
     D = { last: dayNo(), streak: day };
     try { localStorage.setItem(DKEY, JSON.stringify(D)); } catch (e) {}
