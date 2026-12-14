@@ -4,17 +4,20 @@ import { initShop, openShop, closeShop, renderShop, bindShopGrid } from './views
 import { initMap } from './views/map.js';
 import { qadd } from './services/progress.js';
 import { ALLW, wState } from './stores/state.js';
-import { SAVE_VERSION, migrateState } from './stores/save.js';
+import { SAVE_VERSION, freshPlayerFields, migrateState } from './stores/save.js';
 import { potFor, setPotImages } from './services/pot.js';
 import { careMultOf, growMultOf, growRateOf, needFertOf } from './services/garden.js';
 import { earnValue, homeYield, plotHarvest, xpValue } from './services/harvest.js';
-import { canDig, canFert, canSeed, canWaterPlant, harvestResetFields, plantFields, startPrepFields } from './services/planting.js';
+import { canDig, canSeed, canWaterPlant, fertBlock, fertPatch, harvestResetFields, hasSeed, plantFields, seedPickPatch, startPrepFields } from './services/planting.js';
 import { $ } from './utils/dom.js';
 import { growAfterTap, regenTap, spendTap, tapGainOf } from './services/tap.js';
-import { actionOffs, plotBubble } from './services/plot-view.js';
+import { actionOffs, plotBubble, popPlacement, statusTextOf } from './services/plot-view.js';
+import { dailyBase, dailyClaimed, dailyFocus, dailyPage, dailyRewardFor, dailyStreak } from './services/daily.js';
+import { bonusReady, claimableCount, questCount, questState, questVal } from './services/quest.js';
+import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { FX, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
+import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
 import { equipTool, toolActive, toolsOnCount, unequipTool } from './services/tools.js';
 import { initFridge, openFridge, renderFridge } from './views/fridge.js';
@@ -499,11 +502,11 @@ import { PL, QS, S, mk } from './stores/state.js';
   S.qDone = {}; S.qBonus = {}; S.eventEnd = now() + (5 * 24 + 12) * 3600e3;
   let qTab = 'harian';
 
-  const qVal = q => Math.min(q.goal, q.fn ? q.fn() : QS[q.st]);
-  const qState = q => S.qDone[q.id] ? 'done' : qVal(q) >= q.goal ? 'claim' : 'go';
-  const qCount = k => QUESTS[k].filter(q => S.qDone[q.id]).length;
-  const qBonusReady = k => k !== 'utama' && qCount(k) === QUESTS[k].length && !S.qBonus[k];
-  const qClaimable = k => QUESTS[k].filter(q => qState(q) === 'claim').length + (qBonusReady(k) ? 1 : 0);
+  const qVal = q => questVal(q.goal, q.fn ? q.fn() : QS[q.st]);
+  const qState = q => questState(!!S.qDone[q.id], qVal(q), q.goal);
+  const qCount = k => questCount(QUESTS[k].map(q => q.id), S.qDone);
+  const qBonusReady = k => bonusReady(k, QUESTS[k].map(q => q.id), S.qDone, S.qBonus);
+  const qClaimable = k => claimableCount(QUESTS[k].map(qState), qBonusReady(k));
   
   function giveRw(rw) {
     if (rw.gold) S.gold += rw.gold;
@@ -619,11 +622,11 @@ import { PL, QS, S, mk } from './stores/state.js';
   const aSt = c => S.aSt[c.id] || 0;
   const aDoneIn = (cat, skip) => ACH[cat].reduce((s, c) => s + (c.id === skip ? 0 : aSt(c)), 0);
   const aChain = id => Object.values(ACH).flat().find(c => c.id === id);
-  const aGoal = c => c.g[Math.min(aSt(c), 4)];
+  const aGoal = c => achGoal(c.g, aSt(c));
   const aVal = c => Math.min(aGoal(c), c.fn ? c.fn() : QS[c.st]);
-  const aState = c => aSt(c) >= 5 ? 'done' : aVal(c) >= aGoal(c) ? 'claim' : 'go';
+  const aState = c => achState(aSt(c), aVal(c), aGoal(c));
   const aClaimable = k => ACH[k].filter(c => aState(c) === 'claim').length;
-  const aCatTot = k => ACH[k].length * 5, aCatDone = k => ACH[k].reduce((s, c) => s + aSt(c), 0);
+  const aCatTot = k => achCatTotal(ACH[k].length), aCatDone = k => achCatDone(ACH[k].map(c => aSt(c)));
   
   function renderAch() {
     const keys = Object.keys(ACH), tot = keys.reduce((s, k) => s + aCatTot(k), 0), n = keys.reduce((s, k) => s + aCatDone(k), 0), pct = Math.round(n / tot * 100);
@@ -704,11 +707,10 @@ import { PL, QS, S, mk } from './stores/state.js';
      // tanggal lokal HP
   let D = { last: 0, streak: 0 };
   try { const v = JSON.parse(localStorage.getItem(DKEY)); if (v && Number.isInteger(v.last) && Number.isInteger(v.streak) && v.streak >= 0) D = v; } catch (e) {}
-  const dClaimed = () => D.last >= dayNo();
-  const dStreak = () => D.last >= dayNo() - 1 ? D.streak : 0;      // bolong sehari = mulai lagi dari Hari 1
-  const dFocus = () => dClaimed() ? dStreak() : dStreak() + 1;
-  // Penyiram adalah alat permanen: kalau sudah punya, diganti Gold
-  const dReward = day => { const r = DAYS[(day - 1) % DAYS.length]; return r.can && S.toolsOwned.can && day > dStreak() ? { gold: 300 } : r; };
+  const dClaimed = () => dailyClaimed(D, dayNo());
+  const dStreak = () => dailyStreak(D, dayNo());      // bolong sehari = mulai lagi dari Hari 1
+  const dFocus = () => dailyFocus(D, dayNo());
+  const dReward = day => dailyRewardFor(day, { days: DAYS, canOwned: !!S.toolsOwned.can, streak: dStreak() });   // penyiram sudah punya -> Gold
   
   
   function dGive(r) {
@@ -722,7 +724,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   let dShown = '';
   function renderDaily() {
     const st = dStreak(), done = dClaimed(), focus = dFocus();
-    const base = Math.floor((focus - 1) / 28) * 28, page = Math.floor((focus - 1) / 10) * 10;
+    const base = dailyBase(focus), page = dailyPage(focus);
     $('drStreak').textContent = st + ' Hari';
     $('drFill').style.width = Math.max(0, Math.min(100, (st - base - 7) / 21 * 100)) + '%';
     $('drLead').style.width = Math.min(100, (st - base) / 7 * 100) + '%';
@@ -829,16 +831,15 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   
   
-  const statusOf = p => prepping(p) ? PREP[p.prep].h : !p.planted ? 'Tap + untuk menanam' : p.dead ? 'Pohon Layu' : p.grow >= 100 ? 'Siap Dipanen!'
-    : raining() ? 'Disiram Hujan' : needWater(p) ? 'Butuh Air' : now() < p.fertEnd ? 'Subur (Pupuk Aktif)' : needFert(p) ? 'Butuh Pupuk' : 'Proses Pertumbuhan';
+  const statusOf = p => statusTextOf(p, { prepHint: prepping(p) ? PREP[p.prep].h : null, now: now(), raining: raining(), needWater: needWater(p), needFert: needFert(p) });
      // tengah tiap baris petak (u)
   const sheetOpen = () => !$('seedpick').hidden || !$('fertpick').hidden;
   function updatePop(showInfo) {   // popover alat melayang tepat di bawah petak terpilih
     const pop = $('tpop');
     if (!showInfo || sheetOpen()) { pop.hidden = true; return; }
-    const w = 674, cx = CX[sel], left = Math.max(12, Math.min(941 - w - 12, cx - w / 2));
-    pop.style.left = 'calc(' + left + ' * var(--u))'; pop.style.top = 'calc(' + (ROWY[Math.floor(sel / 3)] + 84) + ' * var(--u))';
-    pop.style.setProperty('--ax', 'calc(' + (cx - left - 16) + ' * var(--u))'); pop.hidden = false;
+    const pl = popPlacement(CX[sel], ROWY[Math.floor(sel / 3)]);
+    pop.style.left = 'calc(' + pl.left + ' * var(--u))'; pop.style.top = 'calc(' + pl.top + ' * var(--u))';
+    pop.style.setProperty('--ax', 'calc(' + pl.ax + ' * var(--u))'); pop.hidden = false;
   }
   function renderDetail(p) {
     if (!$('ipanel').classList.contains('exp')) return;
@@ -882,6 +883,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     const hb = pr ? st.btn : null;
     const offs = actionOffs(p, { pr, on, needWater: needWater(p), fertStock: S.fertStock, now: now() });
     $('bSekop').classList.toggle('off', offs.sekop);
+    { const si = $('bSekop').querySelector('img'); if (!S.busy && !si.src.endsWith('hand_1.webp')) si.src = HAND_F[0]; }
     $('bBibit').classList.toggle('off', offs.bibit);
     $('bSiram').classList.toggle('off', offs.siram);
     $('bPupuk').classList.toggle('off', offs.pupuk);
@@ -992,9 +994,9 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (e.target.closest('[data-shop]')) { if (!S.unlShop) return; $('seedpick').hidden = true; showTab('Shop'); return; }
     const b = e.target.closest('[data-pick]'); if (!b) return;
     const it = SEEDS2.find(x => x.id === b.dataset.pick) || SEEDS2[0];
-    if (!(S.seeds[it.key] > 0)) { toast('Bibit habis. Beli di Shop'); renderPick(); return; }
+    if (!hasSeed(S.seeds, it.key)) { toast('Bibit habis. Beli di Shop'); renderPick(); return; }
     S.seeds[it.key]--; seedCheck();
-    Object.assign(PL[pickIdx], { crop: it.crop, prep: 3, planted: false, grow: 0, pruned: 0, dead: false, dry: 0 });
+    Object.assign(PL[pickIdx], seedPickPatch(it.crop));
     $('seedpick').hidden = true; sel = pickIdx; Snd.sfx('grow', 300); floatText('Bibit masuk', 'xp', ...pc(pickIdx)); render();
   });
 
@@ -1031,7 +1033,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (!canDig(p.prep)) { stepMsg(p); return; }
     pourAt(i, 'dig');
     const hit = toolActive('trowel') ? 1400 : 2900;   // sekop: gali cepat; tangan: lambat
-    playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); }, hit);
+    playTool('dig', () => { dirtFx(i); p.prep++; if (p.prep <= 5) floatText(['', '', '', 'Tanah ditimbun', 'Tanah rata'][p.prep - 1] || 'Tergali', 'soil', ...pc(i)); render(); }, hit, toolActive('trowel') ? null : handFrames(p.prep));
   });
   $('bBibit').addEventListener('click', () => {
     if (S.busy) return; const p = PL[sel];
@@ -1062,15 +1064,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   function checkFert(soft) {
     const p = PL[sel];
     if (!p) { toast('Pilih petak dulu'); return null; }
-    if (!p.planted) {
-      if (!p.prep) { toast('Petak kosong. Tap + untuk menanam'); return null; }
-      if (!canFert(p.prep)) { stepMsg(p); return null; }
-    } else {
-      if (p.dead) { toast('Pohon sudah layu'); return null; }
-      if (p.fert2) { toast('Tanaman ini sudah dipupuk'); return null; }
-      if (now() < p.fertEnd) { toast('Pupuk masih aktif ' + mmss(p.fertEnd - now())); return null; }
-    }
-    if (S.fertStock <= 0 && !soft) { toast(S.unlShop ? 'Pupuk habis. Beli di Shop' : 'Pupuk habis. Dapatkan dari hadiah level'); return null; }
+    const b = fertBlock(p, { soft, fertStock: S.fertStock, unlShop: S.unlShop, now: now(), left: mmss(p.fertEnd - now()) });
+    if (b) { if (b.step) stepMsg(p); else toast(b.msg); return null; }
     return p;
   }
   function renderFertPick() {
@@ -1083,8 +1078,9 @@ import { PL, QS, S, mk } from './stores/state.js';
     FX.fert = f.img; pourAt(i, 'fert');
     playTool('fert', () => {
       S.ferts[type]--; fertFx(i); qadd('fert'); S.exp += 3;
-      if (!p.planted) { p.prep = 6; floatText('Pupuk meresap', 'fert', ...pc(i)); }
-      else { p.fertEnd = now() + f.ms * (p === S ? POT.fert : 1); p.fertMult = f.mult; p.fertYield = f.yield || 0; p.fert2 = true; p.nextFert = p.fertEnd + 120000; floatText('Subur x' + f.mult.toLocaleString('id-ID'), 'fert', ...pc(i)); }
+      Object.assign(p, fertPatch(p, f, { now: now(), potMult: p === S ? POT.fert : 1 }));
+      if (!p.planted) floatText('Pupuk meresap', 'fert', ...pc(i));
+      else floatText('Subur x' + f.mult.toLocaleString('id-ID'), 'fert', ...pc(i));
       levelCheck(); render();
     });
   }
@@ -1172,15 +1168,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   
   
   function newGame() {
-    Object.assign(S, { gold: 120, gem: 0, exp: 0, lv: 1, max: maxFor(1), grow: 0, collected: 0, goal: 20, moist: 50, soil: 60,
-      fertEnd: 0, soilCd: 0, tapE: TAP_MAX, tapNext: 0, claimed: false, planted: false, pruned: 0, dead: false, dry: 0, prep: 0,
-      nextFert: now() + 45000, cleaned: false, invSeen: false, potUse: 'clay', unlInv: false, unlShop: false, unlHouse: false, houseKey: false, houseIn: false });
-    S.gem = 10;   // bekal gem untuk mempercepat panen pertama
-    S.ferts = { soil: 1, leaf: 0, chicken: 0, fish: 0, cow: 0, honey: 0, flower: 0, water: 0, fruit: 0, boost: 0 };   // 1 pupuk gratis untuk panen pertama
-    S.seeds = { apel: 1, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 };
-    S.potions = { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 }; S.ingr = { tepung: 0, gula: 0, telur: 0, susu: 0, mentega: 0 };
-    S.toolsOwned = {}; S.toolsOn = {}; S.potsOwned = { clay: true }; S.packBought = {}; S.gifts = {}; S.fruitB = []; S.dex = {};
-    S.qDone = {}; S.qBonus = {}; S.aSt = {}; S.aCatGift = {}; S.eventEnd = now() + (5 * 24 + 12) * 3600e3;
+    Object.assign(S, freshPlayerFields(now(), { max: maxFor(1), tapMax: TAP_MAX }));   // nilai awal: lihat stores/save.js
     Object.keys(QS).forEach(k => { QS[k] = 0; });
     PL.forEach((p, i) => { if (p !== S) Object.assign(p, mk(0, 0, false)); OWN[i] = !PLK[i]; });
     Object.keys(wState).forEach(k => { wState[k] = { open: false, visited: false }; });

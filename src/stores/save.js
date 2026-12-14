@@ -19,3 +19,18 @@ export function migrateState(S, { FERTS, POTIONS, num }) {
   if (S.giftFirst === undefined) S.giftFirst = S.lv > 1; if (S.unlInv === undefined) S.unlInv = S.lv > 1; if (S.unlShop === undefined) S.unlShop = S.unlInv; if (S.invSeen === undefined) S.invSeen = S.unlInv;
   return S;
 }
+
+// Nilai awal pemain baru. Dipakai newGame di main.js; isinya harus sama dengan versi lama.
+export function freshPlayerFields(t, { max, tapMax }) {
+  return {
+    gold: 120, gem: 10, exp: 0, lv: 1, max, grow: 0, collected: 0, goal: 20, moist: 50, soil: 60,
+    fertEnd: 0, soilCd: 0, tapE: tapMax, tapNext: 0, claimed: false, planted: false, pruned: 0, dead: false, dry: 0, prep: 0,
+    nextFert: t + 45000, cleaned: false, invSeen: false, potUse: 'clay', unlInv: false, unlShop: false, unlHouse: false, houseKey: false, houseIn: false,
+    ferts: { soil: 1, leaf: 0, chicken: 0, fish: 0, cow: 0, honey: 0, flower: 0, water: 0, fruit: 0, boost: 0 },
+    seeds: { apel: 1, stroberi: 0, semangka: 0, wortel: 0, tomat: 0, jagung: 0 },
+    potions: { grow: 0, water: 0, flower: 0, apple: 0, grape: 0 },
+    ingr: { tepung: 0, gula: 0, telur: 0, susu: 0, mentega: 0 },
+    toolsOwned: {}, toolsOn: {}, potsOwned: { clay: true }, packBought: {}, gifts: {}, fruitB: [], dex: {},
+    qDone: {}, qBonus: {}, aSt: {}, aCatGift: {}, eventEnd: t + (5 * 24 + 12) * 3600e3,
+  };
+}

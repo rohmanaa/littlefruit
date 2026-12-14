@@ -397,3 +397,39 @@ Masih terbuka:
 - **Pasar sungguhan:** tempat jual dengan harga yang naik turun (permintaan, hari tertentu), pembeli yang meminta pesanan, atau pemain lain. Syarat: `hargaJual` sudah satu field per resep (bagian 4.3), jadi harga dinamis tinggal menggantikannya.
 - **Peternakan kecil** untuk telur, susu, dan mentega.
 - **Resep rahasia / terbuka bertahap** lewat level atau quest.
+
+---
+
+## 12. Status pengerjaan (diperbarui 13 Des 2026)
+
+| Tahap | Status | Catatan |
+|---|---|---|
+| 0 Keputusan & baseline | sebagian | keputusan tertulis; baseline layar dan `check-names` sudah dicatat (commit `0a71453`) |
+| 1 Fondasi Vite | selesai (kode) | `3a9bcbe`. `npm run build` belum bisa dijalankan dari sandbox, perlu dicek di mesin pemilik |
+| 2 Pecah `main.js` | berjalan | `main.js` 1.581 baris (dari ± 1.829). Shop, Inventori, pembelian, pot, dan sebagian Rawat sudah keluar |
+| 3 Cangkang React | belum | belum ada React di repo |
+| 4 Dapur | belum | |
+| 5–8 | belum | |
+
+### Yang sudah keluar dari `main.js` (fungsi murni dengan tes)
+- `services/plot-view.js`: teks status petak (`statusTextOf`), posisi popover (`popPlacement`), keadaan tombol aksi.
+- `services/planting.js`: aturan pupuk (`fertBlock`, `fertPatch`), pilih bibit (`hasSeed`, `seedPickPatch`).
+- `services/daily.js`: streak, hari fokus, halaman, hadiah harian.
+- `services/quest.js`: nilai, status, jumlah selesai, kotak besar, dan titik klaim quest.
+- `services/achievement.js`: target per stage, status stage, total dan jumlah per kategori.
+- `stores/save.js`: nilai awal pemain baru (`freshPlayerFields`), di samping `SAVE_VERSION` dan migrasi.
+
+### Sisa Tahap 2
+- Rawat: efek dan aksi panel, ramuan, progres (naik level dan kunci fitur).
+- Quest: data dan tampilan (`renderQuest`, `giveRw`). Aturan kemajuan sudah keluar.
+- Profil. Achievement: aturan sudah keluar, data dan tampilan masih di `main.js`.
+- Home.
+
+### Tes
+- `npm test` menjalankan `tests/*.test.mjs`: 56 tes, semua lulus.
+- `node scripts/check-names.mjs`: tidak ada pelanggaran baru.
+
+### Perlu dicek di HP (belum diuji di browser)
+- Pupuk: petak kosong tahap 5, dan tanaman yang sudah tanam.
+- Hadiah harian: klaim hari pertama, dan saat ada hari yang bolong.
+- Pilih bibit dan ramuan di Rawat.

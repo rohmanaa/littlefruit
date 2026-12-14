@@ -17,3 +17,22 @@ export function plotBubble(p, { pr, prepBubble, needWater, needFert }) {
   if (p.planted && !p.dead) return p.grow >= 100 ? 'cherry' : needWater ? 'water' : needFert ? 'bag' : null;
   return null;
 }
+
+// Teks status petak di panel info. Urutan cabang sama dengan versi lama di main.js.
+export function statusTextOf(p, { prepHint, now, raining, needWater, needFert }) {
+  if (prepHint) return prepHint;
+  if (!p.planted) return 'Tap + untuk menanam';
+  if (p.dead) return 'Pohon Layu';
+  if (p.grow >= 100) return 'Siap Dipanen!';
+  if (raining) return 'Disiram Hujan';
+  if (needWater) return 'Butuh Air';
+  if (now < p.fertEnd) return 'Subur (Pupuk Aktif)';
+  if (needFert) return 'Butuh Pupuk';
+  return 'Proses Pertumbuhan';
+}
+
+// Posisi popover alat di bawah petak: tetap di dalam layar 941u dan panahnya menunjuk ke petak.
+export function popPlacement(cx, rowY) {
+  const w = 674, left = Math.max(12, Math.min(941 - w - 12, cx - w / 2));
+  return { left, top: rowY + 84, ax: cx - left - 16 };
+}
