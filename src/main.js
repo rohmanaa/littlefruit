@@ -137,6 +137,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   // ================= RENDER =================
   function render() {
     qUpdate();
+    $('hit').style.pointerEvents = S.planted ? '' : 'none';   // Home kosong: area tap tidak aktif
     const t = now(), wl = waterLv(), sl = soilLv();
     checkView();
     $('gold').textContent = fmt(S.gold); $('gem').textContent = fmt(S.gem); $('lv').textContent = S.lv;
@@ -757,7 +758,8 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   // buka Daily Reward otomatis saat app dibuka / kembali di hari itu dan belum diklaim
   let dAutoDay = -1;
-  function dAutoOpen() { if (!dClaimed() && dAutoDay !== dayNo()) { dAutoDay = dayNo(); openDaily(); } }
+  const tutorDone = () => !!(S.cleaned && S.unlInv && S.unlShop);   // tutorial: bersih-bersih, panen, lalu Shop terbuka
+  function dAutoOpen() { if (!tutorDone() || dClaimed() || dAutoDay === dayNo()) return; dAutoDay = dayNo(); openDaily(); }
   setTimeout(dAutoOpen, 900);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) dAutoOpen(); });
   function openDaily() { closeShop(); inv.closeInv(); $('koleksi').hidden = true; $('quest').hidden = true; $('dreward').hidden = false; renderDaily(); }
@@ -1292,15 +1294,16 @@ import { PL, QS, S, mk } from './stores/state.js';
   function afterHarvest() {
     S.harvN = (S.harvN || 0) + 1;
     if (S.cleaned && !S.unlInv) setTimeout(() => unlockFeat('inv'), 900);
-    else if (S.harvN >= 2 && !S.giftFirst) {   // panen kedua: hadiah main pertama
-      S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render();
-      setTimeout(() => rwShow({ title: 'Hadiah Pertama!', ribbon: 'yellow', sub: 'Selamat! Panen keduamu berhasil.', items: [[QV + 'hud/hd_coin.webp', FIRST_GIFT.gold, 'Koin'], [QV + 'hud/hd_gem.webp', FIRST_GIFT.gem, 'Gem'], [SEEDS.find(x => x.key === 'apel').img, FIRST_GIFT.seed, 'Bibit Apel']] }), 1200);
-    }
+  }
+  // hadiah main pertama: tampil saat pertama kali main; ketuk modal = klaim
+  function showFirstGift() {
+    rwShow({ title: 'Hadiah Pertama!', ribbon: 'yellow', sub: 'Selamat datang di kebunmu!', items: [[QV + 'hud/hd_coin.webp', FIRST_GIFT.gold, 'Koin'], [QV + 'hud/hd_gem.webp', FIRST_GIFT.gem, 'Gem'], [SEEDS.find(x => x.key === 'apel').img, FIRST_GIFT.seed, 'Bibit Apel']] });
   }
   const inPrep = () => PL.some(p => !p.planted && p.prep > 0);
   function seedCheck() { setTimeout(() => { if (S.unlInv && !S.unlShop && seedsTotal() === 0 && !inPrep()) unlockFeat('shop'); }, 1600); }   // cadangan: bibit habis & tidak sedang menanam
   function unlockFeat(k, why) {
     if (S[GATE[k].flag]) return; S[GATE[k].flag] = true; saveGame();
+    if (k === 'shop') setTimeout(dAutoOpen, 2500);   // tutorial selesai: daily reward muncul setelahnya
     const isInv = k === 'inv', isH = k === 'house', f = GATE[k], whyP = why === 'pupuk';
     let o = $('unl'); if (!o) { o = document.createElement('div'); o.id = 'unl'; screenEl.appendChild(o); }
     o.innerHTML = '<div class="unlbox"><div class="unlk"><img class="unl-lock" src="' + ASSET.kit_lock + '" alt=""><span class="unl-key">🔑</span></div>'
@@ -1580,6 +1583,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   applyPot();
   applyGates();
   render();
+  if (!S.giftFirst) { S.giftFirst = true; dGive(FIRST_GIFT); saveGame(); render(); setTimeout(showFirstGift, 700); }
 
   // rute awal & tombol Back/Forward browser
   history.replaceState({ tab: routeTab() }, '', '#/' + ROUTE[routeTab()]);
