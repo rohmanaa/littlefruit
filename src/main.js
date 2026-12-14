@@ -787,7 +787,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   }
   document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
 
-  initMap({ render, showTab });
+  initMap({ render, showTab, onBiomeOpen });
   // ================= RAWAT: 6 petak =================
   
   Object.assign(S, { planted: true, pruned: 0, dead: false, dry: 0, prep: 0, nextFert: now() + 45000 });
@@ -1070,12 +1070,12 @@ import { PL, QS, S, mk } from './stores/state.js';
     return p;
   }
   function renderFertPick() {
-    $('fpGrid').innerHTML = fertPickHtml({ list: ownFerts(FERTS, S.ferts), ferts: S.ferts, unlShop: S.unlShop, badge: seedBdg });
+    $('fpGrid').innerHTML = fertPickHtml({ list: ownFerts(FERTS, S.ferts).filter(f => fertOpen(f.type)), ferts: S.ferts, unlShop: S.unlShop, badge: seedBdg });
   }
   function doFert(type) {
     const p = checkFert(); if (!p) return;
     const f = FERTS.find(x => x.type === type), i = sel;
-    $('fertpick').hidden = true; if (S.ferts[type] <= 0) return;
+    $('fertpick').hidden = true; if (S.ferts[type] <= 0 || !fertOpen(type)) return;
     FX.fert = f.img; pourAt(i, 'fert');
     playTool('fert', () => {
       S.ferts[type]--; fertFx(i); qadd('fert'); S.exp += 3;
@@ -1088,7 +1088,7 @@ import { PL, QS, S, mk } from './stores/state.js';
   $('bPupuk').addEventListener('click', () => {
     if (S.busy) return; const p = checkFert(true); if (!p) return;
     if (!p.planted && p.prep === 5 && S.fertStock <= 0 && !S.unlShop) { unlockFeat('shop', 'pupuk'); return; }   // pupuk habis saat menanam: di sinilah Shop terbuka
-    const owned = Object.keys(S.ferts).filter(k => S.ferts[k] > 0);
+    const owned = Object.keys(S.ferts).filter(k => S.ferts[k] > 0 && fertOpen(k));
     if (owned.length === 1) { doFert(owned[0]); return; }   // cuma satu jenis: langsung pakai (1 tap)
     renderFertPick(); $('fertpick').hidden = false; renderPlots();
   });
@@ -1204,6 +1204,12 @@ import { PL, QS, S, mk } from './stores/state.js';
 
   // gerbang fitur
   const flk = k => GATE[k].flag ? !S[GATE[k].flag] : S.lv < GATE[k].lv;
+  const FERT_ORDER = FERTS.map(f => f.type).filter(t => t !== 'soil');   // urutan pupuk yang terbuka per biome
+  const fertOpen = t => !!(S.fertUnl && S.fertUnl[t]);
+  function onBiomeOpen() {   // satu biome dibuka: satu jenis pupuk berikutnya terbuka
+    const next = FERT_ORDER.find(t => !fertOpen(t)); if (!next) return;
+    S.fertUnl[next] = true; saveGame(); toast(FERTS.find(f => f.type === next).name + ' terbuka!', 'star');
+  }
   function applyGates() {
     document.querySelectorAll('[data-feat]').forEach(el => el.classList.toggle('flk', flk(el.dataset.feat)));
     Wx.enable(!flk('cuaca'));

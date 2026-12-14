@@ -6,7 +6,7 @@ import { bump } from '../utils/helpers.js';
 import { toast } from '../components/common/toast.js';
 import { qadd } from '../services/progress.js';
 
-export function initMap({ render, showTab }) {
+export function initMap({ render, showTab, onBiomeOpen }) {
   const screenEl = $('screen');
   // ================= PETA: dunia-dunia (Grassland = dunia pertama) =================
   
@@ -112,7 +112,7 @@ export function initMap({ render, showTab }) {
       if ($('kcKind').value === 'enter') {
         wState[w.n].visited = true;
         if (w.n === 'Grassland') { toast('Perjalanan dimulai!', 'star'); showTab('Home'); } else toast(w.n + ' masih dalam pengembangan', 'info');
-      } else { wState[w.n].open = true; renderNodes(); toast('Area berhasil dibuka!', 'ok'); }
+      } else { wState[w.n].open = true; onBiomeOpen && onBiomeOpen(); renderNodes(); toast('Area berhasil dibuka!', 'ok'); }
     }
   });
   ['tggift','klaim','rwtg'].forEach(id => $(id).addEventListener('click', () => {
