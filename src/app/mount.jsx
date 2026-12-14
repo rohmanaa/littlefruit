@@ -8,6 +8,7 @@ import Currency from './Currency.jsx';
 import HudTop from './HudTop.jsx';
 import TargetPanel from './TargetPanel.jsx';
 import Toast from './Toast.jsx';
+import TapChip from './TapChip.jsx';
 
 function mountInto(id, node) {
   const el = document.getElementById(id);
@@ -29,3 +30,4 @@ export const mountCurrency = () => mountInto('ui-currency', <Currency />);
 export const mountHudTop = () => mountInto('ui-hud', <HudTop />);
 export const mountTarget = () => mountInto('ui-target', <TargetPanel />);
 export const mountToast = () => mountInto('ui-toast', <Toast />);
+export const mountTap = () => mountInto('ui-tap', <TapChip />);

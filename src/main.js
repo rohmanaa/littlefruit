@@ -17,7 +17,7 @@ import { bonusReady, claimableCount, questCount, questState, questVal } from './
 import { achCatDone, achCatTotal, achGoal, achState } from './services/achievement.js';
 import { fertPickHtml, ownFerts, ownSeeds, potGridHtml, seedPickHtml } from './views/rawat-picks.js';
 import { applyPotion } from './services/potion.js';
-import { mountCurrency, mountHudTop, mountNav, mountScreens, mountShell, mountTarget, mountToast } from './app/mount.jsx';
+import { mountCurrency, mountHudTop, mountNav, mountScreens, mountShell, mountTarget, mountToast, mountTap } from './app/mount.jsx';
 import { setIfChanged } from './app/ui.js';
 import { FX, HAND_F, handFrames, initGardenFx, playTool, pourAt } from './views/garden-fx.js';
 import { toast } from './components/common/toast.js';
@@ -149,10 +149,8 @@ import { PL, QS, S, mk } from './stores/state.js';
     
 
     // tap energi
-    $('tapfill').style.width = S.tapE / tapMax() * 100 + '%';
-    $('taptxt').textContent = S.tapE + '/' + tapMax();
-    $('tapnext').textContent = S.tapE < tapMax() ? '+1 dalam ' + Math.ceil(Math.max(0, S.tapNext - t) / 1000) + 'd' : 'Penuh';
-    $('tapchip').classList.toggle('zero', S.tapE === 0);
+    setIfChanged('tapE', S.tapE); setIfChanged('tapMaxV', tapMax());
+    setIfChanged('tapNextTx', S.tapE < tapMax() ? '+1 dalam ' + Math.ceil(Math.max(0, S.tapNext - t) / 1000) + 'd' : 'Penuh');
 
     // pohon & papan
     treeEls.forEach(e => { e.classList.toggle('dry', wl === 'dry'); e.classList.toggle('wilt', wl === 'wilt'); e.classList.toggle('fert', fertOn()); e.classList.toggle('ripe', !!S.planted && S.grow >= 100); });
@@ -784,7 +782,7 @@ import { PL, QS, S, mk } from './stores/state.js';
     if (name === 'Inventori') { if (S.unlInv && !S.invSeen) { S.invSeen = true; saveGame(); } inv.openInv(); return; }
   }
   // pasang komponen React sebelum kode lama memasang event pada elemennya (initMap, dst.)
-  mountNav(name => showTab(name)); mountShell(); mountScreens(); mountCurrency(); mountHudTop(); mountTarget(); mountToast();
+  mountNav(name => showTab(name)); mountShell(); mountScreens(); mountCurrency(); mountHudTop(); mountTarget(); mountToast(); mountTap();
 
   initMap({ render, showTab, onBiomeOpen });
   // ================= RAWAT: 6 petak =================
