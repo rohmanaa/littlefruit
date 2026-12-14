@@ -8,34 +8,36 @@ import { PL, S } from '../stores/state.js';
 import { Snd } from '../components/audio/audio.js';
 import { renderShop } from './shop.js';
 import { qadd } from '../services/progress.js';
+import { patchUi } from '../app/ui.js';
 
 let ctx = {};
 let pending = null;
 
 function ask(it, kind, idx) {
     if (!canPay(it)) { toast((it.gem ? 'Gem' : 'Gold') + ' kurang'); return; }      // tidak ada yang berkurang
-    pending = { it, kind, idx, qty: 1, stack: kind === 'fert' || kind === 'potion' || kind === 'seed' || kind === 'ingr' };
-    $('mTitle').textContent = it.title || 'Beli ' + it.name + '?'; $('mYes').textContent = it.yes || 'Beli';
-    $('mQty').hidden = !pending.stack; refreshQty();
+    pending = { it, kind, idx, qty: 1, stack: kind === 'fert' || kind === 'potion' || kind === 'seed' || kind === 'ingr', title: it.title || 'Beli ' + it.name + '?', yes: it.yes || 'Beli' };
+    refreshQty();
     $('modal').hidden = false;
   }
 
 function askSell(id, inF) {   // dialog jual: pilih jumlah seperti beli
     const st = fruitStat(id, inF); if (st.n <= 0) return;
     const fr = DEX.find(x => x.id === id);
-    pending = { kind: 'sell', id, inF, it: { name: fr.name }, qty: 1, max: st.n, stack: true };
-    $('mTitle').textContent = 'Jual ' + fr.name + '?'; $('mYes').textContent = 'Jual';
-    $('mQty').hidden = false; refreshQty(); $('modal').hidden = false;
+    pending = { kind: 'sell', id, inF, it: { name: fr.name }, qty: 1, max: st.n, stack: true, title: 'Jual ' + fr.name + '?', yes: 'Jual' };
+    refreshQty(); $('modal').hidden = false;
   }
 
 function refreshQty() {
     if (!pending) return;
     const sell = pending.kind === 'sell';
-    $('qNum').textContent = pending.qty;
-    $('mPrice').innerHTML = sell ? '<i class="coin"></i>+' + fmt(sellQuote(pending.id, pending.qty, pending.inF)) : priceHtml(pending.it, pending.qty);
-    $('qMinus').classList.toggle('dim', pending.qty <= 1);
-    $('qPlus').classList.toggle('dim', sell ? pending.qty >= pending.max : (pending.qty >= 99 || !canPay(pending.it, pending.qty + 1)));
-    $('qMax').hidden = !sell; $('qMax').classList.toggle('dim', sell && pending.qty >= pending.max);
+    // modal Beli/Jual (BuyModal.jsx) menampilkan nilai dari store buyView
+    patchUi({ buyView: {
+      title: pending.title, yes: pending.yes, showQty: pending.stack, qty: pending.qty,
+      priceHtml: sell ? '<i class="coin"></i>+' + fmt(sellQuote(pending.id, pending.qty, pending.inF)) : priceHtml(pending.it, pending.qty),
+      minusDim: pending.qty <= 1,
+      plusDim: sell ? pending.qty >= pending.max : (pending.qty >= 99 || !canPay(pending.it, pending.qty + 1)),
+      maxShow: sell, maxDim: sell && pending.qty >= pending.max
+    } });
   }
 
 export function initBuy(c) {
