@@ -270,13 +270,8 @@ import { getUi, patchUi } from '../../app/ui.js';
     accM.hidden = false;
   }
   function openDel() {
-    $('delBody').innerHTML =
-      '<p class="acc-note"><b>Semua data akun ini akan dihapus permanen</b>: profil, gelar, pengaturan, dan progres daily reward di perangkat ini. Tindakan ini tidak bisa dibatalkan.</p>' +
-      '<p class="acc-note">Ketik <b>HAPUS</b> untuk melanjutkan:</p>' +
-      '<input class="acc-in" id="delIn" autocomplete="off" autocapitalize="characters" placeholder="HAPUS">' +
-      '<div class="ubtns acc-btns"><button class="ubtn" data-act="del-close">Batal</button><button class="ubtn o off" id="delGo" data-act="del-go">Hapus Akun</button></div>';
+    patchUi({ delOpenN: (getUi().delOpenN || 0) + 1 });   // DelModal (React) mengosongkan kolom saat dibuka
     delM.hidden = false;
-    const i = $('delIn'); i.addEventListener('input', () => $('delGo').classList.toggle('off', i.value.trim().toUpperCase() !== 'HAPUS'));
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;

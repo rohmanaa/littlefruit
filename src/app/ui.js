@@ -1,6 +1,6 @@
 // Store UI kecil: layar yang dibuka dari luar React, tab aktif, dan penanda navigasi.
 // Kode lama mengubah state lewat patchUi / openScreen / closeScreen; React membaca lewat useSyncExternalStore.
-let state = { screen: null, tab: 'Home', guide: {}, locked: {}, gold: 0, gem: 0, name: 'PetaniBuah', lv: 1, exp: 0, max: 1000, tgTime: '12m', collected: 0, goal: 600, tgShow: false, toastMsg: '', toastType: 'info', toastShow: false, tapE: 0, tapMaxV: 20, tapNextTx: '' };
+let state = { screen: null, tab: 'Home', guide: {}, locked: {}, gold: 0, gem: 0, name: 'PetaniBuah', lv: 1, exp: 0, max: 1000, tgTime: '12m', collected: 0, goal: 600, tgShow: false, toastMsg: '', toastType: 'info', toastShow: false, tapE: 0, tapMaxV: 20, tapNextTx: '', delOpenN: 0 };
 const subs = new Set();
 const emit = () => subs.forEach(f => f());
 export const getUi = () => state;

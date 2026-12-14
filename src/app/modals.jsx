@@ -2,6 +2,7 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import ModalFrame from './ModalFrame.jsx';
+import DelModal from './DelModal.jsx';
 
 export function mountModals() {
   document.querySelectorAll('[data-modal]').forEach(src => {
@@ -12,4 +13,6 @@ export function mountModals() {
     const o = { ...src.dataset, sheet: 'sheet' in src.dataset };
     flushSync(() => createRoot(host).render(<ModalFrame o={o} nodes={nodes} />));
   });
+  // modal yang isinya dirender React (bukan dari index.html)
+  flushSync(() => createRoot(document.getElementById('ui-del')).render(<DelModal />));
 }

@@ -1,14 +1,15 @@
-// Bingkai modal bersama (Tahap 3): panel kayu + judul + tombol X. Isi modal tetap sama (dipindah dari index.html).
-// Buka/tutup tetap lewat properti `hidden` di elemen modal, seperti sebelumnya.
+// Bingkai modal bersama (Tahap 3): panel kayu + judul + tombol X.
+// Dua mode isi: (a) nodes = isi asli dari index.html yang dipindah ke badan modal;
+// (b) children = isi React langsung di badan modal. Buka/tutup tetap lewat properti `hidden`.
 import { useRef } from 'react';
 import { ASSET } from '../constants/assets.js';
 
-export default function ModalFrame({ o, nodes }) {
+export default function ModalFrame({ o, nodes = [], children }) {
   const xRef = useRef(null);
   const Root = o.sheet ? 'section' : 'div';
   const closeAttr = o.closeAttr ? Object.fromEntries([o.closeAttr.split('=')]) : {};
   // isi asli dipasang sekali ke badan modal; React tidak merender ulang isinya
-  const bodyRef = el => { if (el && !el.childNodes.length) el.append(...nodes); };
+  const bodyRef = el => { if (el && !el.childNodes.length && nodes.length) el.append(...nodes); };
   // latar gelap (bukan sheet) diketuk = tombol X
   const onBg = o.sheet ? undefined : e => { if (e.target === e.currentTarget && xRef.current) xRef.current.click(); };
 
@@ -21,7 +22,7 @@ export default function ModalFrame({ o, nodes }) {
             <img src={ASSET.ui_btn_close} alt="" />
           </button>
         </div>
-        <div className="kbody umbody" id={o.bodyId} ref={bodyRef} />
+        <div className="kbody umbody" id={o.bodyId} ref={bodyRef}>{children}</div>
       </div>
     </Root>
   );
